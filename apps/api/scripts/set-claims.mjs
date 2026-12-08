@@ -1,13 +1,16 @@
-// Sets Firebase custom claims so Supabase accepts Firebase ID tokens.
-// Runs on your laptop with a service account key (Cloud Functions would need Blaze).
+// Sets Firebase custom claims from your laptop (Cloud Functions would need Blaze).
 //
-//   cd scripts && npm install
-//   Download key: Firebase console > Project settings > Service accounts > Generate new private key
-//   Save it as scripts/service-account.json (git-ignored). Never commit it.
+// With the API deployed you rarely need this: admins can call POST /v1/admin/assessors, and
+// Supabase is only reached by the API. It is still needed for the browser-only fallback
+// (no VITE_API_URL), where Supabase must see role=authenticated on every Firebase token.
 //
-//   node set-claims.mjs                       -> every user gets role=authenticated
-//   node set-claims.mjs --assessor <email>    -> that user also gets app_role=assessor
-//   node set-claims.mjs --watch               -> re-run every 30 s (handy during the demo/testing)
+//   Key: Firebase console > Project settings > Service accounts > Generate new private key.
+//   Either put it in apps/api/.env as FIREBASE_SERVICE_ACCOUNT, or save it as
+//   apps/api/scripts/service-account.json (git-ignored). Never commit it.
+//
+//   npm run claims -w apps/api                              -> every user gets role=authenticated
+//   npm run claims -w apps/api -- --assessor <email>        -> that user also gets app_role=assessor
+//   npm run claims -w apps/api -- --watch                   -> re-run every 30 s (testing)
 //
 // After claims change, the app must refresh the ID token (it calls getIdToken(true) on sign-in).
 
@@ -15,8 +18,11 @@ import { readFileSync } from 'node:fs'
 import { initializeApp, cert } from 'firebase-admin/app'
 import { getAuth } from 'firebase-admin/auth'
 
-const keyPath = new URL('./service-account.json', import.meta.url)
-initializeApp({ credential: cert(JSON.parse(readFileSync(keyPath, 'utf8'))) })
+const fromEnv = process.env.FIREBASE_SERVICE_ACCOUNT
+const keyText = fromEnv
+  ? fromEnv.trim().startsWith('{') ? fromEnv : Buffer.from(fromEnv, 'base64').toString('utf8')
+  : readFileSync(new URL('./service-account.json', import.meta.url), 'utf8')
+initializeApp({ credential: cert(JSON.parse(keyText)) })
 const auth = getAuth()
 
 const args = process.argv.slice(2)

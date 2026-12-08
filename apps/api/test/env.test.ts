@@ -28,4 +28,5 @@ test('service account can be raw JSON or base64', () => {
   const json = '{"project_id":"demo"}'
   assert.equal(parseServiceAccount(json).project_id, 'demo')
   assert.equal(parseServiceAccount(Buffer.from(json).toString('base64')).project_id, 'demo')
+  assert.throws(() => parseServiceAccount('x'), /service account JSON/)
 })

@@ -12,6 +12,7 @@ import {
   sampleAnalysis as sample,
 } from '@pos/shared'
 import { checklist, criteria } from './checklist'
+import { api, apiEnabled } from './api'
 
 export { LANGUAGE_NAMES }
 export const USE_SAMPLE = import.meta.env.VITE_USE_SAMPLE_ANALYSIS === 'true'
@@ -24,6 +25,7 @@ const analysisModel = () =>
   })
 
 /**
+ * Browser-only path, used when VITE_API_URL is not set. With the API, apps/api makes this call.
  * One Gemini call per clip: quality check + mapping to the unit's criteria with timestamps.
  * The clip goes inline (the Developer API does not read Supabase/HTTPS URLs), before the text,
  * as Google recommends for video prompts. eval/run.mjs builds the exact same request.
@@ -51,7 +53,16 @@ export async function analyzeClip({ blob, mimeType, spokenCode, criterion, profi
 
 /** Rejection loop: turn the assessor's English reason into a re-take request in the worker's language. */
 export async function retakeMessage({ reason, criterion, language }) {
-  if (USE_SAMPLE || language === 'en') return reason
+  if (language === 'en') return reason
+  if (apiEnabled) {
+    // Server-held key; the API checks the assessor role.
+    try {
+      return (await api('/retake-message', { method: 'POST', body: { reason, criterionId: criterion.id, language } })).text
+    } catch {
+      return reason
+    }
+  }
+  if (USE_SAMPLE) return reason
   try {
     const model = getGenerativeModel(ai, { model: GEMINI_MODEL, generationConfig: { temperature: 0.3 } })
     const r = await model.generateContent(

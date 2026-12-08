@@ -1,14 +1,24 @@
 # Agent notes for this repo
 
-- React 19 + Vite, plain JS (no TypeScript). Mobile-first; test on a real phone via Firebase Hosting.
-- Free tiers only: no Blaze, no Cloud Functions, no Vertex AI, no Firebase Storage.
-- The app calls Gemini only through Firebase AI Logic (`firebase/ai`, `GoogleAIBackend`) in `src/lib/gemini.js`. Clips go inline, ≤ 14 MB, video part before the text. The only other caller is the scoring script `eval/run.mjs` (`@google/genai`, dev dependency, each member's own AI Studio key).
-- The Gemini output format v1.0 is frozen (9 Dec noon). It lives in `src/lib/analysis-schema.js`, `src/lib/analysis.js` (clean-up) and `src/data/sample-analysis.json`. Change all three together, additions only, and bump `ANALYSIS_SCHEMA_VERSION`.
-- Prompt changes: add a new file in `src/lib/prompt-versions/`, score it with `npm run eval`, and adopt it only with a better score and 0 false passes. Files imported by `eval/` must stay plain Node ESM (no JSON imports, `.js` extensions in relative imports).
-- `npm test` runs the scorer tests.
-- The checklist JSON (`src/data/cook-l4-checklist.json`) is owned by the content role. Read it through `src/lib/checklist.js`; don't hard-code criteria.
-- Never weaken integrity: no gallery picker outside the dev switch, uploads always "Uploaded: not verified", hash wording "unchanged since recorded in the app", coarse location only.
-- `npm run lint` and `npm run build` must pass before merging.
+npm workspaces monorepo. Read README.md → Architecture first.
+
+- `apps/web`: React 19 + Vite, plain JS/JSX (no TypeScript, so it stays easy to edit in Antigravity). Mobile-first; test on a real phone via Firebase Hosting.
+- `apps/api`: Node 24 + Hono, TypeScript run directly by Node (type stripping, no build). Only erasable TypeScript: no `enum`, `namespace` or constructor parameter properties, and relative imports end in `.ts`.
+- `packages/shared`: same TypeScript rules. Imported as `@pos/shared` by web, api and `eval/`.
+- Free tiers only: no Blaze, no Cloud Functions, no Cloud Run, no Vertex AI, no Firebase Storage. The API runs on Render's free web service.
+
+## Rules
+
+- Gemini is called by the API (`apps/api/src/services/gemini.ts`, `@google/genai`, server key). The request comes from `clipAnalysisRequest` in `packages/shared/src/gemini-request.ts`, which `eval/run.mjs` also uses: change it there only. The browser-only fallback (`apps/web/src/lib/gemini.js`, Firebase AI Logic) runs when `VITE_API_URL` is empty; keep it working.
+- Video never goes through the API. The phone uploads to Supabase with a signed URL from `POST /v1/takes/:id/upload-url`. Keep the API body limit small.
+- Secrets (Gemini key, Firebase service account, Supabase secret key) live in `apps/api/.env` / Render only. Never in a `VITE_*` variable.
+- The Gemini output format v1.0 is frozen (9 Dec noon). It lives in `packages/shared/src/analysis-schema.ts`, `analysis.ts`, `types.ts` and `data/sample-analysis.json`. Change them together, additions only, and bump `ANALYSIS_SCHEMA_VERSION`.
+- API request/response shapes live in `packages/shared/src/api-contract.ts`. Change the route, the contract and `apps/web/src/lib/evidence.js` or `api.js` together.
+- Prompt changes: add a file in `packages/shared/src/prompt-versions/`, score it with `npm run eval`, adopt it only with a better score and 0 false passes.
+- The checklist JSON (`packages/shared/src/data/cook-l4-checklist.json`) is owned by the content role. Read it through `@pos/shared` / `apps/web/src/lib/checklist.js`; don't hard-code criteria. `packages/shared/test` checks its ids and translations.
+- New API routes get a test in `apps/api/test` using the fakes in `test/fakes.ts`.
+- Never weaken integrity: no gallery picker outside the dev switch, uploads always "Uploaded: not verified", hash wording "unchanged since recorded in the app", coarse location only, `serverVerified`/`serverChecks` written by the API only (Firestore rules enforce it).
+- `npm run check` (lint, typecheck, tests, build) must pass before merging.
 
 ## Agent skills
 

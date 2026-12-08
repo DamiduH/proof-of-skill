@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
 import { allSubmittedClips, decideItem, getProfile } from '../lib/clips'
-import { playbackUrl } from '../lib/supabase'
+import { playbackUrlFor } from '../lib/evidence'
 import { composeRetake, LANGUAGE_NAMES } from '../lib/gemini'
 import { checklist, t, unitCriteria } from '../lib/checklist'
 import { toSeconds } from '../lib/coverage'
@@ -120,8 +120,8 @@ function ClipReview({ clip, profile, assessorUid, onDecided, onError }) {
   const [hash, setHash] = useState(null) // null | 'checking' | 'match' | 'changed' | 'error'
 
   useEffect(() => {
-    playbackUrl(clip.storagePath).then(setUrl).catch(() => setUrl(null))
-  }, [clip.storagePath])
+    playbackUrlFor(clip).then(setUrl).catch(() => setUrl(null))
+  }, [clip.docId, clip.storagePath]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const seek = (s) => {
     const v = videoRef.current

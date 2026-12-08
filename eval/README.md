@@ -1,0 +1,129 @@
+# Prompt test set and scoring
+
+This folder checks how well the clip-analysis prompt works. A small set of real clips is labelled by hand.
+`npm run eval` runs each clip through Gemini, the same way the app does, and counts how many results match
+the labels.
+
+- What to record and how to label it: [RECORDING-GUIDE.md](RECORDING-GUIDE.md)
+- Labels: [testset.json](testset.json), already filled in for 12 planned clips
+- Clips: `eval/clips/` (git ignores them, so they stay on your machine)
+- Results: `eval/results/<prompt>/<model>/` (also ignored), with a `report.md` for each run
+
+## Setup (once)
+
+1. Get your own free Gemini API key in [Google AI Studio](https://aistudio.google.com/apikey). Each team
+   member uses their own key, so nobody runs out of free quota.
+2. Put it in `.env.local` in the repo root (git ignores this file):
+
+   ```
+   GEMINI_API_KEY=your-key
+   ```
+
+3. `npm install`
+4. Optional: install [ffmpeg](https://ffmpeg.org/download.html). The script needs it only when a clip is
+   over 14 MB. It shrinks the clip to roughly what the app records (480p, 500 kbps). If you don't have
+   ffmpeg, keep clips under 14 MB (about 1 minute of 720p from most phones).
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `npm run eval:check` | Checks the labels and lists which clips are in place and the code to say in each. No API calls. |
+| `npm run eval` | Runs every clip with the app's current prompt and prints the score. |
+| `npm run eval -- --only c01-cuts-good,c04-handwash-missing` | Runs some clips only. |
+| `npm run eval -- --prompt clip-analysis-v1` | Runs an older prompt version, to compare. |
+| `npm run eval -- --repeat 3` | Runs each clip 3 times. Shows how stable the answers are. Uses 3x the quota. |
+| `npm run eval -- --rescore` | Scores saved results again without calling Gemini. Use it after fixing a label. |
+| `npm run eval -- --force` | Calls Gemini again even if a saved result exists. |
+| `npm run eval -- -v` | Also prints every cleaned-up Gemini answer in the report. |
+| `npm test` | Tests the scorer itself. No API calls. |
+
+Saved results are reused, so running `npm run eval` twice costs nothing the second time. A new prompt
+version or model gets its own results folder. Free-tier limits are low, so the script waits 4 s between
+clips and retries when Gemini says it is busy (`--delay 8000` to slow down more).
+
+## Reading the score
+
+```
+Test-set matches: 41/46 (89%). False passes: 0. Clips fully right: 9/12.
+```
+
+- **Test-set matches** is the number for the prompt notes table: checks passed out of all checks.
+- **False passes** must be 0. A false pass means the app would mark a criterion "covered" that the label
+  says was not shown. That is the error that could wrongly help someone pass, so fix it before anything
+  else.
+- The table shows which kind of check fails most (code, cut, gap, …). The **Misses** list says which clip
+  and why.
+
+"Covered" uses the app's own rule (`src/lib/coverage.js`): a usable clip with a `strong` match at
+confidence 0.7 or more.
+
+## Label format
+
+One object per clip in `testset.json`:
+
+```json
+{
+  "id": "c04-handwash-missing",
+  "file": "c04.mp4",
+  "kind": "missing_step",
+  "target": "M01.E1.PC2",
+  "language": "en",
+  "spoken_code": "0109",
+  "plan": "Same handwash but no soap, about 5 seconds of rubbing, close the tap with the bare hand.",
+  "expect": {
+    "usable": true,
+    "code_heard": true,
+    "not_covered": ["M01.E1.PC2"],
+    "missing": ["soap used", "tap closed with towel or elbow"]
+  }
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `id` | Short unique name. |
+| `file` | File name inside `eval/clips/`. mp4, webm, mov or 3gp. |
+| `kind` | `good`, `weak`, `missing_step`, `cut`, `unusable`, `wrong_task` or `other`. Only for the report. |
+| `target` | The criterion the worker was asked to film (ids are in `src/data/cook-l4-checklist.json`). |
+| `language` | Worker's language: `si`, `ta` or `en`. Sets the language of the retake advice and tip. |
+| `spoken_code` | The 4-digit code the app "showed". Say it at the start of the clip. |
+| `duration_sec` | Optional. Clip length; read with ffprobe when ffmpeg is installed. |
+| `plan` | What to film. Not used in scoring. |
+
+`expect` holds the hand labels. Leave out anything you are not sure of; only the fields you fill in are
+checked.
+
+| `expect` field | Checked against |
+|---|---|
+| `usable` | `quality.usable` |
+| `code_heard` | true if you said the right code clearly. Checked against `quality.spoken_code_match`. |
+| `cut` | true if the clip was joined from separate takes. Checked against `quality.continuity`. |
+| `why_present` | true if you explained why, not just what. |
+| `safety` | true if the clip shows unsafe practice. Checked against `safety_flags`. |
+| `strong` | Criterion ids that must come out **covered**. |
+| `partial` | Ids that must come out **weak** (matched, but not covered). |
+| `not_covered` | Ids that must **not** be covered (weak or no match are both fine). Use when unsure if it's weak or missing. |
+| `missing` | Look-for points of the target that are not shown. Each must appear in `gaps` (loose word match). |
+| `when` | `{ "M08.E2.PC1": ["00:10", "00:40"] }`: the evidence time span must overlap this, ±3 s. |
+| `strict_extras` | true to also fail any match on a criterion not listed in strong or partial. |
+
+Any criterion that comes out covered without being listed in `strong` or `partial` always counts as a
+false pass.
+
+## How the run matches the app
+
+`run.mjs` imports the same code the app uses: the prompt builder (`src/lib/prompts.js`), the JSON schema
+(`src/lib/analysis-schema.js`) and the clean-up step (`src/lib/analysis.js`). It sends the video first and
+the text second, at temperature 0.2. The only difference is the route: the app calls Gemini through
+Firebase AI Logic, while the script calls the Gemini Developer API directly with your AI Studio key. Both
+reach the same model.
+
+## Tuning loop
+
+1. Run `npm run eval` and read the Misses.
+2. Copy `src/lib/prompt-versions/clip-analysis-v2.js` to `-v3.js`, change it, and add it to
+   `CLIP_PROMPTS` in `src/lib/prompts.js`.
+3. `npm run eval -- --prompt clip-analysis-v3`. Compare with the last score.
+4. If it's better and has 0 false passes, set `PROMPT_VERSION` to v3, write `prompts/clip-analysis-v3.md`
+   (what changed and why) and paste the score row the script prints into it.

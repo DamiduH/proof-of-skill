@@ -4,6 +4,7 @@ import { useAuth, signOut } from '../lib/auth'
 import { myClips, submitAll } from '../lib/clips'
 import { nextCriterion } from '../lib/coverage'
 import { findCriterion, instructionFor, t } from '../lib/checklist'
+import { itemDecision, openRetakes, RETAKE_UI, retakeHeading, reviewItems, rollup } from '../lib/review'
 import CoverageMeter from '../components/CoverageMeter'
 
 export default function Home({ profile }) {
@@ -19,7 +20,8 @@ export default function Home({ profile }) {
 
   const next = nextCriterion(clips)
   const instr = next && instructionFor(next, lang)
-  const rejected = clips.filter((c) => c.decision?.status === 'rejected')
+  const retakes = openRetakes(clips)
+  const hasApproved = clips.some((c) => reviewItems(c).some((i) => itemDecision(c, i.criterionId)?.status === 'approved'))
   const drafts = clips.filter((c) => c.status === 'draft').length
 
   return (
@@ -32,11 +34,13 @@ export default function Home({ profile }) {
         </div>
       </header>
 
-      {rejected.map((c) => (
-        <section key={c.docId} className="card warn-card">
-          <h2>Please film again</h2>
-          <p>{c.decision.workerMessage || c.decision.reason}</p>
-          <Link className="btn" to={`/record?c=${encodeURIComponent(c.criterionId)}`}>Re-take</Link>
+      {retakes.map((r) => (
+        <section key={r.criterionId} className="card warn-card">
+          <p className="muted small">{t(RETAKE_UI.title, lang)} · {r.criterionId}</p>
+          <h2>{retakeHeading(r.criterion, lang)}</h2>
+          <p className="small muted">{t(RETAKE_UI.from, lang)}:</p>
+          <p lang={r.decision.workerLanguage || lang}>{r.decision.workerMessage || r.decision.reason}</p>
+          <Link className="btn" to={`/record?c=${encodeURIComponent(r.criterionId)}`}>{t(RETAKE_UI.button, lang)}</Link>
         </section>
       ))}
 
@@ -62,7 +66,7 @@ export default function Home({ profile }) {
           {clips.slice(0, 10).map((c) => (
             <li key={c.docId}>
               <b>{c.criterionId}</b> {findCriterion(c.criterionId)?.text.slice(0, 60)}…{' '}
-              <span className="muted small">{c.decision?.status || c.status}</span>
+              <span className="muted small">{c.decision ? rollup(c) : c.status}</span>
             </li>
           ))}
         </ul>
@@ -73,6 +77,9 @@ export default function Home({ profile }) {
         >
           Send {drafts} clip(s) to assessor
         </button>
+        {hasApproved && (
+          <p><Link to={`/export/${user.uid}`}>Download my approved evidence (PDF)</Link></p>
+        )}
         <p className="muted small">Demo: this places your portfolio in our assessor queue. Real submission goes to VTA or NAITA.</p>
       </section>
       {error && <p className="warn">{error}</p>}

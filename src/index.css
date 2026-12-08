@@ -61,3 +61,14 @@ fieldset { border: 1px dashed var(--line); border-radius: 8px; margin-bottom: 12
 @media (min-width: 800px) { .clip-grid { grid-template-columns: 1fr 1fr; } }
 .decide input { width: 100%; margin-bottom: 8px; }
 .dev-upload { display: block; margin-top: 16px; padding: 8px; border: 1px dashed var(--bad); border-radius: 8px; font-size: .8rem; color: var(--bad); }
+.wrap { flex-wrap: wrap; } .top { align-items: flex-start; } .start { justify-content: flex-start; }
+.items { list-style: none; padding: 0; margin: 8px 0 0; }
+.item { border: 1px solid var(--line); border-left: 4px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
+.item-approved { border-left-color: var(--accent); } .item-rejected { border-left-color: var(--bad); }
+.item .evidence { margin: 6px 0; font-size: .9rem; }
+.item .decided { margin-top: 6px; display: grid; gap: 2px; justify-items: start; }
+.pill-target { background: #e8eaf6; color: #2f3a8f; }
+.chip.pick { border: 1px solid var(--line); background: #fff; cursor: pointer; font: inherit; font-size: .8rem; }
+.chip.pick.on { background: #f7e0de; border-color: var(--bad); color: var(--bad); font-weight: 600; }
+textarea { font: inherit; width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 8px; }
+.hash-match { color: var(--accent); font-weight: 600; } .hash-changed { color: var(--bad); font-weight: 700; }

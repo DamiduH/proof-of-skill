@@ -1,0 +1,35 @@
+import { createContext, useContext, useEffect, useState } from 'react'
+import { onIdTokenChanged, signInWithPopup, signOut as fbSignOut } from 'firebase/auth'
+import { auth, googleProvider } from './firebase'
+
+const AuthContext = createContext({ user: null, claims: {}, loading: true })
+
+export function AuthProvider({ children }) {
+  const [state, setState] = useState({ user: null, claims: {}, loading: true })
+
+  useEffect(
+    () =>
+      onIdTokenChanged(auth, async (user) => {
+        if (!user) return setState({ user: null, claims: {}, loading: false })
+        const { claims } = await user.getIdTokenResult()
+        setState({ user, claims, loading: false })
+      }),
+    [],
+  )
+
+  return <AuthContext.Provider value={state}>{children}</AuthContext.Provider>
+}
+
+export const useAuth = () => useContext(AuthContext)
+
+export async function signIn() {
+  const cred = await signInWithPopup(auth, googleProvider)
+  // Pick up custom claims (role=authenticated for Supabase, app_role=assessor) set by scripts/set-claims.mjs
+  await cred.user.getIdToken(true)
+  return cred.user
+}
+
+export const signOut = () => fbSignOut(auth)
+
+/** Re-fetch the token so newly set claims apply without signing out. */
+export const refreshClaims = () => auth.currentUser?.getIdToken(true)

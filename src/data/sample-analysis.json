@@ -1,0 +1,39 @@
+{
+  "schema_version": "0.1-draft",
+  "quality": {
+    "lighting": "ok",
+    "work_visible": true,
+    "audio_clear": true,
+    "spoken_code_heard": "4821",
+    "spoken_code_match": true,
+    "usable": true,
+    "issues": []
+  },
+  "matches": [
+    {
+      "criterion_id": "M08.E2.PC1",
+      "strength": "strong",
+      "confidence": 0.86,
+      "start": "00:08",
+      "end": "00:41",
+      "evidence": "Claw grip on onion, consistent small dice, knife tip stays on the board."
+    },
+    {
+      "criterion_id": "M08.E1.PC1",
+      "strength": "partial",
+      "confidence": 0.55,
+      "start": "00:00",
+      "end": "00:07",
+      "evidence": "Bowls for cut vegetables are laid out, but the full station is not shown."
+    }
+  ],
+  "why_explanation": {
+    "present": true,
+    "start": "00:42",
+    "end": "00:58",
+    "summary": "Explains the claw grip keeps fingertips away from the blade."
+  },
+  "retake_advice": "",
+  "next_tip": "Show the whole station from above before you start cutting.",
+  "summary": "Good knife-skills evidence. Station setup is only partly visible."
+}

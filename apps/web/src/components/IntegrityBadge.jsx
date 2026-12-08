@@ -25,6 +25,15 @@ export default function IntegrityBadge({ clip, hashCheck = null, onCheckHash = n
         <li>Area: {clip.gpsArea?.label ? `${clip.gpsArea.label} (${clip.gpsArea.precision || 'coarse'})` : 'not shared'}</li>
         {q.continuity === 'cut_suspected' && <li className="hash-changed">Gemini suspects a cut in the video</li>}
         <li>Server time: {when} · length {fmtDuration(clip.durationSec)}</li>
+        {clip.serverChecks && (
+          <li>
+            Server checks: code issued by the server ·{' '}
+            {clip.serverChecks.hashMatches ? "✓ stored file matches the phone's hash" : '✗ hash differs'} ·{' '}
+            {clip.serverChecks.withinTimeWindow
+              ? `✓ checked ${clip.serverChecks.secondsFromIssueToCheck}s after the code was issued`
+              : '✗ checked after the code expired'}
+          </li>
+        )}
         <li title={clip.sha256}>
           SHA-256: {clip.sha256?.slice(0, 16)}… (unchanged since recorded in the app)
           {hashCheck ? (

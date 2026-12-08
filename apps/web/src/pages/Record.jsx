@@ -2,10 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
 import { findCriterion, instructionFor } from '../lib/checklist'
-import { analyzeClip } from '../lib/gemini'
-import { saveClip } from '../lib/clips'
+import { checkAndSave, startTake, takeUsable } from '../lib/evidence'
 import { MAX_INLINE_BYTES, MAX_SECONDS, openCamera, startRecording, stopStream } from '../lib/recorder'
-import { cameraSupported, devUploadEnabled, getCoarseLocation, inAppBrowser, makeSpokenCode, sha256Hex } from '../lib/integrity'
+import { cameraSupported, devUploadEnabled, getCoarseLocation, inAppBrowser } from '../lib/integrity'
 import AnalysisView from '../components/AnalysisView'
 
 const fmt = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
@@ -21,6 +20,7 @@ export default function Record({ profile }) {
   const streamRef = useRef(null)
   const recRef = useRef(null)
   const gpsRef = useRef(null)
+  const takeRef = useRef(null) // { takeId, spokenCode, expiresAt, source } from src/lib/evidence.js
 
   // idle -> preview -> recording -> checking -> result | error
   const [phase, setPhase] = useState('idle')
@@ -29,6 +29,7 @@ export default function Record({ profile }) {
   const [result, setResult] = useState(null)
   const [error, setError] = useState('')
   const [facing, setFacing] = useState('environment')
+  const [takeReady, setTakeReady] = useState(false)
   const devUpload = devUploadEnabled()
 
   useEffect(() => () => stopStream(streamRef.current), [])
@@ -61,33 +62,48 @@ export default function Record({ profile }) {
       await videoRef.current.play()
       setPhase('preview')
       gpsRef.current = getCoarseLocation() // ask early; resolves in background
+      await prepareTake()
     } catch (e) {
       setError(e.name === 'NotAllowedError' ? 'Please allow camera and microphone.' : e.message)
       setPhase('error')
     }
   }
 
-  function begin() {
-    const spokenCode = makeSpokenCode()
-    setCode(spokenCode)
+  // Get the spoken code while the preview is open (from the server when the API is on).
+  // Flipping the camera keeps the same take; a used or nearly expired one is replaced.
+  async function prepareTake() {
+    if (takeUsable(takeRef.current)) return setTakeReady(true)
+    setTakeReady(false)
+    takeRef.current = await startTake(criterion, 'in-app')
+    setTakeReady(true)
+  }
+
+  async function begin() {
+    if (!takeUsable(takeRef.current)) {
+      try {
+        await prepareTake()
+      } catch (e) {
+        return fail(e)
+      }
+    }
+    const take = takeRef.current
+    setCode(take.spokenCode)
     setSecs(0)
     recRef.current = startRecording(streamRef.current, { onTick: setSecs })
     setPhase('recording')
-    recRef.current.done.then((out) => finish(out, 'in-app', spokenCode)).catch((e) => fail(e))
+    recRef.current.done.then((out) => finish(out, take)).catch((e) => fail(e))
   }
 
-  async function finish({ blob, mimeType, durationSec }, source, spokenCode) {
+  async function finish({ blob, mimeType, durationSec }, take) {
     stopStream(streamRef.current)
     setPhase('checking')
     try {
       if (blob.size > MAX_INLINE_BYTES) throw new Error('This take is too large. Please record a shorter one.')
-      const [sha256, gpsArea] = await Promise.all([sha256Hex(blob), source === 'in-app' ? gpsRef.current : null])
-      const analysis = await analyzeClip({ blob, mimeType, spokenCode, criterion, profile, durationSec })
-      await saveClip({
-        uid: user.uid, blob, mimeType, durationSec, sha256, spokenCode, gpsArea,
-        criterionId: criterion.id, unitId: criterion.unitId, source, analysis,
+      const gpsArea = take.source === 'in-app' ? await gpsRef.current : null
+      const { analysis, sha256, serverChecks } = await checkAndSave({
+        take, blob, mimeType, durationSec, gpsArea, criterion, profile, uid: user.uid,
       })
-      setResult({ analysis, sha256, source })
+      setResult({ analysis, sha256, source: take.source, serverChecks })
       setPhase('result')
     } catch (e) {
       fail(e)
@@ -109,7 +125,12 @@ export default function Record({ profile }) {
     const durationSec = await new Promise((r) => { v.onloadedmetadata = () => r(Math.round(v.duration || 0)); v.onerror = () => r(0) })
     URL.revokeObjectURL(v.src)
     setCode('UPLOAD')
-    finish({ blob: file, mimeType: file.type || 'video/mp4', durationSec }, 'upload', 'n/a')
+    try {
+      const take = await startTake(criterion, 'upload')
+      finish({ blob: file, mimeType: file.type || 'video/mp4', durationSec }, take)
+    } catch (err) {
+      fail(err)
+    }
   }
 
   return (
@@ -137,7 +158,9 @@ export default function Record({ profile }) {
       {phase === 'idle' && <button className="btn big" onClick={() => openPreview()}>Open camera</button>}
       {phase === 'preview' && (
         <div className="row gap">
-          <button className="btn big rec" onClick={begin}>● Start</button>
+          <button className="btn big rec" onClick={begin} disabled={!takeReady}>
+            {takeReady ? '● Start' : 'Getting your code…'}
+          </button>
           <button
             className="btn secondary"
             onClick={() => { const m = facing === 'environment' ? 'user' : 'environment'; setFacing(m); openPreview(m) }}
@@ -152,6 +175,9 @@ export default function Record({ profile }) {
       {phase === 'result' && result && (
         <section className="card">
           {result.source === 'upload' && <div className="badge badge-unverified">Uploaded: not verified</div>}
+          {result.serverChecks?.hashMatches && result.source === 'in-app' && (
+            <p className="muted small">✓ The server received the same file this phone recorded.</p>
+          )}
           <AnalysisView analysis={result.analysis} />
           <div className="row gap">
             <button className="btn secondary" onClick={() => { setResult(null); openPreview() }}>Re-take</button>

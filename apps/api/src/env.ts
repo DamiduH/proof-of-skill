@@ -62,5 +62,9 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
 /** The service account may be pasted raw or base64-encoded (easier in some dashboards). */
 export function parseServiceAccount(value: string): Record<string, string> {
   const text = value.trim().startsWith('{') ? value : Buffer.from(value, 'base64').toString('utf8')
-  return JSON.parse(text)
+  try {
+    return JSON.parse(text)
+  } catch {
+    throw new Error('FIREBASE_SERVICE_ACCOUNT must be the service account JSON, raw or base64-encoded.')
+  }
 }

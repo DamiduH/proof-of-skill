@@ -12,6 +12,7 @@
     "./prompts": "./src/prompts.ts",
     "./gemini-request": "./src/gemini-request.ts",
     "./limits": "./src/limits.ts",
+    "./api-contract": "./src/api-contract.ts",
     "./data/*": "./src/data/*"
   },
   "scripts": {

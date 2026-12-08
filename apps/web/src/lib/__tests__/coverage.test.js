@@ -1,0 +1,40 @@
+import { describe, expect, test } from 'vitest'
+import { filmable } from '../checklist'
+import { criterionStatus, nextCriterion, totals } from '../coverage'
+
+const c = filmable[0].id
+const clip = (match, extra = {}) => ({
+  docId: 'd1',
+  criterionId: c,
+  unitId: filmable[0].unitId,
+  analysis: { quality: { usable: true }, matches: match ? [{ criterion_id: c, ...match }] : [] },
+  ...extra,
+})
+
+describe('coverage rule', () => {
+  test('strong match at 0.7+ is covered, weaker is weak, none is missing', () => {
+    expect(criterionStatus(c, [clip({ strength: 'strong', confidence: 0.7 })])).toBe('covered')
+    expect(criterionStatus(c, [clip({ strength: 'strong', confidence: 0.5 })])).toBe('weak')
+    expect(criterionStatus(c, [clip({ strength: 'partial', confidence: 0.9 })])).toBe('weak')
+    expect(criterionStatus(c, [])).toBe('missing')
+  })
+
+  test('unusable clips never count', () => {
+    const bad = clip({ strength: 'strong', confidence: 0.95 })
+    bad.analysis.quality.usable = false
+    expect(criterionStatus(c, [bad])).toBe('missing')
+  })
+
+  test("the assessor's decision beats Gemini", () => {
+    const approved = clip(null, { decision: { items: { [c]: { status: 'approved' } } } })
+    const rejected = clip({ strength: 'strong', confidence: 0.95 }, { decision: { items: { [c]: { status: 'rejected' } } } })
+    expect(criterionStatus(c, [approved])).toBe('covered')
+    expect(criterionStatus(c, [rejected])).toBe('missing')
+  })
+
+  test('next prompt is the first missing criterion', () => {
+    expect(nextCriterion([]).id).toBe(c)
+    expect(nextCriterion([clip({ strength: 'strong', confidence: 0.9 })]).id).toBe(filmable[1].id)
+    expect(totals([]).missing).toBe(filmable.length)
+  })
+})

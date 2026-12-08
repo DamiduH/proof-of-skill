@@ -1,0 +1,41 @@
+# Render Blueprint for apps/api (free web service). Render dashboard > New > Blueprint,
+# pick this repo. Secrets marked sync: false are asked for once, in the dashboard.
+services:
+  - type: web
+    name: proof-of-skill-api
+    runtime: node
+    plan: free
+    region: singapore # closest Render region to Sri Lanka
+    buildCommand: npm ci --workspace apps/api
+    startCommand: npm start --workspace apps/api
+    healthCheckPath: /healthz
+    autoDeploy: true
+    buildFilter:
+      paths:
+        - apps/api/**
+        - packages/shared/**
+        - package-lock.json
+        - render.yaml
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: FIREBASE_SERVICE_ACCOUNT
+        sync: false
+      - key: APP_CHECK_ENFORCE
+        value: "false"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.8-flash
+      - key: USE_SAMPLE_ANALYSIS
+        value: "false"
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+      - key: SUPABASE_BUCKET
+        value: clips
+      - key: ADMIN_EMAILS
+        sync: false

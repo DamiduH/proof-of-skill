@@ -1,38 +1,31 @@
 {
   "name": "proof-of-skill",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "lint": "oxlint src eval",
-    "preview": "vite preview",
-    "deploy": "npm run build && firebase deploy --only hosting,firestore",
+    "dev": "npm run dev -w apps/web",
+    "dev:api": "npm run dev -w apps/api",
+    "build": "npm run build -w apps/web",
+    "lint": "oxlint apps/web/src apps/api/src packages/shared/src eval",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm test --workspaces --if-present && node --test eval/score.test.mjs",
+    "check": "npm run lint && npm run typecheck && npm test && npm run build",
+    "deploy:web": "npm run build && firebase deploy --only hosting,firestore",
     "eval": "node eval/run.mjs",
-    "eval:check": "node eval/run.mjs --check",
-    "test": "node --test eval/score.test.mjs"
-  },
-  "dependencies": {
-    "@fontsource/noto-sans-sinhala": "^5.3.1",
-    "@fontsource/noto-sans-tamil": "^5.3.1",
-    "@supabase/supabase-js": "^2.120.0",
-    "firebase": "^13.4.0",
-    "html2canvas-pro": "^2.5.0",
-    "jspdf": "^4.2.1",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "react-router-dom": "^7.18.7"
+    "eval:check": "node eval/run.mjs --check"
   },
   "devDependencies": {
     "@google/genai": "^3.8.0",
-    "@types/react": "^19.3.0",
-    "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.3.0",
+    "@types/node": "^24.0.0",
     "oxlint": "^1.94.0",
-    "vite": "^8.4.0"
+    "typescript": "^7.0.2"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.18"
   }
 }

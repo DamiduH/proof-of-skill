@@ -27,10 +27,14 @@ dist-ssr
 .env
 .env.*
 !.env.example
-scripts/service-account*.json
+apps/api/scripts/service-account*.json
 .firebase/
 
 # Prompt test set: clips stay on your machine (people's faces and voices), results are regenerated
 eval/clips/*
 !eval/clips/.gitkeep
 eval/results/
+
+# API secrets (service account JSON, Gemini key, Supabase secret key)
+apps/api/.env
+apps/api/service-account*.json

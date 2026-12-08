@@ -1,6 +1,6 @@
 // Compares one normalised Gemini analysis with a hand label. Pure, no I/O.
 // Label format: eval/README.md. Each check is one point; "test-set matches" = passed / total.
-import { isCovered, timeToSeconds } from '../src/lib/analysis.js'
+import { isCovered, timeToSeconds } from '@pos/shared/analysis'
 
 const TIME_TOLERANCE_SEC = 3
 

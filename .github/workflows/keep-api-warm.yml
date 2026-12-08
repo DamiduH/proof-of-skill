@@ -1,0 +1,17 @@
+name: Keep API warm
+
+# Render's free instance sleeps after 15 idle minutes and takes about a minute to wake.
+# During judging, set the repo variable API_URL (e.g. https://proof-of-skill-api.onrender.com)
+# and this pings /healthz every 10 minutes. Leave API_URL unset to turn it off.
+# One always-on free instance uses ~744 of Render's 750 free hours a month.
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    if: vars.API_URL != ''
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -fsS --max-time 90 "${{ vars.API_URL }}/healthz"

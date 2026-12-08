@@ -1,0 +1,70 @@
+// Gemini Developer API with the server's own key (Google AI Studio, free tier).
+// The request comes from @pos/shared, the same builder eval/run.mjs scores.
+import { GoogleGenAI } from '@google/genai'
+import {
+  checklist,
+  clipAnalysisPrompt,
+  clipAnalysisRequest,
+  clipPromptArgs,
+  criteria,
+  LANGUAGE_NAMES,
+  normaliseAnalysis,
+  PROMPT_VERSION,
+  retakeMessagePrompt,
+  sampleAnalysis,
+} from '@pos/shared'
+import type { GeminiService } from '../ports.ts'
+
+const RETRYABLE = /429|RESOURCE_EXHAUSTED|500|INTERNAL|503|UNAVAILABLE|overloaded/i
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
+
+async function withRetry<T>(fn: () => Promise<T>, attempts = 3): Promise<T> {
+  for (let i = 1; ; i++) {
+    try {
+      return await fn()
+    } catch (err) {
+      if (i >= attempts || !RETRYABLE.test(String((err as Error)?.message || err))) throw err
+      await sleep(1500 * 2 ** (i - 1))
+    }
+  }
+}
+
+export function geminiService({ apiKey, model, useSample }: { apiKey: string; model: string; useSample: boolean }): GeminiService {
+  const client = useSample ? null : new GoogleGenAI({ apiKey, httpOptions: { timeout: 150_000 } })
+
+  return {
+    async analyzeClip({ bytes, mimeType, spokenCode, criterion, language, durationSec }) {
+      const args = clipPromptArgs({ checklist, criteria, criterion, spokenCode, language })
+      const norm = (raw: unknown) =>
+        normaliseAnalysis(raw, { spokenCode, criterionIds: args.criteria.map((c) => c.id), durationSec })
+
+      if (!client) {
+        const sample = structuredClone(sampleAnalysis) as Record<string, unknown> & { matches: object[]; quality: object }
+        const matches = [{ ...sample.matches[0], criterion_id: criterion.id }, ...sample.matches.slice(1)]
+        const quality = { ...sample.quality, spoken_code_heard: spokenCode }
+        return { ...norm({ ...sample, matches, quality }), _sample: true, _prompt: PROMPT_VERSION }
+      }
+
+      const request = clipAnalysisRequest({
+        model,
+        mimeType,
+        base64: Buffer.from(bytes).toString('base64'),
+        prompt: clipAnalysisPrompt(args),
+      })
+      const res = await withRetry(() => client.models.generateContent(request))
+      return { ...norm(JSON.parse(res.text || '{}')), _prompt: PROMPT_VERSION, _model: model }
+    },
+
+    async retakeMessage({ reason, criterion, language }) {
+      if (!client || language === 'en') return null
+      const res = await withRetry(() =>
+        client.models.generateContent({
+          model,
+          contents: retakeMessagePrompt({ reason, criterionText: criterion.text, languageName: LANGUAGE_NAMES[language] }),
+          config: { temperature: 0.3 },
+        }),
+      )
+      return res.text?.trim() || null
+    },
+  }
+}

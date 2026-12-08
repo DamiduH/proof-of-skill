@@ -45,9 +45,9 @@ export interface ServerChecks {
   hashMatches: boolean
   /** The spoken code came from the server, not the phone. */
   codeIssuedByServer: boolean
-  /** Seconds from code issue to the clip arriving in storage. */
-  secondsFromIssueToUpload: number
-  /** Upload arrived within the code's lifetime. */
+  /** Seconds from the server issuing the code to the server checking the stored clip. */
+  secondsFromIssueToCheck: number
+  /** The clip was checked within the code's lifetime. */
   withinTimeWindow: boolean
 }
 export interface AnalyzeResponse {

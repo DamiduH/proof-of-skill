@@ -11,14 +11,21 @@ import { execFileSync } from 'node:child_process'
 import { basename, dirname, extname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
-import { flattenCriteria } from '../src/lib/checklist-core.js'
-import { CLIP_PROMPTS, PROMPT_VERSION, clipAnalysisPrompt, clipPromptArgs } from '../src/lib/prompts.js'
-import { analysisJsonSchema } from '../src/lib/analysis-schema.js'
-import { normaliseAnalysis } from '../src/lib/analysis.js'
+import {
+  CLIP_PROMPTS,
+  DEFAULT_GEMINI_MODEL,
+  MAX_INLINE_BYTES,
+  PROMPT_VERSION,
+  checklist,
+  clipAnalysisPrompt,
+  clipAnalysisRequest,
+  clipPromptArgs,
+  criteria,
+  normaliseAnalysis,
+} from '@pos/shared'
 import { scoreClip, summarise } from './score.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const MAX_INLINE_BYTES = 14 * 1024 * 1024 // same as src/lib/recorder.js
 const MIME = { '.mp4': 'video/mp4', '.webm': 'video/webm', '.mov': 'video/quicktime', '.3gp': 'video/3gpp', '.mkv': 'video/x-matroska' }
 const KINDS = ['good', 'weak', 'missing_step', 'cut', 'unusable', 'wrong_task', 'other']
 
@@ -39,12 +46,10 @@ const { values: opt } = parseArgs({
   },
 })
 
-loadEnv(['.env.local', '.env.eval'])
-const MODEL = opt.model || process.env.GEMINI_MODEL || process.env.VITE_GEMINI_MODEL || 'gemini-3.8-flash'
+loadEnv(['.env.local', '.env.eval', 'apps/api/.env.local'])
+const MODEL = opt.model || process.env.GEMINI_MODEL || process.env.VITE_GEMINI_MODEL || DEFAULT_GEMINI_MODEL
 if (!CLIP_PROMPTS[opt.prompt]) die(`Unknown --prompt ${opt.prompt}. Known: ${Object.keys(CLIP_PROMPTS).join(', ')}`)
 
-const checklist = JSON.parse(readFileSync(join(ROOT, 'src/data/cook-l4-checklist.json'), 'utf8'))
-const criteria = flattenCriteria(checklist)
 const byId = new Map(criteria.map((c) => [c.id, c]))
 
 const testsetPath = resolve(ROOT, opt.testset)
@@ -125,20 +130,14 @@ async function callGemini(label) {
     client = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY })
   }
   const prompt = clipAnalysisPrompt(promptArgs(label), opt.prompt)
-  const request = {
+  // Same request builder as apps/api/src/services/gemini.ts
+  const request = clipAnalysisRequest({
     model: MODEL,
-    contents: [
-      {
-        role: 'user',
-        parts: [{ inlineData: { mimeType: clip.mimeType, data: readFileSync(clip.path).toString('base64') } }, { text: prompt }],
-      },
-    ],
-    config: {
-      responseMimeType: 'application/json',
-      responseJsonSchema: analysisJsonSchema,
-      temperature: Number(opt.temperature),
-    },
-  }
+    mimeType: clip.mimeType,
+    base64: readFileSync(clip.path).toString('base64'),
+    prompt,
+    temperature: Number(opt.temperature),
+  })
   process.stdout.write(`  ${label.id} ... `)
   for (let attempt = 1; ; attempt++) {
     const t0 = Date.now()

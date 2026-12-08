@@ -1,6 +1,6 @@
 # Clip analysis prompt, v1 (8 Dec, replaced by v2)
 
-Code: `src/lib/prompt-versions/clip-analysis-v1.js`. Kept so the scoring script can compare it with
+Code: `packages/shared/src/prompt-versions/clip-analysis-v1.ts`. Kept so the scoring script can compare it with
 later versions (`npm run eval -- --prompt clip-analysis-v1`). Score history: `clip-analysis-v2.md`.
 
 ---

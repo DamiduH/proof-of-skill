@@ -55,7 +55,7 @@ Test-set matches: 41/46 (89%). False passes: 0. Clips fully right: 9/12.
 - The table shows which kind of check fails most (code, cut, gap, …). The **Misses** list says which clip
   and why.
 
-"Covered" uses the app's own rule (`src/lib/coverage.js`): a usable clip with a `strong` match at
+"Covered" uses the app's own rule (`apps/web/src/lib/coverage.js`): a usable clip with a `strong` match at
 confidence 0.7 or more.
 
 ## Label format
@@ -85,7 +85,7 @@ One object per clip in `testset.json`:
 | `id` | Short unique name. |
 | `file` | File name inside `eval/clips/`. mp4, webm, mov or 3gp. |
 | `kind` | `good`, `weak`, `missing_step`, `cut`, `unusable`, `wrong_task` or `other`. Only for the report. |
-| `target` | The criterion the worker was asked to film (ids are in `src/data/cook-l4-checklist.json`). |
+| `target` | The criterion the worker was asked to film (ids are in `packages/shared/src/data/cook-l4-checklist.json`). |
 | `language` | Worker's language: `si`, `ta` or `en`. Sets the language of the retake advice and tip. |
 | `spoken_code` | The 4-digit code the app "showed". Say it at the start of the clip. |
 | `duration_sec` | Optional. Clip length; read with ffprobe when ffmpeg is installed. |
@@ -113,17 +113,17 @@ false pass.
 
 ## How the run matches the app
 
-`run.mjs` imports the same code the app uses: the prompt builder (`src/lib/prompts.js`), the JSON schema
-(`src/lib/analysis-schema.js`) and the clean-up step (`src/lib/analysis.js`). It sends the video first and
-the text second, at temperature 0.2. The only difference is the route: the app calls Gemini through
-Firebase AI Logic, while the script calls the Gemini Developer API directly with your AI Studio key. Both
-reach the same model.
+`run.mjs` imports the same code the app uses: the prompt builder (`packages/shared/src/prompts.ts`), the JSON schema
+(`packages/shared/src/analysis-schema.ts`) and the clean-up step (`packages/shared/src/analysis.ts`). It builds the request with
+the same function as the API (`clipAnalysisRequest` in `packages/shared/src/gemini-request.ts`): video
+first, text second, temperature 0.2. The API sends it with the server's key; the script sends it with your
+own AI Studio key. Both reach the same model.
 
 ## Tuning loop
 
 1. Run `npm run eval` and read the Misses.
-2. Copy `src/lib/prompt-versions/clip-analysis-v2.js` to `-v3.js`, change it, and add it to
-   `CLIP_PROMPTS` in `src/lib/prompts.js`.
+2. Copy `packages/shared/src/prompt-versions/clip-analysis-v2.ts` to `-v3.ts`, change it, and add it to
+   `CLIP_PROMPTS` in `packages/shared/src/prompts.ts`.
 3. `npm run eval -- --prompt clip-analysis-v3`. Compare with the last score.
 4. If it's better and has 0 false passes, set `PROMPT_VERSION` to v3, write `prompts/clip-analysis-v3.md`
    (what changed and why) and paste the score row the script prints into it.

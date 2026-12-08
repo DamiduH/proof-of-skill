@@ -12,98 +12,197 @@ Built by team Division Zero for AI Kasthiram (GDG DevFest Sri Lanka 2026), Track
 
 1. **Set up.** The worker picks a language (Sinhala, Tamil or English) and confirms their experience.
 2. **The app asks for a clip.** A fixed rule picks the next missing criterion. Each prompt has a *show* part and a *why* part, in the worker's language.
-3. **The worker films in the app.** The camera opens in the page (no gallery picker). A random 4-digit code appears and the worker says it aloud. The app stores a coarse location (about 1 km), the server time and a SHA-256 hash of the clip.
+3. **The worker films in the app.** The camera opens in the page (no gallery picker). The server issues a 4-digit code, which appears on screen, and the worker says it aloud. The phone hashes the clip (SHA-256), uploads it, and the server checks the stored file has the same hash. The app keeps a coarse location (about 1 km) and the server time.
 4. **Instant feedback.** One Gemini call checks quality (light, work visible, code spoken) and maps the clip to the unit's criteria with timestamps. A weak clip can be re-taken on the spot.
 5. **Coverage meter.** Each unit shows covered, weak or missing.
 6. **Assessor review.** Clips are grouped by unit. Each clip shows its integrity badge (spoken code, coarse area, server time, SHA-256 with a "Check now" re-hash of the stored video) and clickable timestamps that seek the video. The assessor approves or rejects each criterion the clip gives evidence for. A rejection uses quick reasons with pre-written Sinhala and Tamil text (plus an optional note that Gemini translates); the assessor previews and edits the message before it goes to the worker as a re-take request, which sends them back to filming.
 7. **Export.** Each unit exports as soon as it has approved evidence. The PDF follows the RPL evidence portfolio layout: cover with candidate details and declaration, one evidence table per unit, gaps, and assessor sign-off. It is rendered as HTML with Noto Sans Sinhala and Tamil so the scripts shape correctly, then captured page by page (jsPDF cannot shape Sinhala). Print gives a text-selectable version.
 
+
 ## Architecture
 
+Three parts in one npm workspaces repo: a React web app, a small Node API, and a shared package that
+both of them (and the prompt test set) import.
+
 ```
-Phone browser (React + Vite, Firebase Hosting, HTTPS)
- ├─ getUserMedia + MediaRecorder ── 500 kbps WebM (Android) / MP4 (iPhone), ≤ 2 min
- ├─ crypto.subtle SHA-256, spoken code, coarse GPS
- ├─ Firebase AI Logic (Gemini Developer API) ◄── clip sent inline (≤ 14 MB) + JSON schema
- │     protected by App Check (reCAPTCHA v3, limited-use tokens)
- ├─ Firebase Auth (Google sign-in)
- ├─ Cloud Firestore ── users, clips (analysis, integrity fields, assessor decision)
- └─ Supabase Storage ── private bucket for assessor playback
-       auth: Supabase Third-Party Auth trusts the Firebase ID token
+Phone browser: apps/web                 apps/api (Node 24 + Hono)                 Services
+(React + Vite, Firebase Hosting)        Render free web service
+────────────────────────────────        ──────────────────────────────            ─────────────────────
+Google sign-in ── Firebase ID token ──► verify with Admin SDK
+App Check ─────── X-Firebase-AppCheck ► verify with Admin SDK
+1 open camera ─── POST /v1/takes ─────► issue 4-digit code, start clock ────────► Firestore takes/
+2 film ≤ 2 min, say the code
+3 SHA-256 ─────── POST …/upload-url ──► one-time signed upload URL ─────────────► Supabase Storage
+4 PUT clip ─────────────────────────────────────────────────────────────────────► (private bucket)
+5 ─────────────── POST …/analyze ─────► download, re-hash, compare,
+                                        check code window, call Gemini ─────────► Gemini Developer API
+                                        save clip with server time ─────────────► Firestore clips/
+6 coverage, re-takes ◄── Firestore (security rules) ◄────────────────────────────── Firestore
+7 assessor ────── GET …/playback ─────► owner or assessor → signed URL
+                  POST /v1/retake-message ► assessor only → Gemini translation
+                  decisions ────────────────────────────────────────────────────► Firestore (rules)
 ```
 
-| Piece | Where |
+**Why a backend.** Anything a phone does can be faked by a phone. The API moves the steps that carry
+trust to a place the worker doesn't control:
+
+| Job | Browser-only (first version) | With the API |
+|---|---|---|
+| Spoken code | random on the phone | issued and stored by the server, expires after 15 min |
+| Hash | computed on the phone and trusted | phone sends its hash first; server re-hashes the stored file and refuses a mismatch |
+| Time | Firestore server time on save | server time at code issue and at the check |
+| Gemini key | Firebase AI Logic in the browser | server-held AI Studio key, never shipped to phones |
+| Upload | phone writes to Supabase with its Firebase token | one-time signed URL for one path; can't overwrite |
+| Playback | Supabase RLS on a custom claim | API checks owner or assessor, then signs a short-lived URL |
+| Assessors | local script sets a claim | `POST /v1/admin/assessors`, for `ADMIN_EMAILS` only |
+
+Clips saved through the API carry `serverVerified` and `serverChecks`. Firestore rules stop a browser
+from writing those fields, so the assessor can tell the two kinds apart.
+
+**Fallback.** Without `VITE_API_URL` the web app keeps the browser-only path (Firebase AI Logic and a
+direct Supabase upload). That keeps the demo alive if the API is down, and lets screens be built in
+Antigravity without running a server.
+
+### Where the backend runs, and why
+
+Free tiers only, no Google Cloud billing, so Cloud Functions and Cloud Run are out. The API has to cope
+with a 2-minute clip (about 8 MB, capped at 14 MB so the base64 request stays under Gemini's 20 MB
+inline limit) and wait 20 to 60 seconds for Gemini.
+
+| Free plan (checked 8 Dec 2026) | Fit |
 |---|---|
-| Recording, hash, spoken code, GPS | `src/lib/recorder.js`, `src/lib/integrity.js`, `src/pages/Record.jsx` |
-| Gemini calls and JSON schema | `src/lib/gemini.js`, `src/lib/prompts.js`, `src/lib/analysis-schema.js`, `prompts/` |
-| Prompt test set and scoring | `eval/` |
-| Competency checklist (16 units, 42 criteria, EN/SI/TA) | `src/data/cook-l4-checklist.json`, `src/lib/checklist.js` |
-| Coverage rule | `src/lib/coverage.js` |
-| Firestore data + rules | `src/lib/clips.js`, `firestore.rules` |
-| Video storage | `src/lib/supabase.js`, `supabase/setup.sql` |
-| Custom claims script | `scripts/set-claims.mjs` |
+| **Render web service (chosen)** | An ordinary long-running Node process: no request time cap that matters here, the full `firebase-admin`, and Node runs our TypeScript directly with no build step. 750 free hours a month. It sleeps after 15 idle minutes and takes about a minute to wake, so the web app pings `/healthz` as soon as it opens (the server wakes while the worker sets up and films), and `keep-api-warm.yml` can keep it awake during judging. |
+| Vercel Hobby functions | Would also work with this design (video never passes through the API; 300 s max duration). Hobby is for non-commercial use only and its TypeScript build needs extra setup. Second choice. |
+| Supabase Edge Functions | 2 s of CPU and 256 MB per request; base64-encoding a 14 MB clip plus Firebase Admin in Deno is too tight. |
+| Netlify Functions | 10 s default timeout, too short for a Gemini video call. |
 
-**Why Supabase for video:** new Firebase Storage buckets need the paid Blaze plan, and this project runs on free tiers only. Gemini never reads the stored file; it gets each clip inline from the browser, because the Gemini Developer API does not accept storage URLs.
+The phone uploads straight to Supabase with a signed URL, so host body-size limits never apply. The API
+only downloads the clip from Supabase, server to server.
+
+### Repo layout
+
+```
+apps/
+  web/                    React 19 + Vite (JavaScript, JSX), mobile-first
+    src/lib/api.js            API client: ID token + App Check headers, warm-up ping
+    src/lib/evidence.js       one take: server path or browser fallback
+    src/lib/recorder.js       MediaRecorder, 500 kbps, ≤ 2 min
+    src/lib/review.js         assessor decisions per criterion
+    src/pages/                SignIn, Setup, Home, Record, Assessor, Export
+  api/                    Node 24 + Hono; TypeScript that Node runs directly
+    src/app.ts                CORS, body limit, App Check, Firebase ID token
+    src/routes/               takes (code, upload URL, analyze), clips (playback, re-take text), admin
+    src/services/             Firebase Admin, Supabase Storage, Gemini (@google/genai)
+    src/ports.ts              interfaces the routes use; tests swap in fakes
+    test/                     route tests (node:test), no network
+    scripts/set-claims.mjs    custom claims from a laptop
+packages/
+  shared/                 TypeScript, imported by web, api and eval
+    src/data/cook-l4-checklist.json   16 units, 42 criteria, EN/SI/TA (owned by the content role)
+    src/analysis-schema.ts            Gemini output format v1.0 (frozen)
+    src/analysis.ts                   clean-up of Gemini's answer
+    src/prompts.ts, prompt-versions/  prompt builder and versions
+    src/gemini-request.ts             the exact Gemini request (API and eval share it)
+    src/api-contract.ts               /v1 request and response types
+    src/limits.ts, spoken-code.ts     size and time limits, code generator
+eval/                     labelled test set and scorer for prompt versions
+prompts/                  notes and scores per prompt version
+firestore.rules           Firestore security rules
+supabase/setup.sql        private bucket (+ policies for the fallback)
+render.yaml               Render Blueprint for apps/api
+```
+
+### API
+
+Every `/v1` route needs `Authorization: Bearer <Firebase ID token>`. The App Check token goes in
+`X-Firebase-AppCheck`: a bad one is always refused, a missing one only when `APP_CHECK_ENFORCE=true`.
+Errors look like `{ "error": { "code", "message" } }`. Types: `packages/shared/src/api-contract.ts`.
+
+| Route | Who | What |
+|---|---|---|
+| `GET /healthz` | anyone | liveness and warm-up |
+| `POST /v1/takes` | worker | `{criterionId, source?}` → `{takeId, spokenCode, issuedAt, expiresAt}`. Limited per hour. |
+| `POST /v1/takes/:id/upload-url` | owner | `{sha256, sizeBytes, mimeType, durationSec}` → `{uploadUrl, storagePath}`. Once per take. |
+| `POST /v1/takes/:id/analyze` | owner | `{gpsArea?, language}` → `{clipDocId, analysis, sha256, serverChecks}` |
+| `GET /v1/clips/:id/playback` | owner, assessor | `{url, expiresInSec}` |
+| `POST /v1/retake-message` | assessor | `{reason, criterionId, language}` → `{text, method}` |
+| `POST /v1/admin/assessors` | `ADMIN_EMAILS` | `{email, assessor}` sets or clears `app_role=assessor` |
 
 ## Setup
 
-Requirements: Node 20+, a Firebase project (Spark plan), a Supabase project (free plan), the Firebase CLI.
+Needs Node 22.18+ (24 recommended, see `.nvmrc`), a Firebase project (Spark plan), a Supabase project
+(free plan), a Google AI Studio API key, the Firebase CLI, and a Render account for the API.
 
 ### 1. Firebase
 
 1. Create a project, add a **Web app**, copy its config.
 2. **Authentication** → enable **Google**. Add your Hosting domain under Authorized domains.
 3. **Firestore** → create database (production mode).
-4. **AI Logic** → Get started → choose **Gemini Developer API**.
-5. **App Check** → register the web app with **reCAPTCHA v3** (create a v3 site key at google.com/recaptcha/admin). Turn on enforcement for **AI Logic** once the app works. For local dev, copy the debug token the browser console prints and add it under App Check → Manage debug tokens.
+4. **App Check** → register the web app with **reCAPTCHA v3** (create a v3 site key at google.com/recaptcha/admin). For local dev, copy the debug token the browser console prints and add it under App Check → Manage debug tokens.
+5. **Project settings → Service accounts → Generate new private key.** That JSON is the API's `FIREBASE_SERVICE_ACCOUNT`. Never commit it.
+6. Browser-only fallback only: **AI Logic** → Get started → **Gemini Developer API**.
 
 ### 2. Supabase
 
-1. Create a project. Copy the URL and anon key.
-2. **Authentication → Third-Party Auth → Add provider → Firebase**, enter your Firebase project ID.
-3. Edit `supabase/setup.sql` (replace `YOUR_FIREBASE_PROJECT_ID`) and run it in the SQL Editor. It creates the private `clips` bucket and the row-level security policies.
+1. Create a project. Copy the URL, the **secret key** (API) and the anon key (fallback only).
+2. Edit `supabase/setup.sql` (replace `YOUR_FIREBASE_PROJECT_ID`) and run it in the SQL Editor. It creates the private `clips` bucket.
+3. Browser-only fallback only: **Authentication → Third-Party Auth → Firebase**, and run `npm run claims -w apps/api` so Firebase tokens carry `role=authenticated`.
 
-### 3. Custom claims
+### 3. Gemini
 
-Supabase only accepts Firebase tokens carrying `role: "authenticated"`. Cloud Functions need Blaze, so a local script sets it:
+Create a key at aistudio.google.com/apikey. It goes in `apps/api/.env` as `GEMINI_API_KEY`, never in a `VITE_*` variable.
 
-```bash
-cd scripts && npm install
-# Firebase console → Project settings → Service accounts → Generate new private key
-# save as scripts/service-account.json (git-ignored, never commit)
-node set-claims.mjs                        # all users get role=authenticated
-node set-claims.mjs --assessor you@x.com   # make an assessor
-node set-claims.mjs --watch                # keep new sign-ups updated while testing
-```
-
-Users pick up new claims on their next sign-in (or on token refresh within an hour).
-
-### 4. Run
+### 4. Run locally
 
 ```bash
-cp .env.example .env.local   # fill in the values
 npm install
-npm run dev
+cp apps/api/.env.example apps/api/.env          # fill it in
+cp apps/web/.env.example apps/web/.env.local    # VITE_API_URL=http://localhost:8787
+npm run dev:api                                  # API on :8787, restarts on change
+npm run dev                                      # web app on :5173
 ```
 
-`VITE_USE_SAMPLE_ANALYSIS=true` makes the app use `src/data/sample-analysis.json` instead of calling Gemini, so screens can be built before the output format is frozen.
+`USE_SAMPLE_ANALYSIS=true` in `apps/api/.env` returns the sample analysis instead of calling Gemini.
+Leave `VITE_API_URL` empty to run the web app alone on the browser-only path.
 
-Phones need HTTPS for the camera. Test on a phone through Firebase Hosting:
+Make someone an assessor: put your own email in `ADMIN_EMAILS` and call
+`POST /v1/admin/assessors {"email": "...", "assessor": true}`, or run
+`npm run claims -w apps/api -- --assessor them@example.com`. They sign out and in again to pick it up.
+
+### 5. Deploy
+
+**API on Render.** Render dashboard → New → Blueprint → this repo. `render.yaml` creates the free web
+service in Singapore and asks for the secrets (`FIREBASE_SERVICE_ACCOUNT`, `GEMINI_API_KEY`,
+`SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `ALLOWED_ORIGINS`, `ADMIN_EMAILS`). It redeploys on every merge
+to `main` that touches the API or the shared package.
+
+**Web app on Firebase Hosting.** Phones need HTTPS for the camera. Set `VITE_API_URL` to the Render URL first.
 
 ```bash
 npm install -g firebase-tools
 firebase login
 firebase use --add            # pick your project
-npm run deploy                # builds, deploys Hosting + Firestore rules
+npm run deploy:web            # builds apps/web, deploys Hosting + Firestore rules
 ```
 
-CI (`.github/workflows/ci.yml`) lints and builds every PR and deploys `main` to Hosting once the `FIREBASE_SERVICE_ACCOUNT` secret and the `VITE_*` repository variables are set.
+Once the deployed app sends App Check tokens, set `APP_CHECK_ENFORCE=true` on Render.
+
+### Checks
+
+```bash
+npm run check   # lint (oxlint) + typecheck (tsc) + all tests + web build
+npm test        # shared and api (node:test), web (Vitest), eval scorer
+```
+
+CI (`.github/workflows/ci.yml`) runs the same checks on every PR and deploys `main` to Hosting once the
+`FIREBASE_SERVICE_ACCOUNT` secret and the `VITE_*` repository variables are set. `keep-api-warm.yml`
+pings the API every 10 minutes while the `API_URL` repository variable is set.
 
 ## Gemini output format
 
-**v1.0, frozen 9 Dec 2026 at noon (Colombo).** Schema: `src/lib/analysis-schema.js` (plain JSON Schema,
-sent as `responseJsonSchema`). Sample: `src/data/sample-analysis.json`. Every response passes through
-`normaliseAnalysis` in `src/lib/analysis.js` before the app stores it.
+**v1.0, frozen 9 Dec 2026 at noon (Colombo).** Schema: `packages/shared/src/analysis-schema.ts` (plain
+JSON Schema, sent as `responseJsonSchema`). Sample: `packages/shared/src/data/sample-analysis.json`. Every
+response passes through `normaliseAnalysis` in `packages/shared/src/analysis.ts` before it is stored.
 
 ```json
 {
@@ -126,7 +225,7 @@ New in v1.0 (all additions, nothing renamed): `timeline`, `quality.continuity` (
 
 ## Prompt testing
 
-Prompt versions live in `src/lib/prompt-versions/`, with notes and scores in `prompts/`. A hand-labelled
+Prompt versions live in `packages/shared/src/prompt-versions/`, with notes and scores in `prompts/`. A hand-labelled
 test set of cooking clips scores every version: `npm run eval`. Setup, label format and the recording
 guide: [eval/README.md](eval/README.md).
 
@@ -135,7 +234,9 @@ guide: [eval/README.md](eval/README.md).
 - **In-app recording only.** No gallery picker in normal use. A hidden developer switch (`?dev=1`) allows uploads for test clips; those are always labelled **"Uploaded: not verified"** and Firestore rules stop them claiming otherwise.
 - **The hash shows a clip is unchanged since it was recorded in the app.** It does not prove the clip is real, and the app never says it does.
 - **Location is coarse.** Coordinates are rounded to about 1 km and exact coordinates are never stored or shown.
-- **Write-once integrity fields.** Firestore rules block changes to the hash, code, time, location and source after a clip is saved. Assessors can only write their decision.
+- **Server checks.** With the API, the server issues the spoken code, re-hashes the stored file against the phone's hash before Gemini sees it, and records how long after the code the clip was checked. A clip that changed in between is refused.
+- **Write-once integrity fields.** Firestore rules block changes to the hash, code, time, location and source after a clip is saved, and stop a browser from setting the server-check fields. Assessors can only write their decision.
+- **Secrets stay on the server.** The Gemini key, the Firebase service account and the Supabase secret key live only in the API's environment.
 - **Humans decide.** Gemini's output is advice to the assessor. Every approve or reject is a human action.
 - **Private video.** Clips sit in a private bucket; only the worker and assessors can play them.
 - **Camera blocked in in-app browsers.** WhatsApp and Facebook browsers get a clear "open in Chrome" message.
@@ -146,7 +247,10 @@ GPS work diary, real submission to VTA or NAITA, Domestic Housekeeping and other
 
 ## Google AI used
 
-Gemini API (video understanding, structured JSON output) through Firebase AI Logic, with prompts tuned in Google AI Studio.
+- **Gemini API** (Gemini Developer API via `@google/genai`): video understanding with structured JSON output, called by the API with a server-held key. The browser-only fallback reaches the same model through **Firebase AI Logic**.
+- **Google AI Studio**: API key and prompt tuning.
+- **Firebase**: Authentication, Cloud Firestore, App Check, Hosting, and the Admin SDK for token checks and roles.
+- **Google Antigravity**: used to build parts of the web app.
 
 ## License
 

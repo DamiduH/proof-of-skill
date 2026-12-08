@@ -1,34 +1,42 @@
-// Keep in sync with prompts/clip-analysis-vN.md (tuned in AI Studio).
-export const PROMPT_VERSION = 'clip-analysis-v1'
+// Prompt versions live in src/lib/prompt-versions/, one file each, with notes and test-set
+// scores in prompts/clip-analysis-vN.md. The app uses PROMPT_VERSION; eval/run.mjs can run any.
+import clipAnalysisV1 from './prompt-versions/clip-analysis-v1.js'
+import clipAnalysisV2 from './prompt-versions/clip-analysis-v2.js'
+import { instructionFor, t } from './checklist-core.js'
 
-export function clipAnalysisPrompt({ tradeName, level, show, why, spokenCode, criteria, languageName }) {
-  const list = criteria
-    .map((c) => `- ${c.id}: ${c.text}${c.lookFor.length ? `\n  look for: ${c.lookFor.join('; ')}` : ''}`)
-    .join('\n')
-  return `You are helping an NVQ assessor in Sri Lanka review evidence for Recognition of Prior Learning (RPL).
-You see one video recorded on a worker's phone, in a real workplace kitchen. You do NOT certify anyone;
-you only describe what the video shows so a human assessor can decide.
+export const CLIP_PROMPTS = {
+  'clip-analysis-v1': clipAnalysisV1,
+  'clip-analysis-v2': clipAnalysisV2,
+}
 
-Trade: ${tradeName}, NVQ Level ${level}.
-The worker was asked to film: "${show}" and to explain aloud: "${why}".
-The worker was shown the code ${spokenCode} and asked to say it aloud at the start. It may be said in
-Sinhala, Tamil or English.
+export const PROMPT_VERSION = 'clip-analysis-v2'
 
-Competency criteria for this unit:
-${list}
+/** The prompt text for one clip. The video part goes BEFORE this text in the request. */
+export function clipAnalysisPrompt(args, version = PROMPT_VERSION) {
+  const build = CLIP_PROMPTS[version]
+  if (!build) throw new Error(`Unknown prompt version ${version}`)
+  return build(args)
+}
 
-Tasks:
-1. Quality: is the light ok, is the work visible, is the audio clear? Write down the digits you hear
-   for the code, or null. spoken_code_match is true only if they equal ${spokenCode}.
-   usable is false if the work cannot be judged from the video.
-2. For each criterion the video gives evidence for, give strength (strong or partial), confidence 0-1,
-   start and end as mm:ss, and one sentence on what is seen. Only cite what is visible or audible.
-   Do not list criteria with no evidence. Never guess.
-3. Did the worker explain why? Give its time range and a one-line summary.
-4. If the clip is not usable, write retake_advice: one short, kind instruction in ${languageName}.
-   Otherwise an empty string.
-5. next_tip: one short filming tip in ${languageName}.
-6. summary: one sentence in English for the assessor.`
+export const LANGUAGE_NAMES = { si: 'Sinhala', ta: 'Tamil', en: 'English' }
+
+/**
+ * Arguments for clipAnalysisPrompt, built the same way in the app and in eval/run.mjs.
+ * criteria: flat list from flattenCriteria(); the prompt gets the target's filmable unit criteria.
+ * The show/why instruction is always the English text, whatever the worker's language.
+ */
+export function clipPromptArgs({ checklist, criteria, criterion, spokenCode, language }) {
+  const { show, why } = instructionFor(criterion, 'en')
+  return {
+    tradeName: t(checklist.trade.name, 'en'),
+    level: checklist.trade.nvq_level,
+    show,
+    why,
+    spokenCode,
+    target: criterion,
+    criteria: criteria.filter((c) => c.unitId === criterion.unitId && (c.filmable || c.id === criterion.id)),
+    languageName: LANGUAGE_NAMES[language] || 'English',
+  }
 }
 
 export function retakeMessagePrompt({ reason, criterionText, languageName }) {

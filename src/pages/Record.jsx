@@ -82,7 +82,7 @@ export default function Record({ profile }) {
     try {
       if (blob.size > MAX_INLINE_BYTES) throw new Error('This take is too large. Please record a shorter one.')
       const [sha256, gpsArea] = await Promise.all([sha256Hex(blob), source === 'in-app' ? gpsRef.current : null])
-      const analysis = await analyzeClip({ blob, mimeType, spokenCode, criterion, profile })
+      const analysis = await analyzeClip({ blob, mimeType, spokenCode, criterion, profile, durationSec })
       await saveClip({
         uid: user.uid, blob, mimeType, durationSec, sha256, spokenCode, gpsArea,
         criterionId: criterion.id, unitId: criterion.unitId, source, analysis,

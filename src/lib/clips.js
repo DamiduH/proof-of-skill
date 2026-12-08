@@ -1,7 +1,8 @@
-import { addDoc, collection, doc, getDoc, getDocs, orderBy, query, serverTimestamp, setDoc, updateDoc, where } from 'firebase/firestore'
+import { addDoc, collection, doc, getDoc, getDocs, orderBy, query, runTransaction, serverTimestamp, setDoc, updateDoc, where } from 'firebase/firestore'
 import { db } from './firebase'
 import { uploadClip, supabaseConfigured } from './supabase'
 import { extFor, baseMime } from './recorder'
+import { rollup } from './review'
 
 export async function getProfile(uid) {
   const snap = await getDoc(doc(db, 'users', uid))
@@ -70,9 +71,33 @@ export async function allSubmittedClips() {
   return (await getDocs(q)).docs.map((d) => ({ docId: d.id, ...d.data() }))
 }
 
-/** Assessor decision. For a rejection, workerMessage is the reason in the worker's language. */
-export async function decide(docId, { status, reason = '', workerMessage = '', assessorUid }) {
-  await updateDoc(doc(db, 'clips', docId), {
-    decision: { status, reason, workerMessage, at: new Date().toISOString(), by: assessorUid },
+/**
+ * Assessor decision for one item (criterion) of a clip. Pass null to undo.
+ * Criterion ids contain dots, so the whole decision map is rewritten in a transaction
+ * rather than with a dotted field path. The rules let the assessor write only `decision`.
+ */
+export async function decideItem(clip, criterionId, item, assessorUid) {
+  const ref = doc(db, 'clips', clip.docId)
+  return runTransaction(db, async (tx) => {
+    const snap = await tx.get(ref)
+    if (!snap.exists()) throw new Error('Clip not found')
+    const data = snap.data()
+    const prev = data.decision?.items ? { ...data.decision.items } : {}
+    if (item) prev[criterionId] = { ...item, at: new Date().toISOString(), by: assessorUid }
+    else delete prev[criterionId]
+    const decision = {
+      items: prev,
+      status: rollup({ ...data, docId: clip.docId }, prev),
+      at: new Date().toISOString(),
+      by: assessorUid,
+    }
+    tx.update(ref, { decision })
+    return decision
   })
+}
+
+/** Clips for one worker that are in the assessor queue (portfolio export). */
+export async function submittedClipsFor(uid) {
+  const q = query(collection(db, 'clips'), where('uid', '==', uid), where('status', '==', 'submitted'))
+  return (await getDocs(q)).docs.map((d) => ({ docId: d.id, ...d.data() }))
 }

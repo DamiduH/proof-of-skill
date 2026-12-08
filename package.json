@@ -14,8 +14,11 @@
     "test": "node --test eval/score.test.mjs"
   },
   "dependencies": {
+    "@fontsource/noto-sans-sinhala": "^5.3.1",
+    "@fontsource/noto-sans-tamil": "^5.3.1",
     "@supabase/supabase-js": "^2.120.0",
     "firebase": "^13.4.0",
+    "html2canvas-pro": "^2.5.0",
     "jspdf": "^4.2.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

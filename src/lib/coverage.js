@@ -1,9 +1,10 @@
 import { checklist, filmable, unitCriteria } from './checklist'
+import { itemDecision } from './review'
 import { STRONG_CONFIDENCE } from './analysis'
 
 export { STRONG_CONFIDENCE }
 
-const usable = (clip) => clip.analysis?.quality?.usable && clip.decision?.status !== 'rejected'
+const usable = (clip) => Boolean(clip.analysis?.quality?.usable)
 
 /**
  * Fixed rule, not Gemini (see checklist.coverage_rule):
@@ -14,10 +15,12 @@ const usable = (clip) => clip.analysis?.quality?.usable && clip.decision?.status
 export function criterionStatus(criterionId, clips) {
   let best = 'missing'
   for (const clip of clips) {
+    const decision = itemDecision(clip, criterionId)?.status
+    if (decision === 'rejected') continue // assessor said no: this clip no longer counts
+    if (decision === 'approved') return 'covered' // assessor's call beats Gemini's
     if (!usable(clip)) continue
     for (const m of clip.analysis.matches || []) {
       if (m.criterion_id !== criterionId) continue
-      if (clip.decision?.status === 'approved') return 'covered'
       if (m.strength === 'strong' && m.confidence >= STRONG_CONFIDENCE) return 'covered'
       best = 'weak'
     }

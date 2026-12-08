@@ -35,7 +35,7 @@ film what each row says and then check the labels still match what you filmed.
 | c11.mp4 | **7570** | English | good | M08.E1.PC1 | Good station set-up, but say the code 1357 instead of the code written here. | usable: yes; code_heard: no; strong: M08.E1.PC1 |
 | c12.mp4 | **4515** | Sinhala | weak | M13.E1.PC1 | Stand at the counter and only EXPLAIN how you make a marinade, without making it. | usable: yes; code_heard: yes; why_present: yes; not_covered: M13.E1.PC1 |
 
-Criterion text and look-for points: `src/data/cook-l4-checklist.json`, or run `npm run eval:check`.
+Criterion text and look-for points: `packages/shared/src/data/cook-l4-checklist.json`, or run `npm run eval:check`.
 
 ## After filming
 

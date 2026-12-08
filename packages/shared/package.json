@@ -1,0 +1,21 @@
+{
+  "name": "@pos/shared",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Checklist, Gemini output format, prompts and API contract shared by apps/web, apps/api and eval/",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./checklist-core": "./src/checklist-core.ts",
+    "./analysis": "./src/analysis.ts",
+    "./analysis-schema": "./src/analysis-schema.ts",
+    "./prompts": "./src/prompts.ts",
+    "./gemini-request": "./src/gemini-request.ts",
+    "./limits": "./src/limits.ts",
+    "./data/*": "./src/data/*"
+  },
+  "scripts": {
+    "test": "node --test \"test/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit"
+  }
+}

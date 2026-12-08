@@ -1,11 +1,17 @@
 import { getGenerativeModel } from 'firebase/ai'
 import { ai, GEMINI_MODEL } from './firebase'
 import { blobToBase64, baseMime, MAX_INLINE_BYTES } from './recorder'
-import { clipAnalysisPrompt, clipPromptArgs, retakeMessagePrompt, PROMPT_VERSION, LANGUAGE_NAMES } from './prompts'
+import {
+  analysisJsonSchema,
+  clipAnalysisPrompt,
+  clipPromptArgs,
+  LANGUAGE_NAMES,
+  normaliseAnalysis,
+  PROMPT_VERSION,
+  retakeMessagePrompt,
+  sampleAnalysis as sample,
+} from '@pos/shared'
 import { checklist, criteria } from './checklist'
-import { analysisJsonSchema } from './analysis-schema'
-import { normaliseAnalysis } from './analysis'
-import sample from '../data/sample-analysis.json'
 
 export { LANGUAGE_NAMES }
 export const USE_SAMPLE = import.meta.env.VITE_USE_SAMPLE_ANALYSIS === 'true'

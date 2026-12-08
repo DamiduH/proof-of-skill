@@ -1,6 +1,8 @@
 // clip-analysis-v1 (8 Dec 2026). Kept unchanged so the scoring script can compare versions.
 // Notes and scores: prompts/clip-analysis-v1.md
-export default function clipAnalysisV1({ tradeName, level, show, why, spokenCode, criteria, languageName }) {
+import type { ClipPromptArgs } from '../prompts.ts'
+
+export default function clipAnalysisV1({ tradeName, level, show, why, spokenCode, criteria, languageName }: ClipPromptArgs): string {
   const list = criteria
     .map((c) => `- ${c.id}: ${c.text}${c.lookFor.length ? `\n  look for: ${c.lookFor.join('; ')}` : ''}`)
     .join('\n')

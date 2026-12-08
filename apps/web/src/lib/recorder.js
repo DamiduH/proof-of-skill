@@ -1,10 +1,12 @@
 // In-page recording with MediaRecorder. No file picker: Android's picker
 // would let people choose gallery videos.
 
-export const MAX_SECONDS = 120
+import { MAX_SECONDS, MAX_INLINE_BYTES, baseMime, extFor } from '@pos/shared/limits'
+
+// MAX_INLINE_BYTES: base64 adds ~33%; the Gemini request cap is 20 MB. Shared with the API.
+export { MAX_SECONDS, MAX_INLINE_BYTES, baseMime, extFor }
 export const VIDEO_BPS = 500_000 // ~8 MB for 2 minutes
 export const AUDIO_BPS = 32_000
-export const MAX_INLINE_BYTES = 14 * 1024 * 1024 // base64 adds ~33%; Gemini request cap is 20 MB
 
 // Chrome on Android records WebM; Safari on iPhone records MP4.
 const CANDIDATES = [
@@ -20,14 +22,6 @@ export function pickMimeType() {
   return CANDIDATES.find((t) => MediaRecorder.isTypeSupported(t)) || ''
 }
 
-// Gemini wants the bare container type, e.g. "video/webm", not the codec string.
-export function baseMime(type) {
-  return (type || 'video/webm').split(';')[0].trim()
-}
-
-export function extFor(type) {
-  return baseMime(type) === 'video/mp4' ? 'mp4' : 'webm'
-}
 
 export async function openCamera(facingMode = 'environment') {
   return navigator.mediaDevices.getUserMedia({

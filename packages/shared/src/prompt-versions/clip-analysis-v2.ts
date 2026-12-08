@@ -1,8 +1,11 @@
-// clip-analysis-v2 (8 Dec 2026). Written for output format v1.0 (src/lib/analysis-schema.js).
+// clip-analysis-v2 (8 Dec 2026). Written for output format v1.0 (packages/shared/src/analysis-schema.ts).
 // What changed from v1 and why: prompts/clip-analysis-v2.md
-export default function clipAnalysisV2({ tradeName, level, show, why, spokenCode, target, criteria, languageName }) {
+import type { ClipPromptArgs } from '../prompts.ts'
+import type { Criterion } from '../types.ts'
+
+export default function clipAnalysisV2({ tradeName, level, show, why, spokenCode, target, criteria, languageName }: ClipPromptArgs): string {
   const others = criteria.filter((c) => c.id !== target.id)
-  const line = (c) => `- ${c.id}: ${c.text}${c.lookFor.length ? `\n  look for: ${c.lookFor.join('; ')}` : ''}`
+  const line = (c: Criterion) => `- ${c.id}: ${c.text}${c.lookFor.length ? `\n  look for: ${c.lookFor.join('; ')}` : ''}`
 
   return `ROLE
 You help an NVQ assessor in Sri Lanka review evidence for Recognition of Prior Learning (RPL).

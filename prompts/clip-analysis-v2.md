@@ -1,11 +1,11 @@
 # Clip analysis prompt, v2 (8 Dec, current)
 
-Code: `src/lib/prompt-versions/clip-analysis-v2.js`. Output format v1.0: `src/lib/analysis-schema.js`.
+Code: `packages/shared/src/prompt-versions/clip-analysis-v2.ts`. Output format v1.0: `packages/shared/src/analysis-schema.ts`.
 
 ## How prompt versions work
 
-- Each version is one file in `src/lib/prompt-versions/`, plus a notes file here.
-- `PROMPT_VERSION` in `src/lib/prompts.js` picks the one the app uses.
+- Each version is one file in `packages/shared/src/prompt-versions/`, plus a notes file here.
+- `PROMPT_VERSION` in `packages/shared/src/prompts.ts` picks the one the app uses.
 - `npm run eval -- --prompt <version>` scores any version against the test set (`eval/README.md`).
 - Trying a change in Google AI Studio first is fine. Paste the clip, the prompt text and the schema
   from `analysis-schema.js` (Structured output > Edit), then copy the winning text into a new version file.
@@ -33,7 +33,7 @@ Code: `src/lib/prompt-versions/clip-analysis-v2.js`. Output format v1.0: `src/li
    The app's "covered" rule is strong at 0.7 or more.
 6. **Spoken code in Sinhala and Tamil.** Digit words for both languages are listed, and the model is told
    not to write the expected code unless it heard it. The app then compares the digits itself, in code
-   (`src/lib/analysis.js`), instead of trusting the model's `spoken_code_match`.
+   (`packages/shared/src/analysis.ts`), instead of trusting the model's `spoken_code_match`.
 7. **Cut detection.** New `quality.continuity`: `cut_suspected` for jumps in camera position, light,
    background or food state. Shown as "Possible cut" to the assessor. It is a hint, not proof.
 8. **Gaps.** New `gaps` lists the look-for points of the requested criterion that the clip does not show.

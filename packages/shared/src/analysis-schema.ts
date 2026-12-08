@@ -1,15 +1,15 @@
 // Gemini output format for one clip, v1.0 (frozen Wed 9 Dec 2026, 12:00 Colombo).
-// Plain JSON Schema, sent as `responseJsonSchema` by the app (Firebase AI Logic) and by
-// eval/run.mjs (@google/genai), so both always ask for the same shape.
+// Plain JSON Schema, sent as `responseJsonSchema` by the API (@google/genai), by the web app's
+// Firebase AI Logic fallback and by eval/run.mjs, so all three always ask for the same shape.
 // Property order matters: Gemini fills fields in this order, so `timeline` (what happens)
-// comes before any judgement. Change this file, src/data/sample-analysis.json and
-// src/lib/analysis.js together, and bump ANALYSIS_SCHEMA_VERSION.
+// comes before any judgement. Change this file, data/sample-analysis.json, analysis.ts
+// and types.ts together, and bump ANALYSIS_SCHEMA_VERSION.
 
 export const ANALYSIS_SCHEMA_VERSION = '1.0'
 
 const mmss = { type: 'string', description: 'mm:ss from the start of the clip, e.g. 01:05' }
 
-export const analysisJsonSchema = {
+export const analysisJsonSchema: Record<string, unknown> = {
   type: 'object',
   properties: {
     timeline: {

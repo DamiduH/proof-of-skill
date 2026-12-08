@@ -7,14 +7,9 @@ export async function sha256Hex(blob) {
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('')
 }
 
-// 4-digit code the worker says aloud on camera. Avoids easy-to-mishear repeats.
-export function makeSpokenCode() {
-  const n = new Uint32Array(4)
-  crypto.getRandomValues(n)
-  let digits = [...n].map((x) => x % 10)
-  for (let i = 1; i < digits.length; i++) if (digits[i] === digits[i - 1]) digits[i] = (digits[i] + 3) % 10
-  return digits.join('')
-}
+// 4-digit code the worker says aloud on camera. The API issues it when configured
+// (src/lib/evidence.js); this local version is the fallback.
+export { makeSpokenCode } from '@pos/shared'
 
 // Coarse location only. 0.01 deg is about 1.1 km in Sri Lanka.
 // TODO (Antigravity): replace label with DS division lookup from HDX admin level 3 boundaries.

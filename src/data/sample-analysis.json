@@ -1,11 +1,34 @@
 {
-  "schema_version": "0.1-draft",
+  "schema_version": "1.0",
+  "timeline": [
+    {
+      "start": "00:00",
+      "end": "00:05",
+      "action": "Worker says the code and shows the station."
+    },
+    {
+      "start": "00:05",
+      "end": "00:08",
+      "action": "Places a damp cloth under the board."
+    },
+    {
+      "start": "00:08",
+      "end": "00:41",
+      "action": "Cuts carrot into julienne, then brunoise, using a claw grip."
+    },
+    {
+      "start": "00:42",
+      "end": "00:58",
+      "action": "Explains why the claw grip is used and why the pieces must be even."
+    }
+  ],
   "quality": {
     "lighting": "ok",
     "work_visible": true,
     "audio_clear": true,
     "spoken_code_heard": "4821",
     "spoken_code_match": true,
+    "continuity": "continuous",
     "usable": true,
     "issues": []
   },
@@ -16,7 +39,7 @@
       "confidence": 0.86,
       "start": "00:08",
       "end": "00:41",
-      "evidence": "Claw grip on onion, consistent small dice, knife tip stays on the board."
+      "evidence": "Claw grip on carrot, even julienne and brunoise, knife tip stays on the board."
     },
     {
       "criterion_id": "M08.E1.PC1",
@@ -27,13 +50,20 @@
       "evidence": "Bowls for cut vegetables are laid out, but the full station is not shown."
     }
   ],
+  "gaps": [
+    {
+      "criterion_id": "M08.E2.PC1",
+      "missing": "at least three named cuts"
+    }
+  ],
+  "safety_flags": [],
   "why_explanation": {
     "present": true,
     "start": "00:42",
     "end": "00:58",
-    "summary": "Explains the claw grip keeps fingertips away from the blade."
+    "summary": "Explains the claw grip keeps fingertips away from the blade and even pieces cook at the same rate."
   },
   "retake_advice": "",
   "next_tip": "Show the whole station from above before you start cutting.",
-  "summary": "Good knife-skills evidence. Station setup is only partly visible."
+  "summary": "Good knife-skills evidence for two cuts; macédoine is not shown and the station is only partly visible."
 }

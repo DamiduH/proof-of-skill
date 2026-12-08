@@ -1,7 +1,8 @@
 import { checklist, filmable, unitCriteria } from './checklist'
 import { itemDecision } from './review'
+import { STRONG_CONFIDENCE } from './analysis'
 
-export const STRONG_CONFIDENCE = 0.7
+export { STRONG_CONFIDENCE }
 
 const usable = (clip) => Boolean(clip.analysis?.quality?.usable)
 

@@ -15,8 +15,8 @@ Built by team Division Zero for AI Kasthiram (GDG DevFest Sri Lanka 2026), Track
 3. **The worker films in the app.** The camera opens in the page (no gallery picker). A random 4-digit code appears and the worker says it aloud. The app stores a coarse location (about 1 km), the server time and a SHA-256 hash of the clip.
 4. **Instant feedback.** One Gemini call checks quality (light, work visible, code spoken) and maps the clip to the unit's criteria with timestamps. A weak clip can be re-taken on the spot.
 5. **Coverage meter.** Each unit shows covered, weak or missing.
-6. **Assessor review.** Each clip shows its integrity badge and clickable timestamps. The assessor approves or rejects; a rejection reason goes back to the worker in their language as a re-take request.
-7. **Export.** Approved evidence exports as a PDF, grouped by unit.
+6. **Assessor review.** Clips are grouped by unit. Each clip shows its integrity badge (spoken code, coarse area, server time, SHA-256 with a "Check now" re-hash of the stored video) and clickable timestamps that seek the video. The assessor approves or rejects each criterion the clip gives evidence for. A rejection uses quick reasons with pre-written Sinhala and Tamil text (plus an optional note that Gemini translates); the assessor previews and edits the message before it goes to the worker as a re-take request, which sends them back to filming.
+7. **Export.** Each unit exports as soon as it has approved evidence. The PDF follows the RPL evidence portfolio layout: cover with candidate details and declaration, one evidence table per unit, gaps, and assessor sign-off. It is rendered as HTML with Noto Sans Sinhala and Tamil so the scripts shape correctly, then captured page by page (jsPDF cannot shape Sinhala). Print gives a text-selectable version.
 
 ## Architecture
 

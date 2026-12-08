@@ -10,7 +10,8 @@ function Stamp({ from, to, seek }) {
 }
 
 // Shows one Gemini analysis. onSeek(seconds) makes timestamps clickable (assessor view).
-export default function AnalysisView({ analysis, onSeek, toSeconds }) {
+// hideMatches: the assessor view lists matches itself, one decision row per criterion.
+export default function AnalysisView({ analysis, onSeek, toSeconds, hideMatches = false }) {
   if (!analysis) return <p className="muted">Not checked yet.</p>
   const q = analysis.quality || {}
   const seek = onSeek && toSeconds ? (mmss) => onSeek(toSeconds(mmss)) : null
@@ -27,7 +28,7 @@ export default function AnalysisView({ analysis, onSeek, toSeconds }) {
         </span>
       </div>
       {analysis.summary && <p>{analysis.summary}</p>}
-      <ul className="matches">
+      {!hideMatches && <ul className="matches">
         {(analysis.matches || []).map((m, i) => (
           <li key={i}>
             <Stamp from={m.start} to={m.end} seek={seek} /> <b>{m.criterion_id}</b>{' '}
@@ -38,7 +39,7 @@ export default function AnalysisView({ analysis, onSeek, toSeconds }) {
             <div>{m.evidence}</div>
           </li>
         ))}
-      </ul>
+      </ul>}
       {analysis.why_explanation?.present && (
         <p>
           <Stamp from={analysis.why_explanation.start} to={analysis.why_explanation.end} seek={seek} /> <b>Why:</b>{' '}

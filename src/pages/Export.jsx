@@ -239,6 +239,7 @@ function UnitSheet({ unit, rows, all, lang, assessorName }) {
                       <div>{clip.gpsArea?.label || 'Area not shared'}</div>
                       <div className="hash">SHA-256 {clip.sha256?.slice(0, 16)}…</div>
                       <div className="muted">unchanged since recorded in the app</div>
+                      {clip.analysis?.quality?.continuity === 'cut_suspected' && <div className="unverified">Possible cut in the video</div>}
                     </>
                   ) : (
                     <b className="unverified">Uploaded: not verified</b>

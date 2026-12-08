@@ -29,3 +29,8 @@ dist-ssr
 !.env.example
 scripts/service-account*.json
 .firebase/
+
+# Prompt test set: clips stay on your machine (people's faces and voices), results are regenerated
+eval/clips/*
+!eval/clips/.gitkeep
+eval/results/

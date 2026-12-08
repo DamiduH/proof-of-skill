@@ -4,7 +4,7 @@ function Stamp({ from, to, seek }) {
   if (!from) return null
   return (
     <button type="button" className="stamp" onClick={() => seek?.(from)} disabled={!seek}>
-      {from}–{to}
+      {to && to !== from ? `${from}–${to}` : from}
     </button>
   )
 }
@@ -26,6 +26,7 @@ export default function AnalysisView({ analysis, onSeek, toSeconds, hideMatches 
         <span className={`chip ${q.spoken_code_match ? 'ok' : 'bad'}`}>
           Code {q.spoken_code_match ? 'heard' : `not matched${q.spoken_code_heard ? ` (heard ${q.spoken_code_heard})` : ''}`}
         </span>
+        {q.continuity === 'cut_suspected' && <span className="chip bad">Possible cut</span>}
       </div>
       {analysis.summary && <p>{analysis.summary}</p>}
       {!hideMatches && <ul className="matches">
@@ -40,6 +41,19 @@ export default function AnalysisView({ analysis, onSeek, toSeconds, hideMatches 
           </li>
         ))}
       </ul>}
+      {analysis.gaps?.length > 0 && (
+        <p className="muted">Not shown: {analysis.gaps.map((g) => g.missing).join('; ')}</p>
+      )}
+      {analysis.safety_flags?.length > 0 && (
+        <ul className="warn">
+          {analysis.safety_flags.map((f, i) => (
+            <li key={i}>
+              <Stamp from={f.start} to={f.start} seek={seek} /> Safety: {f.note}
+            </li>
+          ))}
+        </ul>
+      )}
+      {q.issues?.length > 0 && <p className="muted">Issues: {q.issues.join('; ')}</p>}
       {analysis.why_explanation?.present && (
         <p>
           <Stamp from={analysis.why_explanation.start} to={analysis.why_explanation.end} seek={seek} /> <b>Why:</b>{' '}

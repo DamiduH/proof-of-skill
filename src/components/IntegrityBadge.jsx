@@ -23,6 +23,7 @@ export default function IntegrityBadge({ clip, hashCheck = null, onCheckHash = n
           {q.spoken_code_match ? '✓ heard' : `✗ not heard${q.spoken_code_heard ? ` (heard ${q.spoken_code_heard})` : ''}`}
         </li>
         <li>Area: {clip.gpsArea?.label ? `${clip.gpsArea.label} (${clip.gpsArea.precision || 'coarse'})` : 'not shared'}</li>
+        {q.continuity === 'cut_suspected' && <li className="hash-changed">Gemini suspects a cut in the video</li>}
         <li>Server time: {when} · length {fmtDuration(clip.durationSec)}</li>
         <li title={clip.sha256}>
           SHA-256: {clip.sha256?.slice(0, 16)}… (unchanged since recorded in the app)

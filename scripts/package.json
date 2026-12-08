@@ -1,0 +1,11 @@
+{
+  "name": "proof-of-skill-scripts",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "claims": "node set-claims.mjs"
+  },
+  "dependencies": {
+    "firebase-admin": "^14.5.1"
+  }
+}

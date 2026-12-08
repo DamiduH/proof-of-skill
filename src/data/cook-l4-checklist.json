@@ -1,0 +1,1706 @@
+{
+  "schema_version": "1.0",
+  "trade": {
+    "id": "cook",
+    "name": {
+      "en": "Cook (Professional Cookery)",
+      "si": "කෝකි (වෘත්තීය පිසීම)",
+      "ta": "சமையல்காரர் (தொழில்முறைச் சமையல்)"
+    },
+    "nvq_level": 4
+  },
+  "source": {
+    "basis": "workbook",
+    "status": "Built from the TVEC Professional Cookery workbook and manual, not the official National Competency Standard (NCS). Unit ids follow the workbook module numbers. Performance criteria are written by the team from each module's learning outcomes and practical tasks. Replace with official NCS unit codes when the NCS PDF arrives.",
+    "what_works_today_note": "The competency checklist is built from the published NVQ Level 4 Professional Cookery workbook. The official NCS document was requested but had not arrived before the deadline.",
+    "documents": [
+      {
+        "title": "Professional Cookery Workbook Part 1 (English), TVEC",
+        "url": "https://www.tvec.gov.lk/wp-content/uploads/2024/02/Professional_Cookery_Workbook_Part_1_E.pdf"
+      },
+      {
+        "title": "Professional Cookery Workbook Part 1 (Sinhala), TVEC",
+        "url": "https://www.tvec.gov.lk/wp-content/uploads/2024/02/Professional_Cookery_Workbook_Part_1_S.pdf"
+      },
+      {
+        "title": "Professional Cookery Manual (English), TVEC",
+        "url": "https://www.tvec.gov.lk/wp-content/uploads/2024/02/Professional_Cookery_Manual_E.pdf"
+      },
+      {
+        "title": "Professional Cookery Manual Part 1 (Sinhala), TVEC",
+        "url": "https://www.tvec.gov.lk/wp-content/uploads/2024/02/Professional_Cookery_Manual_Sinhala_Part_1.pdf"
+      },
+      {
+        "title": "TVEC NVQ L4 Cook knowledge assessment, Mar/Apr 2021",
+        "url": "https://www.tvec.gov.lk/wp-content/uploads/2021/12/Cook_English.pdf"
+      },
+      {
+        "title": "TVEC NVQ L4 Cook knowledge assessment, Mar/Apr 2022",
+        "url": "https://www.tvec.gov.lk/wp-content/uploads/2022/08/Cook_English12.pdf"
+      },
+      {
+        "title": "TVEC NVQ L4 Cook knowledge assessment, Jul 2022",
+        "url": "https://www.tvec.gov.lk/wp-content/uploads/2022/09/Cook_English.pdf"
+      }
+    ]
+  },
+  "translation_status": "Sinhala and Tamil text drafted; needs a native-speaker check before the demo.",
+  "coverage_rule": {
+    "covered": "every filmable criterion in the unit has at least one accepted clip",
+    "weak": "a clip exists but Gemini or the assessor marked it weak",
+    "missing": "no clip",
+    "next_prompt_order": "lowest unit id first, then element, then criterion"
+  },
+  "units": [
+    {
+      "id": "M01",
+      "workbook_module": 1,
+      "title": {
+        "en": "Hygiene standards",
+        "si": "සනීපාරක්ෂක ප්‍රමිති",
+        "ta": "சுகாதாரத் தரங்கள்"
+      },
+      "elements": [
+        {
+          "id": "M01.E1",
+          "title_en": "Practise personal hygiene",
+          "criteria": [
+            {
+              "id": "M01.E1.PC1",
+              "text_en": "Wears a clean, complete chef's uniform (jacket, apron, hat or hairnet, closed shoes) with hair tied and no jewellery or watch.",
+              "label": {
+                "si": "පිරිසිදු නිල ඇඳුම, හිස් ආවරණය, ආභරණ නැත",
+                "ta": "சுத்தமான சீருடை, தலைமுடி மூடல், நகைகள் இல்லை"
+              },
+              "filmable": true,
+              "prompt": {
+                "show": {
+                  "en": "Show yourself from head to toe in your work uniform before you start cooking.",
+                  "si": "පිසීම පටන් ගන්න කලින් ඔබේ වැඩ ඇඳුම හිසේ සිට පාදය දක්වා පෙන්වන්න.",
+                  "ta": "சமைக்கத் தொடங்கும் முன் உங்கள் வேலைச் சீருடையைத் தலை முதல் கால் வரை காட்டுங்கள்."
+                },
+                "why": {
+                  "en": "Say why a cook covers their hair and takes off rings and watches.",
+                  "si": "කෝකියෙක් හිසකෙස් වසා, මුදු සහ ඔරලෝසු ගලවන්නේ ඇයි කියා කියන්න.",
+                  "ta": "சமையல்காரர் ஏன் தலைமுடியை மூடி, மோதிரம், கடிகாரத்தைக் கழற்றுகிறார் என்று சொல்லுங்கள்."
+                }
+              },
+              "look_for": [
+                "full uniform visible",
+                "hair covered or tied",
+                "no rings, bracelets or watch",
+                "closed footwear"
+              ],
+              "suggested_clip_seconds": 20
+            },
+            {
+              "id": "M01.E1.PC2",
+              "text_en": "Washes hands correctly: warm water, soap, palms, backs, between fingers, thumbs and wrists for 20-30 seconds, rinses, turns tap off without recontaminating, dries with single-use towel.",
+              "label": {
+                "si": "අත් නිවැරදිව සේදීම",
+                "ta": "கைகளைச் சரியாகக் கழுவுதல்"
+              },
+              "filmable": true,
+              "prompt": {
+                "show": {
+                  "en": "Show how you wash your hands before handling food, from wetting to drying.",
+                  "si": "ආහාර අල්ලන්න කලින් අත් සෝදන හැටි, තෙත් කිරීමේ සිට වියළීම දක්වා පෙන්වන්න.",
+                  "ta": "உணவைத் தொடும் முன் கைகளை நனைப்பது முதல் உலர்த்துவது வரை எப்படிக் கழுவுகிறீர்கள் என்று காட்டுங்கள்."
+                },
+                "why": {
+                  "en": "Say when in a shift you must wash your hands again.",
+                  "si": "වැඩ මුරයක් අතරතුර නැවත අත් සෝදන්න ඕන මොන වෙලාවටද කියන්න.",
+                  "ta": "ஒரு வேலை நேரத்தில் எப்போதெல்லாம் மீண்டும் கைகளைக் கழுவ வேண்டும் என்று சொல்லுங்கள்."
+                }
+              },
+              "look_for": [
+                "soap used",
+                "scrubbing about 20 seconds or more",
+                "between fingers, thumbs and wrists",
+                "tap closed with towel or elbow",
+                "single-use towel or air dry"
+              ],
+              "suggested_clip_seconds": 45
+            }
+          ]
+        },
+        {
+          "id": "M01.E2",
+          "title_en": "Maintain kitchen, equipment and work-area hygiene",
+          "criteria": [
+            {
+              "id": "M01.E2.PC1",
+              "text_en": "Cleans and sanitises a work surface and equipment in the right order (pre-clean, wash, rinse, sanitise, air dry).",
+              "label": {
+                "si": "වැඩ මේසය පිරිසිදු කර විෂබීජහරණය",
+                "ta": "வேலை மேசையைச் சுத்தம் செய்து கிருமிநீக்கம்"
+              },
+              "filmable": true,
+              "prompt": {
+                "show": {
+                  "en": "Show how you clean and sanitise your work table and one piece of equipment after a job.",
+                  "si": "වැඩක් ඉවර වුණාම වැඩ මේසයයි එක උපකරණයකුයි පිරිසිදු කරලා විෂබීජහරණය කරන හැටි පෙන්වන්න.",
+                  "ta": "ஒரு வேலை முடிந்ததும் வேலை மேசையையும் ஒரு உபகரணத்தையும் சுத்தம் செய்து கிருமிநீக்கம் செய்வதைக் காட்டுங்கள்."
+                },
+                "why": {
+                  "en": "Say what sanitiser you use, how strong it is and why you do not towel-dry.",
+                  "si": "භාවිත කරන විෂබීජනාශකය, එහි ප්‍රමාණය සහ ලේන්සුවෙන් නොපිසදමන්නේ ඇයි කියා කියන්න.",
+                  "ta": "எந்தக் கிருமிநாசினி, எவ்வளவு செறிவு, ஏன் துணியால் துடைப்பதில்லை என்று சொல்லுங்கள்."
+                }
+              },
+              "look_for": [
+                "food debris removed first",
+                "detergent wash then rinse",
+                "sanitiser applied",
+                "left to air dry"
+              ],
+              "suggested_clip_seconds": 60
+            },
+            {
+              "id": "M01.E2.PC2",
+              "text_en": "Sorts kitchen waste into the correct colour-coded bins and keeps bins lidded.",
+              "label": {
+                "si": "අපද්‍රව්‍ය වර්ණ කේත බඳුන්වලට වෙන් කිරීම",
+                "ta": "கழிவுகளை நிறக் குறியீட்டுத் தொட்டிகளில் பிரித்தல்"
+              },
+              "filmable": true,
+              "prompt": {
+                "show": {
+                  "en": "Show the kitchen bins and put food scraps, plastic and paper into the right ones.",
+                  "si": "මුළුතැන්ගෙයි කුණු බඳුන් පෙන්වලා ආහාර ඉතිරි, ප්ලාස්ටික් සහ කඩදාසි නිවැරදි බඳුන්වලට දාන්න.",
+                  "ta": "சமையலறைத் தொட்டிகளைக் காட்டி, உணவுக் கழிவு, பிளாஸ்டிக், காகிதத்தைச் சரியான தொட்டிகளில் போடுங்கள்."
+                },
+                "why": {
+                  "en": "Say which colour bin is for which waste and why lids stay closed.",
+                  "si": "මොන පාට බඳුන මොන අපද්‍රව්‍යයටද, පියන වහලා තියන්නේ ඇයි කියා කියන්න.",
+                  "ta": "எந்த நிறத் தொட்டி எந்தக் கழிவுக்கு, மூடி ஏன் மூடியிருக்க வேண்டும் என்று சொல்லுங்கள்."
+                }
+              },
+              "look_for": [
+                "separate bins visible",
+                "waste placed by type",
+                "lids closed"
+              ],
+              "suggested_clip_seconds": 30
+            },
+            {
+              "id": "M01.E2.PC3",
+              "text_en": "Explains the effects of poor hygiene (food poisoning, pests, loss of business, legal action).",
+              "label": {
+                "si": "දුර්වල සනීපාරක්ෂාවේ බලපෑම",
+                "ta": "மோசமான சுகாதாரத்தின் விளைவுகள்"
+              },
+              "filmable": false,
+              "evidence": "knowledge_check"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M02",
+      "workbook_module": 2,
+      "title": {
+        "en": "Food safety standards",
+        "si": "ආහාර සුරක්ෂිතතා ප්‍රමිති",
+        "ta": "உணவுப் பாதுகாப்புத் தரங்கள்"
+      },
+      "elements": [
+        {
+          "id": "M02.E1",
+          "title_en": "Receive and store food safely",
+          "criteria": [
+            {
+              "id": "M02.E1.PC1",
+              "text_en": "Checks deliveries for temperature, freshness, colour, smell, packaging and pests, and puts chilled and frozen goods away within 15 minutes.",
+              "label": {
+                "si": "භාණ්ඩ ලැබීමේදී පරීක්ෂා කිරීම",
+                "ta": "பொருட்களைப் பெறும்போது சோதித்தல்"
+              },
+              "filmable": true,
+              "prompt": {
+                "show": {
+                  "en": "Show how you check a delivery of meat, fish or vegetables, including the temperature.",
+                  "si": "මස්, මාළු හෝ එළවළු තොගයක් ලැබුණාම උෂ්ණත්වයත් එක්ක පරීක්ෂා කරන හැටි පෙන්වන්න.",
+                  "ta": "இறைச்சி, மீன் அல்லது காய்கறி வரவை வெப்பநிலை உட்படச் சோதிப்பதைக் காட்டுங்கள்."
+                },
+                "why": {
+                  "en": "Say what would make you reject the delivery.",
+                  "si": "මොන දේ නිසාද ඔබ ඒ තොගය ප්‍රතික්ෂේප කරන්නේ කියා කියන්න.",
+                  "ta": "எந்தக் காரணத்துக்காக அந்த வரவை நிராகரிப்பீர்கள் என்று சொல்லுங்கள்."
+                }
+              },
+              "look_for": [
+                "probe or thermometer used",
+                "look and smell check",
+                "packaging and use-by date checked"
+              ],
+              "suggested_clip_seconds": 60
+            },
+            {
+              "id": "M02.E1.PC2",
+              "text_en": "Stores food correctly: raw below cooked, labelled and dated, FIFO rotation, chilled below 5 C, frozen at -18 C, dry store off the floor.",
+              "label": {
+                "si": "ආහාර නිවැරදිව ගබඩා කිරීම (FIFO)",
+                "ta": "உணவைச் சரியாகச் சேமித்தல் (FIFO)"
+              },
+              "filmable": true,
+              "prompt": {
+                "show": {
+                  "en": "Show inside your fridge or store room: where raw and cooked food go and how items are labelled.",
+                  "si": "ශීතකරණය හෝ ගබඩාව ඇතුළ පෙන්වලා අමු සහ පිසූ ආහාර තියන තැන් සහ ලේබල් පෙන්වන්න.",
+                  "ta": "குளிர்சாதனப் பெட்டி அல்லது களஞ்சியத்தில் பச்சை, சமைத்த உணவு எங்கே, லேபிள் எப்படி என்று காட்டுங்கள்."
+                },
+                "why": {
+                  "en": "Say why raw meat goes on the bottom shelf and what FIFO means.",
+                  "si": "අමු මස් පහළ රාක්කයේ තියන්නේ ඇයි, FIFO කියන්නේ මොකක්ද කියා කියන්න.",
+                  "ta": "பச்சை இறைச்சி ஏன் கீழ்த் தட்டில், FIFO என்றால் என்ன என்று சொல்லுங்கள்."
+                }
+              },
+              "look_for": [
+                "raw food below cooked food",
+                "labels with dates",
+                "thermometer reading visible if possible",
+                "older stock in front"
+              ],
+              "suggested_clip_seconds": 45
+            }
+          ]
+        },
+        {
+          "id": "M02.E2",
+          "title_en": "Handle food to prevent contamination",
+          "criteria": [
+            {
+              "id": "M02.E2.PC1",
+              "text_en": "Prevents cross-contamination: separate boards and knives for raw and cooked food, cleans between tasks, changes gloves.",
+              "label": {
+                "si": "හරස් දූෂණය වැළැක්වීම",
+                "ta": "குறுக்கு மாசுபாட்டைத் தடுத்தல்"
+              },
+              "filmable": true,
+              "prompt": {
+                "show": {
+                  "en": "Show how you keep raw chicken away from vegetables or cooked food while you prepare them.",
+                  "si": "පිළියෙළ කරද්දී අමු කුකුළු මස් එළවළු හෝ පිසූ ආහාරවලින් වෙන් කරලා තියන හැටි පෙන්වන්න.",
+                  "ta": "தயாரிக்கும்போது பச்சைக் கோழியைக் காய்கறி, சமைத்த உணவிலிருந்து எப்படிப் பிரித்து வைக்கிறீர்கள் என்று காட்டுங்கள்."
+                },
+                "why": {
+                  "en": "Say how germs can move from raw meat to other food.",
+                  "si": "අමු මස්වල විෂබීජ වෙනත් ආහාරවලට යන්නේ කොහොමද කියා කියන්න.",
+                  "ta": "பச்சை இறைச்சியிலிருந்து கிருமிகள் மற்ற உணவுக்கு எப்படிப் பரவும் என்று சொல்லுங்கள்."
+                }
+              },
+              "look_for": [
+                "separate or colour-coded boards",
+                "knife or board cleaned between tasks",
+                "hands washed or gloves changed"
+              ],
+              "suggested_clip_seconds": 60
+            },
+            {
+              "id": "M02.E2.PC2",
+              "text_en": "Controls temperature: thaws in the fridge, cooks and reheats to safe core temperature (reheat to 74 C), hot-holds at 63 C or above, keeps food out of the danger zone.",
+              "label": {
+                "si": "උෂ්ණත්ව පාලනය (අනතුරු කලාපය)",
+                "ta": "வெப்பநிலைக் கட்டுப்பாடு (ஆபத்து வலயம்)"
+              },
+              "filmable": true,
+              "prompt": {
+                "show": {
+                  "en": "Show yourself checking the core temperature of a cooked or reheated dish with a probe.",
+                  "si": "පිසූ හෝ නැවත රත් කළ ආහාරයක මැද උෂ්ණත්වය probe එකකින් බලන හැටි පෙන්වන්න.",
+                  "ta": "சமைத்த அல்லது மீண்டும் சூடாக்கிய உணவின் மைய வெப்பநிலையை probe மூலம் சோதிப்பதைக் காட்டுங்கள்."
+                },
+                "why": {
+                  "en": "Say what the danger zone is and what temperature you are looking for.",
+                  "si": "අනතුරු කලාපය මොකක්ද, ඔබ බලාපොරොත්තු වන උෂ්ණත්වය කීයද කියා කියන්න.",
+                  "ta": "ஆபத்து வலயம் என்றால் என்ன, எந்த வெப்பநிலையை எதிர்பார்க்கிறீர்கள் என்று சொல்லுங்கள்."
+                }
+              },
+              "look_for": [
+                "probe inserted into thickest part",
+                "reading shown or spoken",
+                "probe cleaned"
+              ],
+              "suggested_clip_seconds": 30
+            },
+            {
+              "id": "M02.E2.PC3",
+              "text_en": "Explains HACCP, ISO 22000 and good management practices for food safety.",
+              "label": {
+                "si": "HACCP සහ ISO 22000 පිළිබඳ දැනුම",
+                "ta": "HACCP, ISO 22000 பற்றிய அறிவு"
+              },
+              "filmable": false,
+              "evidence": "knowledge_check"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M03",
+      "workbook_module": 3,
+      "title": {
+        "en": "Kitchen organisational structure",
+        "si": "මුළුතැන්ගෙයි සංවිධාන ව්‍යුහය",
+        "ta": "சமையலறை நிறுவன அமைப்பு"
+      },
+      "elements": [
+        {
+          "id": "M03.E1",
+          "title_en": "Work within the kitchen brigade",
+          "criteria": [
+            {
+              "id": "M03.E1.PC1",
+              "text_en": "Names the kitchen brigade positions (chef de cuisine, sous chef, chef de partie, commis, apprentice) and their duties.",
+              "label": {
+                "si": "මුළුතැන්ගෙයි කාර්ය මණ්ඩල තනතුරු",
+                "ta": "சமையலறைப் பணியாளர் பதவிகள்"
+              },
+              "filmable": false,
+              "evidence": "knowledge_check"
+            },
+            {
+              "id": "M03.E1.PC2",
+              "text_en": "Names the main sections of a hotel production kitchen (garde manger, sauce, fish, roast, pastry, vegetable) and what each produces.",
+              "label": {
+                "si": "හෝටල් මුළුතැන්ගෙයි අංශ",
+                "ta": "ஹோட்டல் சமையலறைப் பிரிவுகள்"
+              },
+              "filmable": false,
+              "evidence": "knowledge_check"
+            },
+            {
+              "id": "M03.E1.PC3",
+              "text_en": "Explains their own role and section in their workplace and who they report to.",
+              "label": {
+                "si": "තමන්ගේ තනතුර සහ අංශය",
+                "ta": "தனது பதவியும் பிரிவும்"
+              },
+              "filmable": true,
+              "prompt": {
+                "show": {
+                  "en": "Walk through your kitchen and show the section where you work.",
+                  "si": "ඔබේ මුළුතැන්ගෙය හරහා ඇවිදගෙන ගිහින් ඔබ වැඩ කරන අංශය පෙන්වන්න.",
+                  "ta": "உங்கள் சமையலறையைச் சுற்றிக் காட்டி நீங்கள் வேலை செய்யும் பிரிவைக் காட்டுங்கள்."
+                },
+                "why": {
+                  "en": "Say what your job is there and who you report to.",
+                  "si": "එහි ඔබේ රාජකාරිය මොකක්ද, ඔබ වාර්තා කරන්නේ කාටද කියා කියන්න.",
+                  "ta": "அங்கே உங்கள் வேலை என்ன, யாருக்குப் பொறுப்புக் கூறுகிறீர்கள் என்று சொல்லுங்கள்."
+                }
+              },
+              "look_for": [
+                "workplace kitchen visible",
+                "own station shown",
+                "role and supervisor stated"
+              ],
+              "suggested_clip_seconds": 60
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M04",
+      "workbook_module": 4,
+      "title": {
+        "en": "Time management",
+        "si": "කාල කළමනාකරණය",
+        "ta": "நேர முகாமைத்துவம்"
+      },
+      "elements": [
+        {
+          "id": "M04.E1",
+          "title_en": "Plan and control work to time",
+          "criteria": [
+            {
+              "id": "M04.E1.PC1",
+              "text_en": "Prepares a work plan or production schedule for a service, with tasks put in order and timed.",
+              "label": {
+                "si": "වැඩ සැලැස්ම සහ කාලසටහන",
+                "ta": "வேலைத் திட்டமும் நேர அட்டவணையும்"
+              },
+              "filmable": true,
+              "prompt": {
+                "show": {
+                  "en": "Show your prep list or work plan for today's service.",
+                  "si": "අද සේවාවට ඔබේ prep ලැයිස්තුව හෝ වැඩ සැලැස්ම පෙන්වන්න.",
+                  "ta": "இன்றைய சேவைக்கான உங்கள் prep பட்டியல் அல்லது வேலைத் திட்டத்தைக் காட்டுங்கள்."
+                },
+                "why": {
+                  "en": "Say which job you do first and why.",
+                  "si": "මුලින්ම කරන වැඩේ මොකක්ද, ඇයි කියා කියන්න.",
+                  "ta": "முதலில் எந்த வேலையைச் செய்கிறீர்கள், ஏன் என்று சொல்லுங்கள்."
+                }
+              },
+              "look_for": [
+                "written list or schedule shown",
+                "order of tasks explained"
+              ],
+              "suggested_clip_seconds": 45
+            },
+            {
+              "id": "M04.E1.PC2",
+              "text_en": "Explains how duties are allocated within a time frame and how progress is checked against the schedule.",
+              "label": {
+                "si": "කාල රාමුව තුළ රාජකාරි බෙදීම",
+                "ta": "நேரத்துக்குள் பணிகளைப் பகிர்தல்"
+              },
+              "filmable": false,
+              "evidence": "knowledge_check"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M05",
+      "workbook_module": 5,
+      "title": {
+        "en": "Kitchen utensils, tools and equipment",
+        "si": "මුළුතැන්ගෙයි උපකරණ",
+        "ta": "சமையலறைப் பாத்திரங்களும் உபகரணங்களும்"
+      },
+      "elements": [
+        {
+          "id": "M05.E1",
+          "title_en": "Select and use tools and knives safely",
+          "criteria": [
+            {
+              "id": "M05.E1.PC1",
+              "text_en": "Chooses the right knife for the task and uses a safe grip, claw hand and stable board.",
+              "label": {
+                "si": "නිවැරදි පිහිය සහ ආරක්ෂිත ග්‍රහණය",
+                "ta": "சரியான கத்தி, பாதுகாப்பான பிடி"
+              },
+              "filmable": true,
+              "prompt": {
+                "show": {
+                  "en": "Show which knives you use for meat, vegetables and bread, and cut an onion with the claw grip.",
+                  "si": "මස්, එළවළු, පාන් සඳහා ගන්නා පිහි පෙන්වලා, claw ග්‍රහණයෙන් ලූනු ගෙඩියක් කපන්න.",
+                  "ta": "இறைச்சி, காய்கறி, பாணுக்கு எந்தக் கத்திகள் என்று காட்டி, claw பிடியில் வெங்காயம் வெட்டுங்கள்."
+                },
+                "why": {
+                  "en": "Say why you hold the knife and your other hand like that.",
+                  "si": "පිහියයි අනිත් අතයි ඒ විදිහට අල්ලන්නේ ඇයි කියා කියන්න.",
+                  "ta": "கத்தியையும் மற்ற கையையும் ஏன் அப்படிப் பிடிக்கிறீர்கள் என்று சொல்லுங்கள்."
+                }
+              },
+              "look_for": [
+                "fingertips tucked (claw)",
+                "board does not slip (damp cloth under board)",
+                "knife matched to task"
+              ],
+              "suggested_clip_seconds": 60
+            },
+            {
+              "id": "M05.E1.PC2",
+              "text_en": "Sharpens or hones a knife with a steel or stone and stores knives safely.",
+              "label": {
+                "si": "පිහි මුවහත් කිරීම සහ ගබඩා කිරීම",
+                "ta": "கத்தியைக் கூர்மையாக்கி சேமித்தல்"
+              },
+              "filmable": true,
+              "prompt": {
+                "show": {
+                  "en": "Show how you sharpen a knife with a steel or stone and where you keep it after.",
+                  "si": "steel එකකින් හෝ ගලකින් පිහියක් මුවහත් කරන හැටියි, පස්සේ තියන තැනයි පෙන්වන්න.",
+                  "ta": "steel அல்லது கல்லால் கத்தியைக் கூர்மையாக்கி, பிறகு எங்கே வைக்கிறீர்கள் என்று காட்டுங்கள்."
+                },
+                "why": {
+                  "en": "Say why a sharp knife is safer than a blunt one.",
+                  "si": "මුවහත් පිහියක් මොට පිහියකට වඩා ආරක්ෂිත ඇයි කියා කියන්න.",
+                  "ta": "மழுங்கிய கத்தியைவிடக் கூர்மையான கத்தி ஏன் பாதுகாப்பானது என்று சொல்லுங்கள்."
+                }
+              },
+              "look_for": [
+                "consistent angle",
+                "blade edge away from body",
+                "knife stored in rack, block or sheath"
+              ],
+              "suggested_clip_seconds": 45
+            }
+          ]
+        },
+        {
+          "id": "M05.E2",
+          "title_en": "Clean and maintain equipment safely",
+          "criteria": [
+            {
+              "id": "M05.E2.PC1",
+              "text_en": "Switches off and unplugs electrical equipment, then dismantles, cleans and reassembles it (e.g. slicer, mixer, blender); checks cords are dry and not frayed.",
+              "label": {
+                "si": "විදුලි උපකරණ ආරක්ෂිතව පිරිසිදු කිරීම",
+                "ta": "மின் உபகரணங்களைப் பாதுகாப்பாகச் சுத்தம் செய்தல்"
+              },
+              "filmable": true,
+              "prompt": {
+                "show": {
+                  "en": "Show how you clean a mixer, blender or slicer, starting from switching it off.",
+                  "si": "මික්සර්, බ්ලෙන්ඩර් හෝ ස්ලයිසර් එකක් ස්විච් ඕෆ් කිරීමේ සිට පිරිසිදු කරන හැටි පෙන්වන්න.",
+                  "ta": "மிக்சர், பிளெண்டர் அல்லது ஸ்லைசரை அணைப்பதிலிருந்து சுத்தம் செய்வது வரை காட்டுங்கள்."
+                },
+                "why": {
+                  "en": "Say what could go wrong if you skip unplugging it.",
+                  "si": "plug එක ගලවන්නේ නැතුව කළොත් මොකද වෙන්න පුළුවන් කියා කියන්න.",
+                  "ta": "பிளக்கை எடுக்காமல் செய்தால் என்ன ஆபத்து என்று சொல்லுங்கள்."
+                }
+              },
+              "look_for": [
+                "switched off and unplugged first",
+                "parts removed and washed",
+                "guard refitted"
+              ],
+              "suggested_clip_seconds": 90
+            },
+            {
+              "id": "M05.E2.PC2",
+              "text_en": "Describes a cleaning and maintenance schedule and how to report faulty equipment.",
+              "label": {
+                "si": "පිරිසිදු කිරීමේ කාලසටහන සහ දෝෂ වාර්තා කිරීම",
+                "ta": "சுத்தம் செய்யும் அட்டவணையும் பழுது அறிவித்தலும்"
+              },
+              "filmable": false,
+              "evidence": "knowledge_check"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M06",
+      "workbook_module": 6,
+      "title": {
+        "en": "Food knowledge and practices",
+        "si": "ආහාර පිළිබඳ දැනුම සහ භාවිත",
+        "ta": "உணவு அறிவும் நடைமுறைகளும்"
+      },
+      "elements": [
+        {
+          "id": "M06.E1",
+          "title_en": "Identify ingredients and their storage",
+          "criteria": [
+            {
+              "id": "M06.E1.PC1",
+              "text_en": "Identifies common ingredients (meat cuts, fish, vegetables, herbs, spices, dairy) and checks their quality.",
+              "label": {
+                "si": "අමුද්‍රව්‍ය හඳුනාගෙන ගුණාත්මකභාවය බැලීම",
+                "ta": "மூலப்பொருட்களை அடையாளம் கண்டு தரம் பார்த்தல்"
+              },
+              "filmable": true,
+              "prompt": {
+                "show": {
+                  "en": "Show five ingredients from your store, name each one and show how you check it is fresh.",
+                  "si": "ගබඩාවේ අමුද්‍රව්‍ය පහක් පෙන්වලා නම කියලා, ඒවා අලුත්ද කියා බලන හැටි පෙන්වන්න.",
+                  "ta": "களஞ்சியத்திலிருந்து ஐந்து பொருட்களைக் காட்டி, பெயர் சொல்லி, புதியதா என்று எப்படிப் பார்ப்பது என்று காட்டுங்கள்."
+                },
+                "why": {
+                  "en": "Say how long each one keeps and where it should be stored.",
+                  "si": "එකින් එක කොච්චර කල් තියාගන්න පුළුවන්ද, කොහෙද ගබඩා කරන්නේ කියා කියන්න.",
+                  "ta": "ஒவ்வொன்றும் எவ்வளவு காலம் தாங்கும், எங்கே சேமிக்க வேண்டும் என்று சொல்லுங்கள்."
+                }
+              },
+              "look_for": [
+                "ingredients named correctly",
+                "freshness checks (smell, colour, firmness)",
+                "storage stated"
+              ],
+              "suggested_clip_seconds": 60
+            },
+            {
+              "id": "M06.E1.PC2",
+              "text_en": "States shelf lives and storage methods for main food groups.",
+              "label": {
+                "si": "ආහාරවල කල් තබාගැනීමේ කාලය",
+                "ta": "உணவின் சேமிப்புக் காலம்"
+              },
+              "filmable": false,
+              "evidence": "knowledge_check"
+            }
+          ]
+        },
+        {
+          "id": "M06.E2",
+          "title_en": "Use standard recipes and yields",
+          "criteria": [
+            {
+              "id": "M06.E2.PC1",
+              "text_en": "Follows a standard recipe, weighs and measures ingredients accurately and scales the recipe to a new yield.",
+              "label": {
+                "si": "සම්මත වට්ටෝරු සහ මිනුම්",
+                "ta": "நிலையான செய்முறையும் அளவீடும்"
+              },
+              "filmable": true,
+              "prompt": {
+                "show": {
+                  "en": "Show yourself weighing the ingredients for a recipe you make for more people than usual.",
+                  "si": "සාමාන්‍යයට වඩා වැඩි දෙනෙකුට හදන වට්ටෝරුවකට අමුද්‍රව්‍ය කිරා මනින හැටි පෙන්වන්න.",
+                  "ta": "வழக்கத்தைவிட அதிகமானோருக்குச் செய்யும் செய்முறைக்குப் பொருட்களை நிறுப்பதைக் காட்டுங்கள்."
+                },
+                "why": {
+                  "en": "Say how you worked out the new amounts.",
+                  "si": "අලුත් ප්‍රමාණ ගණන් හැදුවේ කොහොමද කියා කියන්න.",
+                  "ta": "புதிய அளவுகளை எப்படிக் கணக்கிட்டீர்கள் என்று சொல்லுங்கள்."
+                }
+              },
+              "look_for": [
+                "scale or measuring tools used",
+                "recipe card or sheet visible",
+                "conversion factor explained"
+              ],
+              "suggested_clip_seconds": 60
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M07",
+      "workbook_module": 7,
+      "title": {
+        "en": "Cooking methods",
+        "si": "පිසීමේ ක්‍රම",
+        "ta": "சமையல் முறைகள்"
+      },
+      "elements": [
+        {
+          "id": "M07.E1",
+          "title_en": "Apply moist-heat methods",
+          "criteria": [
+            {
+              "id": "M07.E1.PC1",
+              "text_en": "Boils, simmers, poaches or steams food at the correct temperature and judges doneness.",
+              "label": {
+                "si": "තම්බීම, පොච් කිරීම, හුමාලයෙන් පිසීම",
+                "ta": "வேகவைத்தல், போச் செய்தல், ஆவியில் வேகவைத்தல்"
+              },
+              "filmable": true,
+              "prompt": {
+                "show": {
+                  "en": "Show yourself poaching fish or eggs, or steaming vegetables, until done.",
+                  "si": "මාළු හෝ බිත්තර පොච් කරන හැටි, නැත්නම් එළවළු හුමාලයෙන් පිසින හැටි පෙන්වන්න.",
+                  "ta": "மீன் அல்லது முட்டையைப் போச் செய்வதை, அல்லது காய்கறிகளை ஆவியில் வேகவைப்பதைக் காட்டுங்கள்."
+                },
+                "why": {
+                  "en": "Say how you know the liquid is at the right heat and the food is done.",
+                  "si": "දියරය නිවැරදි රස්නෙට තියෙනවා, ආහාරය පිසිලා කියා දැනගන්නේ කොහොමද කියා කියන්න.",
+                  "ta": "திரவம் சரியான சூட்டில் உள்ளது, உணவு வெந்துவிட்டது என்று எப்படி அறிவீர்கள் என்று சொல்லுங்கள்."
+                }
+              },
+              "look_for": [
+                "liquid barely moving for poaching (not a rolling boil)",
+                "doneness check shown",
+                "food lifted out carefully"
+              ],
+              "suggested_clip_seconds": 90
+            }
+          ]
+        },
+        {
+          "id": "M07.E2",
+          "title_en": "Apply dry-heat methods",
+          "criteria": [
+            {
+              "id": "M07.E2.PC1",
+              "text_en": "Grills, roasts, sautés, stir-fries, pan-fries or deep-fries food safely and judges doneness.",
+              "label": {
+                "si": "ග්‍රිල්, රෝස්ට්, ෆ්‍රයි කිරීම",
+                "ta": "கிரில், ரோஸ்ட், பொரித்தல்"
+              },
+              "filmable": true,
+              "prompt": {
+                "show": {
+                  "en": "Show yourself frying or grilling a piece of meat or fish from raw to served.",
+                  "si": "මස් හෝ මාළු කෑල්ලක් අමු සිට පිඟානට දක්වා ෆ්‍රයි හෝ ග්‍රිල් කරන හැටි පෙන්වන්න.",
+                  "ta": "இறைச்சி அல்லது மீன் துண்டைப் பச்சையிலிருந்து பரிமாறும் வரை பொரிப்பதை அல்லது கிரில் செய்வதைக் காட்டுங்கள்."
+                },
+                "why": {
+                  "en": "Say how hot the pan or oil is and how you tell it is cooked through.",
+                  "si": "තාච්චියේ හෝ තෙලේ රස්නය කොච්චරද, ඇතුළටම පිසුණා කියා දැනගන්නේ කොහොමද කියා කියන්න.",
+                  "ta": "சட்டி அல்லது எண்ணெய் எவ்வளவு சூடு, உள்ளே வரை வெந்ததை எப்படி அறிவீர்கள் என்று சொல்லுங்கள்."
+                }
+              },
+              "look_for": [
+                "pan or oil preheated",
+                "food not overcrowded",
+                "colour developed",
+                "doneness check"
+              ],
+              "suggested_clip_seconds": 90
+            }
+          ]
+        },
+        {
+          "id": "M07.E3",
+          "title_en": "Apply combination methods",
+          "criteria": [
+            {
+              "id": "M07.E3.PC1",
+              "text_en": "Braises or stews: sears first, then cooks slowly covered in liquid.",
+              "label": {
+                "si": "බ්‍රේස් සහ ස්ටූ කිරීම",
+                "ta": "பிரெய்ஸ், ஸ்டூ செய்தல்"
+              },
+              "filmable": true,
+              "prompt": {
+                "show": {
+                  "en": "Show yourself browning meat and then putting it to braise or stew.",
+                  "si": "මස් දුඹුරු කරලා පස්සේ braise හෝ stew කරන්න දාන හැටි පෙන්වන්න.",
+                  "ta": "இறைச்சியை வறுத்துப் பின் braise அல்லது stew செய்ய வைப்பதைக் காட்டுங்கள்."
+                },
+                "why": {
+                  "en": "Say why you brown the meat first.",
+                  "si": "මස් මුලින්ම දුඹුරු කරන්නේ ඇයි කියා කියන්න.",
+                  "ta": "இறைச்சியை முதலில் ஏன் வறுக்கிறீர்கள் என்று சொல்லுங்கள்."
+                }
+              },
+              "look_for": [
+                "searing step",
+                "liquid added",
+                "covered, low heat"
+              ],
+              "suggested_clip_seconds": 60
+            },
+            {
+              "id": "M07.E3.PC2",
+              "text_en": "Classifies cooking methods (moist, dry, combination) and explains heat transfer (conduction, convection, radiation).",
+              "label": {
+                "si": "පිසීමේ ක්‍රම වර්ගීකරණය",
+                "ta": "சமையல் முறைகளை வகைப்படுத்தல்"
+              },
+              "filmable": false,
+              "evidence": "knowledge_check"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M08",
+      "workbook_module": 8,
+      "title": {
+        "en": "Mise en place",
+        "si": "පිසීමට පෙර සූදානම (Mise en place)",
+        "ta": "முன்தயாரிப்பு (Mise en place)"
+      },
+      "elements": [
+        {
+          "id": "M08.E1",
+          "title_en": "Set up the work station",
+          "criteria": [
+            {
+              "id": "M08.E1.PC1",
+              "text_en": "Sets out tools, containers and pre-measured ingredients in a logical order before cooking.",
+              "label": {
+                "si": "වැඩ ස්ථානය සූදානම් කිරීම",
+                "ta": "வேலை இடத்தைத் தயார்படுத்தல்"
+              },
+              "filmable": true,
+              "prompt": {
+                "show": {
+                  "en": "Show your station set up and ready before service starts.",
+                  "si": "සේවාව පටන් ගන්න කලින් සූදානම් කළ ඔබේ වැඩ ස්ථානය පෙන්වන්න.",
+                  "ta": "சேவை தொடங்கும் முன் தயாராக உள்ள உங்கள் வேலை இடத்தைக் காட்டுங்கள்."
+                },
+                "why": {
+                  "en": "Say why you put things in that order.",
+                  "si": "දේවල් ඒ පිළිවෙළට තියන්නේ ඇයි කියා කියන්න.",
+                  "ta": "ஏன் அந்த வரிசையில் வைத்திருக்கிறீர்கள் என்று சொல்லுங்கள்."
+                }
+              },
+              "look_for": [
+                "ingredients prepped in containers",
+                "tools within reach",
+                "clean, uncluttered station"
+              ],
+              "suggested_clip_seconds": 45
+            }
+          ]
+        },
+        {
+          "id": "M08.E2",
+          "title_en": "Prepare vegetables and fruit",
+          "criteria": [
+            {
+              "id": "M08.E2.PC1",
+              "text_en": "Cuts vegetables to standard cuts (julienne, brunoise, macédoine, jardinière, paysanne, chiffonade) to even size.",
+              "label": {
+                "si": "එළවළු සම්මත කැපීම් (julienne, brunoise)",
+                "ta": "காய்கறி நிலையான வெட்டுகள் (julienne, brunoise)"
+              },
+              "filmable": true,
+              "prompt": {
+                "show": {
+                  "en": "Show the knife cuts for mise en place: julienne, brunoise and macédoine on carrot or potato.",
+                  "si": "mise en place සඳහා කැරට් හෝ අර්තාපල්වලින් julienne, brunoise, macédoine කැපීම් පෙන්වන්න.",
+                  "ta": "mise en place க்காகக் கேரட் அல்லது உருளைக்கிழங்கில் julienne, brunoise, macédoine வெட்டுகளைக் காட்டுங்கள்."
+                },
+                "why": {
+                  "en": "Say the size of each cut and why the pieces must be the same size.",
+                  "si": "එක එක කැපීමේ ප්‍රමාණය සහ කෑලි එකම ප්‍රමාණයට තියෙන්න ඕන ඇයි කියා කියන්න.",
+                  "ta": "ஒவ்வொரு வெட்டின் அளவு, துண்டுகள் ஏன் ஒரே அளவாக இருக்க வேண்டும் என்று சொல்லுங்கள்."
+                }
+              },
+              "look_for": [
+                "at least three named cuts",
+                "even size shown close to camera",
+                "claw grip"
+              ],
+              "suggested_clip_seconds": 120
+            }
+          ]
+        },
+        {
+          "id": "M08.E3",
+          "title_en": "Prepare meat, poultry and seafood",
+          "criteria": [
+            {
+              "id": "M08.E3.PC1",
+              "text_en": "Portions or joints poultry or meat into standard cuts and trims correctly.",
+              "label": {
+                "si": "කුකුළු මස් සහ මස් කොටස් කිරීම",
+                "ta": "கோழி, இறைச்சியைப் பகுதிகளாக வெட்டுதல்"
+              },
+              "filmable": true,
+              "prompt": {
+                "show": {
+                  "en": "Show yourself cutting a whole chicken into portions.",
+                  "si": "මුළු කුකුළෙක් කොටස්වලට කපන හැටි පෙන්වන්න.",
+                  "ta": "முழுக் கோழியைப் பகுதிகளாக வெட்டுவதைக் காட்டுங்கள்."
+                },
+                "why": {
+                  "en": "Say the name of each cut and what dish you would use it for.",
+                  "si": "එක එක කොටසේ නම සහ ඒක පාවිච්චි කරන කෑම වර්ගය කියන්න.",
+                  "ta": "ஒவ்வொரு பகுதியின் பெயர், அதை எந்த உணவுக்குப் பயன்படுத்துவீர்கள் என்று சொல்லுங்கள்."
+                }
+              },
+              "look_for": [
+                "clean separation at joints",
+                "named portions (breast, thigh, drumstick, wing)",
+                "raw-meat board used"
+              ],
+              "suggested_clip_seconds": 120
+            },
+            {
+              "id": "M08.E3.PC2",
+              "text_en": "Cleans and cuts fish or seafood (scaling, gutting, filleting, cleaning squid or cuttlefish).",
+              "label": {
+                "si": "මාළු සහ මුහුදු ආහාර පිරිසිදු කර කැපීම",
+                "ta": "மீன், கடலுணவைச் சுத்தம் செய்து வெட்டுதல்"
+              },
+              "filmable": true,
+              "prompt": {
+                "show": {
+                  "en": "Show yourself cleaning and filleting a fish, or cleaning a squid.",
+                  "si": "මාළුවෙක් පිරිසිදු කරලා fillet කරන හැටි, නැත්නම් දැල්ලෙක් පිරිසිදු කරන හැටි පෙන්වන්න.",
+                  "ta": "ஒரு மீனைச் சுத்தம் செய்து fillet செய்வதை, அல்லது கணவாயைச் சுத்தம் செய்வதைக் காட்டுங்கள்."
+                },
+                "why": {
+                  "en": "Say how you check the fish is fresh before you start.",
+                  "si": "පටන් ගන්න කලින් මාළුවා අලුත්ද කියා බලන්නේ කොහොමද කියා කියන්න.",
+                  "ta": "தொடங்கும் முன் மீன் புதியதா என்று எப்படிப் பார்ப்பீர்கள் என்று சொல்லுங்கள்."
+                }
+              },
+              "look_for": [
+                "freshness check (eyes, gills, smell)",
+                "scales and guts removed",
+                "fillet cut close to bone"
+              ],
+              "suggested_clip_seconds": 120
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M09",
+      "workbook_module": 9,
+      "title": {
+        "en": "Beverage preparation",
+        "si": "පාන වර්ග සෑදීම",
+        "ta": "பானங்கள் தயாரித்தல்"
+      },
+      "elements": [
+        {
+          "id": "M09.E1",
+          "title_en": "Prepare hot and cold non-alcoholic beverages",
+          "criteria": [
+            {
+              "id": "M09.E1.PC1",
+              "text_en": "Prepares tea, coffee, fresh juice or a dairy drink to standard and serves it correctly.",
+              "label": {
+                "si": "තේ, කෝපි, පලතුරු යුෂ සෑදීම",
+                "ta": "தேநீர், காபி, பழச்சாறு தயாரித்தல்"
+              },
+              "filmable": true,
+              "prompt": {
+                "show": {
+                  "en": "Show yourself making a fresh fruit juice or a milkshake and pouring it to serve.",
+                  "si": "අලුත් පලතුරු යුෂයක් හෝ මිල්ක්ෂේක් එකක් හදලා පිළිගන්වන්න වත් කරන හැටි පෙන්වන්න.",
+                  "ta": "புதிய பழச்சாறு அல்லது மில்க்ஷேக் செய்து பரிமாற ஊற்றுவதைக் காட்டுங்கள்."
+                },
+                "why": {
+                  "en": "Say how you stop the juice from changing colour.",
+                  "si": "යුෂයේ පාට වෙනස් වෙන එක නවත්වන්නේ කොහොමද කියා කියන්න.",
+                  "ta": "சாறின் நிறம் மாறாமல் எப்படித் தடுப்பீர்கள் என்று சொல்லுங்கள்."
+                }
+              },
+              "look_for": [
+                "clean glassware",
+                "fruit washed",
+                "served promptly or acid added"
+              ],
+              "suggested_clip_seconds": 60
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M10",
+      "workbook_module": 10,
+      "title": {
+        "en": "Sandwich preparation",
+        "si": "සැන්ඩ්විච් සෑදීම",
+        "ta": "சாண்ட்விச் தயாரித்தல்"
+      },
+      "elements": [
+        {
+          "id": "M10.E1",
+          "title_en": "Prepare and present sandwiches",
+          "criteria": [
+            {
+              "id": "M10.E1.PC1",
+              "text_en": "Prepares hot or cold sandwiches with correct spreads, fillings and portioning, and presents them neatly.",
+              "label": {
+                "si": "සැන්ඩ්විච් සකස් කර ඉදිරිපත් කිරීම",
+                "ta": "சாண்ட்விச் செய்து அழகாக வைத்தல்"
+              },
+              "filmable": true,
+              "prompt": {
+                "show": {
+                  "en": "Show yourself making a club sandwich, cutting it and setting it on the plate.",
+                  "si": "club sandwich එකක් හදලා, කපලා, පිඟානේ තියන හැටි පෙන්වන්න.",
+                  "ta": "club sandwich செய்து, வெட்டி, தட்டில் வைப்பதைக் காட்டுங்கள்."
+                },
+                "why": {
+                  "en": "Say why you spread butter to the edges of the bread.",
+                  "si": "පාන් කෑල්ලේ කෙළවර දක්වා බටර් ගාන්නේ ඇයි කියා කියන්න.",
+                  "ta": "பாணின் ஓரம் வரை வெண்ணெய் ஏன் தடவுகிறீர்கள் என்று சொல்லுங்கள்."
+                }
+              },
+              "look_for": [
+                "spread to edges",
+                "even layers",
+                "clean cuts",
+                "neat plating"
+              ],
+              "suggested_clip_seconds": 90
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M11",
+      "workbook_module": 11,
+      "title": {
+        "en": "Salads and appetisers",
+        "si": "සලාද සහ ඇපටයිසර්",
+        "ta": "சாலட்களும் அப்பிடைசர்களும்"
+      },
+      "elements": [
+        {
+          "id": "M11.E1",
+          "title_en": "Prepare salads and dressings",
+          "criteria": [
+            {
+              "id": "M11.E1.PC1",
+              "text_en": "Prepares a salad and a matching dressing (e.g. vinaigrette or mayonnaise) with washed, dried, crisp produce.",
+              "label": {
+                "si": "සලාදය සහ dressing සෑදීම",
+                "ta": "சாலட்டும் டிரெஸ்ஸிங்கும் தயாரித்தல்"
+              },
+              "filmable": true,
+              "prompt": {
+                "show": {
+                  "en": "Show yourself making a vinaigrette or mayonnaise and dressing a salad with it.",
+                  "si": "vinaigrette හෝ mayonnaise එකක් හදලා සලාදයකට දාන හැටි පෙන්වන්න.",
+                  "ta": "vinaigrette அல்லது mayonnaise செய்து அதைச் சாலட்டில் சேர்ப்பதைக் காட்டுங்கள்."
+                },
+                "why": {
+                  "en": "Say the ratio of oil to vinegar and when you add the dressing.",
+                  "si": "තෙල් සහ විනාකිරි අනුපාතය සහ dressing එක එකතු කරන වෙලාව කියන්න.",
+                  "ta": "எண்ணெய்-வினிகர் விகிதம், டிரெஸ்ஸிங்கை எப்போது சேர்ப்பீர்கள் என்று சொல்லுங்கள்."
+                }
+              },
+              "look_for": [
+                "leaves washed and dried",
+                "emulsion formed",
+                "dressed just before service"
+              ],
+              "suggested_clip_seconds": 90
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M12",
+      "workbook_module": 12,
+      "title": {
+        "en": "Stocks, soups and sauces",
+        "si": "ස්ටොක්, සුප් සහ සෝස්",
+        "ta": "ஸ்டாக், சூப், சாஸ்"
+      },
+      "elements": [
+        {
+          "id": "M12.E1",
+          "title_en": "Prepare stocks",
+          "criteria": [
+            {
+              "id": "M12.E1.PC1",
+              "text_en": "Prepares a white or brown stock: blanches or browns bones, adds mirepoix, simmers without boiling hard, skims, strains.",
+              "label": {
+                "si": "ස්ටොක් සෑදීම",
+                "ta": "ஸ்டாக் தயாரித்தல்"
+              },
+              "filmable": true,
+              "prompt": {
+                "show": {
+                  "en": "Show yourself making a chicken or brown stock: bones, vegetables, simmering, skimming and straining.",
+                  "si": "කුකුළු හෝ brown stock එකක් හදන හැටි පෙන්වන්න: ඇට, එළවළු, සෙමින් තැම්බීම, පෙණ ඉවත් කිරීම, පෙරීම.",
+                  "ta": "கோழி அல்லது brown stock செய்வதைக் காட்டுங்கள்: எலும்பு, காய்கறி, மெதுவாகக் கொதிக்கவைத்தல், நுரை நீக்குதல், வடித்தல்."
+                },
+                "why": {
+                  "en": "Say why you simmer and skim instead of boiling hard.",
+                  "si": "හොඳටම නටවනවා වෙනුවට සෙමින් තම්බලා පෙණ අහක් කරන්නේ ඇයි කියා කියන්න.",
+                  "ta": "கடுமையாகக் கொதிக்கவைக்காமல் ஏன் மெதுவாகக் கொதிக்கவைத்து நுரையை நீக்குகிறீர்கள் என்று சொல்லுங்கள்."
+                }
+              },
+              "look_for": [
+                "bones blanched or browned",
+                "mirepoix added",
+                "gentle simmer",
+                "skimming",
+                "strained"
+              ],
+              "suggested_clip_seconds": 120
+            }
+          ]
+        },
+        {
+          "id": "M12.E2",
+          "title_en": "Prepare soups",
+          "criteria": [
+            {
+              "id": "M12.E2.PC1",
+              "text_en": "Prepares a soup from one of the main classes (clear, thick: purée, cream, velouté, or broth) to the right consistency and seasoning.",
+              "label": {
+                "si": "සුප් සෑදීම",
+                "ta": "சூப் தயாரித்தல்"
+              },
+              "filmable": true,
+              "prompt": {
+                "show": {
+                  "en": "Show yourself making a cream or purée soup and checking its thickness.",
+                  "si": "ක්‍රීම් හෝ purée සුප් එකක් හදලා ඝනකම බලන හැටි පෙන්වන්න.",
+                  "ta": "கிரீம் அல்லது purée சூப் செய்து அதன் அடர்த்தியைப் பார்ப்பதைக் காட்டுங்கள்."
+                },
+                "why": {
+                  "en": "Say which class of soup this is and how you thickened it.",
+                  "si": "මේ මොන වර්ගයේ සුප් එකක්ද, ඝන කළේ කොහොමද කියා කියන්න.",
+                  "ta": "இது எந்த வகைச் சூப், எப்படி அடர்த்தியாக்கினீர்கள் என்று சொல்லுங்கள்."
+                }
+              },
+              "look_for": [
+                "consistency check (coats the spoon)",
+                "tasted and seasoned"
+              ],
+              "suggested_clip_seconds": 90
+            }
+          ]
+        },
+        {
+          "id": "M12.E3",
+          "title_en": "Prepare sauces",
+          "criteria": [
+            {
+              "id": "M12.E3.PC1",
+              "text_en": "Makes a roux and a mother sauce (béchamel, velouté or espagnole/brown) without lumps, and names its derivative sauces.",
+              "label": {
+                "si": "රූ සහ මූලික සෝස් සෑදීම",
+                "ta": "ரூவும் அடிப்படைச் சாஸும் தயாரித்தல்"
+              },
+              "filmable": true,
+              "prompt": {
+                "show": {
+                  "en": "Show yourself making a roux and turning it into a béchamel or velouté.",
+                  "si": "roux එකක් හදලා ඒක béchamel හෝ velouté එකක් කරන හැටි පෙන්වන්න.",
+                  "ta": "roux செய்து அதை béchamel அல்லது velouté ஆக்குவதைக் காட்டுங்கள்."
+                },
+                "why": {
+                  "en": "Say how you stop lumps forming and name two sauces you make from it.",
+                  "si": "කැටි නොවී තියාගන්නේ කොහොමද, මේකෙන් හදන සෝස් දෙකක නම් කියන්න.",
+                  "ta": "கட்டிகள் வராமல் எப்படித் தடுப்பீர்கள், இதிலிருந்து செய்யும் இரண்டு சாஸ்களின் பெயர்களைச் சொல்லுங்கள்."
+                }
+              },
+              "look_for": [
+                "equal fat and flour cooked",
+                "liquid added gradually while whisking",
+                "smooth result"
+              ],
+              "suggested_clip_seconds": 120
+            },
+            {
+              "id": "M12.E3.PC2",
+              "text_en": "Classifies stocks, soups and sauces and explains glazes and thickening agents.",
+              "label": {
+                "si": "ස්ටොක්, සුප්, සෝස් වර්ගීකරණය",
+                "ta": "ஸ்டாக், சூப், சாஸ் வகைப்படுத்தல்"
+              },
+              "filmable": false,
+              "evidence": "knowledge_check"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M13",
+      "workbook_module": 13,
+      "title": {
+        "en": "Seasoning and marinating",
+        "si": "රසකැවීම සහ මැරිනේට් කිරීම",
+        "ta": "சுவையூட்டலும் ஊறவைத்தலும்"
+      },
+      "elements": [
+        {
+          "id": "M13.E1",
+          "title_en": "Season and marinate food",
+          "criteria": [
+            {
+              "id": "M13.E1.PC1",
+              "text_en": "Prepares a marinade, marinates protein safely in the fridge, and tastes and adjusts seasoning during cooking.",
+              "label": {
+                "si": "මැරිනේට් කිරීම සහ රස බැලීම",
+                "ta": "ஊறவைத்தலும் சுவை பார்த்தலும்"
+              },
+              "filmable": true,
+              "prompt": {
+                "show": {
+                  "en": "Show yourself making a marinade, coating the meat and putting it in the fridge.",
+                  "si": "මැරිනේඩ් එකක් හදලා මස් ආලේප කරලා ශීතකරණයට දාන හැටි පෙන්වන්න.",
+                  "ta": "மாரினேட் செய்து இறைச்சியில் தடவி குளிர்சாதனப் பெட்டியில் வைப்பதைக் காட்டுங்கள்."
+                },
+                "why": {
+                  "en": "Say what each ingredient in the marinade does and how long it stays.",
+                  "si": "මැරිනේඩ් එකේ එක එක අමුද්‍රව්‍යයෙන් වෙන දේ සහ කොච්චර වෙලා තියනවද කියා කියන්න.",
+                  "ta": "மாரினேடில் ஒவ்வொரு பொருளும் என்ன செய்கிறது, எவ்வளவு நேரம் ஊறும் என்று சொல்லுங்கள்."
+                }
+              },
+              "look_for": [
+                "acid, oil and seasoning named",
+                "covered container",
+                "refrigerated"
+              ],
+              "suggested_clip_seconds": 60
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M14",
+      "workbook_module": 14,
+      "title": {
+        "en": "Hot range foods",
+        "si": "උණුසුම් ආහාර පිළියෙළ කිරීම",
+        "ta": "சூடான உணவுகள் தயாரித்தல்"
+      },
+      "elements": [
+        {
+          "id": "M14.E1",
+          "title_en": "Prepare and plate hot dishes for service",
+          "criteria": [
+            {
+              "id": "M14.E1.PC1",
+              "text_en": "Cooks a complete hot main course (protein, starch, vegetable, sauce) to time and plates it hot and neatly.",
+              "label": {
+                "si": "උණුසුම් ප්‍රධාන ආහාරය පිසීම සහ පිඟානට දැමීම",
+                "ta": "சூடான முதன்மை உணவைச் சமைத்துத் தட்டில் வைத்தல்"
+              },
+              "filmable": true,
+              "prompt": {
+                "show": {
+                  "en": "Show a main course from your menu being cooked and plated for a guest.",
+                  "si": "ඔබේ මෙනුවේ ප්‍රධාන ආහාරයක් පිසලා අමුත්තෙකුට පිඟානට දාන හැටි පෙන්වන්න.",
+                  "ta": "உங்கள் மெனுவிலிருந்து ஒரு முதன்மை உணவைச் சமைத்து விருந்தினருக்குத் தட்டில் வைப்பதைக் காட்டுங்கள்."
+                },
+                "why": {
+                  "en": "Say how you keep everything hot and ready at the same time.",
+                  "si": "හැම දෙයක්ම එකම වෙලාවට උණුසුම්ව සූදානම් කරගන්නේ කොහොමද කියා කියන්න.",
+                  "ta": "எல்லாவற்றையும் ஒரே நேரத்தில் சூடாகத் தயாராக்குவது எப்படி என்று சொல்லுங்கள்."
+                }
+              },
+              "look_for": [
+                "warm plate",
+                "components ready together",
+                "clean plate rim",
+                "portion control"
+              ],
+              "suggested_clip_seconds": 120
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M15",
+      "workbook_module": 15,
+      "title": {
+        "en": "Desserts",
+        "si": "අතුරුපස",
+        "ta": "இனிப்பு வகைகள்"
+      },
+      "elements": [
+        {
+          "id": "M15.E1",
+          "title_en": "Prepare hot and cold desserts",
+          "criteria": [
+            {
+              "id": "M15.E1.PC1",
+              "text_en": "Prepares a dessert (e.g. watalappan, caramel pudding, sponge cake, mousse) following the method and judging when it is set or baked.",
+              "label": {
+                "si": "අතුරුපස සෑදීම",
+                "ta": "இனிப்பு தயாரித்தல்"
+              },
+              "filmable": true,
+              "prompt": {
+                "show": {
+                  "en": "Show yourself making watalappan, caramel pudding or a sponge cake, and checking when it is done.",
+                  "si": "වටලප්පන්, කැරමල් පුඩිං හෝ ස්පොන්ජ් කේක් එකක් හදලා, පිසුණාද කියා බලන හැටි පෙන්වන්න.",
+                  "ta": "வட்டிலப்பம், கேரமல் புடிங் அல்லது ஸ்பான்ஜ் கேக் செய்து, தயாரா என்று சோதிப்பதைக் காட்டுங்கள்."
+                },
+                "why": {
+                  "en": "Say how you know it is set or baked, and what makes it fail.",
+                  "si": "පිසුණා හෝ තදවුණා කියා දැනගන්නේ කොහොමද, වැරදෙන්නේ මොකද නිසාද කියා කියන්න.",
+                  "ta": "வெந்தது அல்லது கெட்டியானது எப்படித் தெரியும், எதனால் தோல்வியடையும் என்று சொல்லுங்கள்."
+                }
+              },
+              "look_for": [
+                "ingredients measured",
+                "correct mixing method",
+                "doneness test (skewer, wobble)"
+              ],
+              "suggested_clip_seconds": 120
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M16",
+      "workbook_module": 16,
+      "title": {
+        "en": "Basic ethnic foods",
+        "si": "මූලික ජනවාර්ගික ආහාර",
+        "ta": "அடிப்படைப் பாரம்பரிய உணவுகள்"
+      },
+      "elements": [
+        {
+          "id": "M16.E1",
+          "title_en": "Prepare Sri Lankan and other ethnic dishes",
+          "criteria": [
+            {
+              "id": "M16.E1.PC1",
+              "text_en": "Prepares a Sri Lankan rice and curry or another ethnic dish with correct spice handling (tempering, roasting curry powder).",
+              "label": {
+                "si": "ශ්‍රී ලාංකික සහ ජනවාර්ගික ආහාර",
+                "ta": "இலங்கை மற்றும் பாரம்பரிய உணவுகள்"
+              },
+              "filmable": true,
+              "prompt": {
+                "show": {
+                  "en": "Show yourself making a Sri Lankan curry, from tempering the spices to finishing.",
+                  "si": "කුළුබඩු තෙම්පරාදු කිරීමේ සිට අවසානය දක්වා ශ්‍රී ලාංකික කරියක් හදන හැටි පෙන්වන්න.",
+                  "ta": "மசாலாவைத் தாளிப்பதிலிருந்து முடிக்கும் வரை ஒரு இலங்கைக் கறி செய்வதைக் காட்டுங்கள்."
+                },
+                "why": {
+                  "en": "Say why you temper the spices in oil first.",
+                  "si": "කුළුබඩු මුලින්ම තෙලේ තෙම්පරාදු කරන්නේ ඇයි කියා කියන්න.",
+                  "ta": "மசாலாவை ஏன் முதலில் எண்ணெயில் தாளிக்கிறீர்கள் என்று சொல்லுங்கள்."
+                }
+              },
+              "look_for": [
+                "tempering in oil",
+                "spices added in order",
+                "coconut milk or liquid added",
+                "tasted"
+              ],
+              "suggested_clip_seconds": 120
+            },
+            {
+              "id": "M16.E1.PC2",
+              "text_en": "Plans a menu for guests with dietary needs (e.g. no beef or pork, Indian or Italian preferences) and gives reasons for each dish.",
+              "label": {
+                "si": "අමුත්තන්ගේ අවශ්‍යතාවලට මෙනුවක් සැලසුම් කිරීම",
+                "ta": "விருந்தினர் தேவைக்கேற்ப மெனு திட்டமிடல்"
+              },
+              "filmable": false,
+              "evidence": "knowledge_check"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "knowledge_check": {
+    "questions_per_attempt": 3,
+    "answer_mode": "voice, Sinhala or Tamil",
+    "note": "Questions adapted from three past TVEC knowledge papers. TVEC does not publish marking schemes, so marking notes are drafted by the team from the workbook.",
+    "questions": [
+      {
+        "id": "KQ01",
+        "unit_ids": [
+          "M08"
+        ],
+        "source": {
+          "paper": "TVEC NVQ L4 Cook knowledge assessment, Mar/Apr 2021",
+          "question_ref": "Part 2 Q4(a)",
+          "adapted": true
+        },
+        "question": {
+          "en": "Name five main vegetable cuts and say the size of each.",
+          "si": "ප්‍රධාන එළවළු කැපීම් පහක් නම් කර එක එකක ප්‍රමාණය කියන්න.",
+          "ta": "ஐந்து முக்கிய காய்கறி வெட்டுகளைப் பெயரிட்டு ஒவ்வொன்றின் அளவையும் சொல்லுங்கள்."
+        },
+        "max_marks": 5,
+        "marking_notes": {
+          "key_points": [
+            "julienne: thin strips about 2 mm x 2 mm x 4-5 cm",
+            "brunoise: small dice about 2 mm, cut from julienne",
+            "macédoine: dice about 5 mm",
+            "jardinière: batons about 3-4 mm x 2 cm",
+            "paysanne: thin, even slices about 1 cm across, shape of the vegetable",
+            "also accept: chiffonade (fine shreds of leaves), mirepoix (rough cut for stocks), concasse"
+          ],
+          "pass_if": "at least 3 key points given correctly",
+          "drafted_by": "team (no official marking scheme published)"
+        }
+      },
+      {
+        "id": "KQ02",
+        "unit_ids": [
+          "M12"
+        ],
+        "source": {
+          "paper": "TVEC NVQ L4 Cook knowledge assessment, Mar/Apr 2022",
+          "question_ref": "Part 2 Q4(b)",
+          "adapted": true
+        },
+        "question": {
+          "en": "Explain the main types of stock and give an example of each.",
+          "si": "ප්‍රධාන ස්ටොක් වර්ග විස්තර කර එක එකකට උදාහරණයක් දෙන්න.",
+          "ta": "முக்கிய ஸ்டாக் வகைகளை விளக்கி ஒவ்வொன்றுக்கும் ஓர் உதாரணம் தாருங்கள்."
+        },
+        "max_marks": 5,
+        "marking_notes": {
+          "key_points": [
+            "white stock: bones not browned, e.g. chicken or veal",
+            "brown stock: bones browned in oven or pan first, e.g. beef or veal",
+            "fish stock (fumet): fish bones, short cooking about 20 minutes",
+            "vegetable stock: vegetables only",
+            "simmer, never boil hard; skim; do not add salt"
+          ],
+          "pass_if": "at least 3 key points given correctly",
+          "drafted_by": "team (no official marking scheme published)"
+        }
+      },
+      {
+        "id": "KQ03",
+        "unit_ids": [
+          "M12"
+        ],
+        "source": {
+          "paper": "TVEC NVQ L4 Cook knowledge assessment, Mar/Apr 2022",
+          "question_ref": "Part 2 Q5",
+          "adapted": true
+        },
+        "question": {
+          "en": "Name the five mother sauces and one sauce made from each.",
+          "si": "මූලික සෝස් පහ සහ එක එකකින් හදන සෝස් එකක් කියන්න.",
+          "ta": "ஐந்து அடிப்படைச் சாஸ்களையும் ஒவ்வொன்றிலிருந்து செய்யும் ஒரு சாஸையும் சொல்லுங்கள்."
+        },
+        "max_marks": 5,
+        "marking_notes": {
+          "key_points": [
+            "béchamel (milk + white roux) - e.g. mornay, cheese sauce",
+            "velouté (white stock + blond roux) - e.g. suprême, allemande",
+            "espagnole / brown sauce (brown stock + brown roux) - e.g. demi-glace, Robert, chasseur",
+            "tomato sauce",
+            "hollandaise (egg yolk + butter emulsion) - e.g. béarnaise"
+          ],
+          "pass_if": "at least 3 key points given correctly",
+          "drafted_by": "team (no official marking scheme published)"
+        }
+      },
+      {
+        "id": "KQ04",
+        "unit_ids": [
+          "M02"
+        ],
+        "source": {
+          "paper": "TVEC NVQ L4 Cook knowledge assessment, Jul 2022",
+          "question_ref": "Part 2 Q5(ii)",
+          "adapted": true
+        },
+        "question": {
+          "en": "What is the danger zone, and at what temperatures do you store chilled, frozen and hot-held food?",
+          "si": "අනතුරු කලාපය මොකක්ද? ශීත, අධිශීත සහ උණුසුම්ව තියන ආහාර ගබඩා කරන්නේ මොන උෂ්ණත්වවලද?",
+          "ta": "ஆபத்து வலயம் என்றால் என்ன? குளிர்ந்த, உறைந்த, சூடாக வைக்கும் உணவுகளை எந்த வெப்பநிலையில் சேமிப்பீர்கள்?"
+        },
+        "max_marks": 5,
+        "marking_notes": {
+          "key_points": [
+            "danger zone roughly 5 C to 63 C (workbook also says 10-65 C); bacteria grow fastest near 37 C",
+            "chilled: below 5 C (raw meat below 4 C)",
+            "frozen: -18 C or colder, never refreeze thawed food",
+            "hot holding: 63 C or above",
+            "reheat to a core of 74 C; do not leave food at room temperature over 2 hours"
+          ],
+          "pass_if": "at least 3 key points given correctly",
+          "drafted_by": "team (no official marking scheme published)"
+        }
+      },
+      {
+        "id": "KQ05",
+        "unit_ids": [
+          "M01"
+        ],
+        "source": {
+          "paper": "TVEC NVQ L4 Cook knowledge assessment, Jul 2022",
+          "question_ref": "Part 2 Q4(i)-(ii)",
+          "adapted": true
+        },
+        "question": {
+          "en": "What are the main types of hygiene in a kitchen, and what must a cook's uniform include?",
+          "si": "මුළුතැන්ගෙයි සනීපාරක්ෂාවේ ප්‍රධාන වර්ග මොනවාද, කෝකියෙකුගේ නිල ඇඳුමේ තියෙන්න ඕන මොනවාද?",
+          "ta": "சமையலறைச் சுகாதாரத்தின் முக்கிய வகைகள் எவை, சமையல்காரரின் சீருடையில் என்ன இருக்க வேண்டும்?"
+        },
+        "max_marks": 5,
+        "marking_notes": {
+          "key_points": [
+            "types: personal, food, kitchen/premises, equipment, work hygiene",
+            "chef jacket (double-breasted, cotton)",
+            "apron",
+            "hat or hairnet",
+            "safety shoes, closed toe, non-slip",
+            "neckerchief or trousers; uniform clean and changed daily"
+          ],
+          "pass_if": "at least 3 key points given correctly",
+          "drafted_by": "team (no official marking scheme published)"
+        }
+      },
+      {
+        "id": "KQ06",
+        "unit_ids": [
+          "M03"
+        ],
+        "source": {
+          "paper": "TVEC NVQ L4 Cook knowledge assessment, Mar/Apr 2022",
+          "question_ref": "Part 2 Q2(b)",
+          "adapted": true
+        },
+        "question": {
+          "en": "Name the positions in a kitchen brigade and what each one does.",
+          "si": "මුළුතැන්ගෙයි කණ්ඩායමේ තනතුරු සහ එක එක්කෙනාගේ රාජකාරිය කියන්න.",
+          "ta": "சமையலறைக் குழுவின் பதவிகளையும் ஒவ்வொருவரின் வேலையையும் சொல்லுங்கள்."
+        },
+        "max_marks": 5,
+        "marking_notes": {
+          "key_points": [
+            "executive chef / chef de cuisine: runs the kitchen, menus, costs, staff",
+            "sous chef: second in command, runs service",
+            "chef de partie: in charge of one section (sauce, fish, larder, pastry, etc.)",
+            "demi chef / commis: assists the chef de partie",
+            "apprentice / trainee: learns in each section"
+          ],
+          "pass_if": "at least 3 key points given correctly",
+          "drafted_by": "team (no official marking scheme published)"
+        }
+      },
+      {
+        "id": "KQ07",
+        "unit_ids": [
+          "M07"
+        ],
+        "source": {
+          "paper": "TVEC NVQ L4 Cook knowledge assessment, Mar/Apr 2021",
+          "question_ref": "Part 2 Q1",
+          "adapted": true
+        },
+        "question": {
+          "en": "Name six cooking methods and say whether each is moist, dry or combination heat.",
+          "si": "පිසීමේ ක්‍රම හයක් නම් කර එක එකක් තෙත්, වියළි හෝ මිශ්‍ර තාපද කියා කියන්න.",
+          "ta": "ஆறு சமையல் முறைகளைப் பெயரிட்டு ஒவ்வொன்றும் ஈரம், உலர் அல்லது கலப்பு வெப்பமா என்று சொல்லுங்கள்."
+        },
+        "max_marks": 6,
+        "marking_notes": {
+          "key_points": [
+            "moist: boiling, simmering, poaching, steaming",
+            "dry: grilling, roasting, baking, sautéing, stir-frying, pan-frying, deep-frying",
+            "combination: braising, stewing, pot roasting",
+            "one mark per method correctly classed"
+          ],
+          "pass_if": "at least 4 key points given correctly",
+          "drafted_by": "team (no official marking scheme published)"
+        }
+      },
+      {
+        "id": "KQ08",
+        "unit_ids": [
+          "M16",
+          "M06"
+        ],
+        "source": {
+          "paper": "TVEC NVQ L4 Cook knowledge assessment, Mar/Apr 2022",
+          "question_ref": "Part 2 Q3",
+          "adapted": true
+        },
+        "question": {
+          "en": "A guest cannot eat beef or pork and likes Indian food. Suggest a three-course menu and say why you chose each dish.",
+          "si": "අමුත්තෙකුට හරක් මස් හෝ ඌරු මස් කන්න බැහැ, ඉන්දියානු කෑමට කැමතියි. කොටස් තුනක මෙනුවක් යෝජනා කර හේතු කියන්න.",
+          "ta": "ஒரு விருந்தினர் மாட்டிறைச்சி, பன்றி இறைச்சி சாப்பிட மாட்டார், இந்திய உணவை விரும்புவார். மூன்று பகுதி மெனு ஒன்றைக் கூறிக் காரணங்களைச் சொல்லுங்கள்."
+        },
+        "max_marks": 6,
+        "marking_notes": {
+          "key_points": [
+            "starter, main and dessert all present",
+            "no beef or pork anywhere, including stock and gelatine",
+            "Indian dishes named (e.g. dal soup, chicken tikka or biryani, gulab jamun or kheer)",
+            "a reason given for each dish (taste, balance, dietary need)"
+          ],
+          "pass_if": "at least 3 key points given correctly",
+          "drafted_by": "team (no official marking scheme published)"
+        }
+      },
+      {
+        "id": "KQ09",
+        "unit_ids": [
+          "M05"
+        ],
+        "source": {
+          "paper": "TVEC NVQ L4 Cook knowledge assessment, Jul 2022",
+          "question_ref": "Part 2 Q5(i)",
+          "adapted": true
+        },
+        "question": {
+          "en": "Name four kitchen knives and what each is used for.",
+          "si": "මුළුතැන්ගෙයි පිහි හතරක් සහ ඒවා භාවිත කරන දේ කියන්න.",
+          "ta": "நான்கு சமையலறைக் கத்திகளையும் அவற்றின் பயனையும் சொல்லுங்கள்."
+        },
+        "max_marks": 4,
+        "marking_notes": {
+          "key_points": [
+            "chef's / cook's knife: general chopping and slicing",
+            "paring / office knife: small trimming and peeling",
+            "boning knife: removing bones from meat and poultry",
+            "filleting knife: flexible, for fish",
+            "bread / serrated knife",
+            "cleaver: chopping through bone",
+            "steel: honing the edge (accept as a tool)"
+          ],
+          "pass_if": "at least 3 key points given correctly",
+          "drafted_by": "team (no official marking scheme published)"
+        }
+      },
+      {
+        "id": "KQ10",
+        "unit_ids": [
+          "M01",
+          "M02"
+        ],
+        "source": {
+          "paper": "TVEC NVQ L4 Cook knowledge assessment, Mar/Apr 2022",
+          "question_ref": "Part 2 Q7(d)",
+          "adapted": true
+        },
+        "question": {
+          "en": "How should kitchen waste be separated, and why are bins kept closed?",
+          "si": "මුළුතැන්ගෙයි අපද්‍රව්‍ය වෙන් කළ යුත්තේ කොහොමද, බඳුන් වසා තියන්නේ ඇයි?",
+          "ta": "சமையலறைக் கழிவுகளை எப்படிப் பிரிக்க வேண்டும், தொட்டிகள் ஏன் மூடியிருக்க வேண்டும்?"
+        },
+        "max_marks": 4,
+        "marking_notes": {
+          "key_points": [
+            "separate food/organic, plastic/polythene, paper, glass and metal",
+            "colour-coded bins as used in Sri Lanka (e.g. green organic, orange plastic, blue paper, red glass, brown metal) - accept the workplace's own colour code if explained",
+            "tight lids keep out pests and flies",
+            "empty and clean bins regularly; wash hands after handling waste"
+          ],
+          "pass_if": "at least 2 key points given correctly",
+          "drafted_by": "team (no official marking scheme published)"
+        }
+      },
+      {
+        "id": "KQ11",
+        "unit_ids": [
+          "M12"
+        ],
+        "source": {
+          "paper": "TVEC NVQ L4 Cook knowledge assessment, Mar/Apr 2021",
+          "question_ref": "Part 2 Q7(b)",
+          "adapted": true
+        },
+        "question": {
+          "en": "What goes into béchamel sauce and how do you make it?",
+          "si": "බෙෂමෙල් සෝස් එකට යන්නේ මොනවාද, හදන්නේ කොහොමද?",
+          "ta": "பெஷமெல் சாஸில் என்ன சேர்க்கப்படும், எப்படிச் செய்வீர்கள்?"
+        },
+        "max_marks": 4,
+        "marking_notes": {
+          "key_points": [
+            "butter and flour in equal weight cooked as a white roux without colour",
+            "hot milk (optionally infused with onion clouté) added gradually",
+            "whisk continuously to avoid lumps; simmer and cook out the flour",
+            "season, strain; cover surface to stop a skin forming"
+          ],
+          "pass_if": "at least 3 key points given correctly",
+          "drafted_by": "team (no official marking scheme published)"
+        }
+      },
+      {
+        "id": "KQ12",
+        "unit_ids": [
+          "M15"
+        ],
+        "source": {
+          "paper": "TVEC NVQ L4 Cook knowledge assessment, Mar/Apr 2021",
+          "question_ref": "Part 2 Q8",
+          "adapted": true
+        },
+        "question": {
+          "en": "List the main ingredients of watalappan and the steps to make it.",
+          "si": "වටලප්පන්වල ප්‍රධාන අමුද්‍රව්‍ය සහ හදන පියවර කියන්න.",
+          "ta": "வட்டிலப்பத்தின் முக்கிய பொருட்களையும் செய்முறைப் படிகளையும் சொல்லுங்கள்."
+        },
+        "max_marks": 5,
+        "marking_notes": {
+          "key_points": [
+            "jaggery (kithul), thick coconut milk, eggs, cardamom/nutmeg/cloves, cashew",
+            "melt and strain the jaggery; mix with coconut milk",
+            "beat eggs lightly and combine without too much froth; strain",
+            "steam or bake in a water bath at low heat until just set (wobbles in the centre)",
+            "cool and chill before serving"
+          ],
+          "pass_if": "at least 3 key points given correctly",
+          "drafted_by": "team (no official marking scheme published)"
+        }
+      }
+    ]
+  }
+}

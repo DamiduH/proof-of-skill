@@ -35,7 +35,8 @@ Phone browser (React + Vite, Firebase Hosting, HTTPS)
 | Piece | Where |
 |---|---|
 | Recording, hash, spoken code, GPS | `src/lib/recorder.js`, `src/lib/integrity.js`, `src/pages/Record.jsx` |
-| Gemini calls and JSON schema | `src/lib/gemini.js`, `src/lib/prompts.js`, `prompts/` |
+| Gemini calls and JSON schema | `src/lib/gemini.js`, `src/lib/prompts.js`, `src/lib/analysis-schema.js`, `prompts/` |
+| Prompt test set and scoring | `eval/` |
 | Competency checklist (16 units, 42 criteria, EN/SI/TA) | `src/data/cook-l4-checklist.json`, `src/lib/checklist.js` |
 | Coverage rule | `src/lib/coverage.js` |
 | Firestore data + rules | `src/lib/clips.js`, `firestore.rules` |
@@ -100,18 +101,34 @@ CI (`.github/workflows/ci.yml`) lints and builds every PR and deploys `main` to 
 
 ## Gemini output format
 
-Draft until the format freeze. Sample: `src/data/sample-analysis.json`. Schema: `analysisSchema` in `src/lib/gemini.js`.
+**v1.0, frozen 9 Dec 2026 at noon (Colombo).** Schema: `src/lib/analysis-schema.js` (plain JSON Schema,
+sent as `responseJsonSchema`). Sample: `src/data/sample-analysis.json`. Every response passes through
+`normaliseAnalysis` in `src/lib/analysis.js` before the app stores it.
 
 ```json
 {
+  "schema_version": "1.0",
+  "timeline": [{ "start": "00:08", "end": "00:41", "action": "Cuts carrot into julienne with a claw grip." }],
   "quality": { "lighting": "ok", "work_visible": true, "audio_clear": true,
-               "spoken_code_heard": "4821", "spoken_code_match": true, "usable": true, "issues": [] },
+               "spoken_code_heard": "4821", "spoken_code_match": true,
+               "continuity": "continuous", "usable": true, "issues": [] },
   "matches": [{ "criterion_id": "M08.E2.PC1", "strength": "strong", "confidence": 0.86,
-                "start": "00:08", "end": "00:41", "evidence": "Claw grip, even small dice." }],
+                "start": "00:08", "end": "00:41", "evidence": "Claw grip, even julienne and brunoise." }],
+  "gaps": [{ "criterion_id": "M08.E2.PC1", "missing": "at least three named cuts" }],
+  "safety_flags": [],
   "why_explanation": { "present": true, "start": "00:42", "end": "00:58", "summary": "…" },
   "retake_advice": "", "next_tip": "…", "summary": "…"
 }
 ```
+
+New in v1.0 (all additions, nothing renamed): `timeline`, `quality.continuity` (`continuous` or
+`cut_suspected`), `gaps`, `safety_flags`. `spoken_code_match` is now computed in code from the heard digits.
+
+## Prompt testing
+
+Prompt versions live in `src/lib/prompt-versions/`, with notes and scores in `prompts/`. A hand-labelled
+test set of cooking clips scores every version: `npm run eval`. Setup, label format and the recording
+guide: [eval/README.md](eval/README.md).
 
 ## Safeguards
 

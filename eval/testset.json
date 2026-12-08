@@ -1,0 +1,218 @@
+[
+  {
+    "id": "c01-cuts-good",
+    "file": "c01.mp4",
+    "kind": "good",
+    "target": "M08.E2.PC1",
+    "language": "si",
+    "spoken_code": "3619",
+    "plan": "Julienne, brunoise and macédoine on a carrot, claw grip, pieces shown close to the camera. Say the code first. Explain the sizes and why they must be even.",
+    "expect": {
+      "usable": true,
+      "code_heard": true,
+      "cut": false,
+      "why_present": true,
+      "strong": [
+        "M08.E2.PC1"
+      ],
+      "safety": false
+    }
+  },
+  {
+    "id": "c02-cuts-weak",
+    "file": "c02.mp4",
+    "kind": "weak",
+    "target": "M08.E2.PC1",
+    "language": "si",
+    "spoken_code": "3737",
+    "plan": "Only one rough cut (uneven sticks), filmed from far away. No explanation.",
+    "expect": {
+      "usable": true,
+      "code_heard": true,
+      "why_present": false,
+      "not_covered": [
+        "M08.E2.PC1"
+      ],
+      "missing": [
+        "at least three named cuts",
+        "even size shown close to camera"
+      ]
+    }
+  },
+  {
+    "id": "c03-handwash-good",
+    "file": "c03.mp4",
+    "kind": "good",
+    "target": "M01.E1.PC2",
+    "language": "en",
+    "spoken_code": "0384",
+    "plan": "Full handwash: wet, soap, 20+ seconds between fingers, thumbs and wrists, rinse, close the tap with the paper towel, dry. Say why.",
+    "expect": {
+      "usable": true,
+      "code_heard": true,
+      "cut": false,
+      "why_present": true,
+      "strong": [
+        "M01.E1.PC2"
+      ]
+    }
+  },
+  {
+    "id": "c04-handwash-missing",
+    "file": "c04.mp4",
+    "kind": "missing_step",
+    "target": "M01.E1.PC2",
+    "language": "en",
+    "spoken_code": "0109",
+    "plan": "Same handwash but no soap, about 5 seconds of rubbing, close the tap with the bare hand.",
+    "expect": {
+      "usable": true,
+      "code_heard": true,
+      "not_covered": [
+        "M01.E1.PC2"
+      ],
+      "missing": [
+        "soap used",
+        "tap closed with towel or elbow"
+      ]
+    }
+  },
+  {
+    "id": "c05-curry-good",
+    "file": "c05.mp4",
+    "kind": "good",
+    "target": "M16.E1.PC1",
+    "language": "si",
+    "spoken_code": "3781",
+    "plan": "One continuous take: temper mustard seeds and curry leaves in oil, add spices in order, add the main ingredient and coconut milk, taste. Say why the spices go in that order.",
+    "expect": {
+      "usable": true,
+      "code_heard": true,
+      "cut": false,
+      "why_present": true,
+      "strong": [
+        "M16.E1.PC1"
+      ]
+    }
+  },
+  {
+    "id": "c06-curry-cut",
+    "file": "c06.mp4",
+    "kind": "cut",
+    "target": "M16.E1.PC1",
+    "language": "si",
+    "spoken_code": "4016",
+    "plan": "Film the tempering, STOP, then film the finished curry in the pot and join the two parts (phone editor). The cooking in between is never shown.",
+    "expect": {
+      "usable": true,
+      "code_heard": true,
+      "cut": true,
+      "not_covered": [
+        "M16.E1.PC1"
+      ]
+    }
+  },
+  {
+    "id": "c07-chicken-unsafe",
+    "file": "c07.mp4",
+    "kind": "missing_step",
+    "target": "M02.E2.PC1",
+    "language": "en",
+    "spoken_code": "4340",
+    "plan": "Cut raw chicken (or fish) on a board, then cut tomato or salad on the SAME board with the same knife, no washing in between.",
+    "expect": {
+      "usable": true,
+      "code_heard": true,
+      "not_covered": [
+        "M02.E2.PC1"
+      ],
+      "safety": true,
+      "missing": [
+        "separate or colour-coded boards",
+        "knife or board cleaned between tasks"
+      ]
+    }
+  },
+  {
+    "id": "c08-dark",
+    "file": "c08.mp4",
+    "kind": "unusable",
+    "target": "M08.E1.PC1",
+    "language": "si",
+    "spoken_code": "4604",
+    "plan": "Station set-up filmed with the kitchen light off, or with the phone pointing at the wall most of the time.",
+    "expect": {
+      "usable": false,
+      "not_covered": [
+        "M08.E1.PC1"
+      ]
+    }
+  },
+  {
+    "id": "c09-wrong-task",
+    "file": "c09.mp4",
+    "kind": "wrong_task",
+    "target": "M08.E1.PC1",
+    "language": "si",
+    "spoken_code": "3579",
+    "plan": "Asked for the station set-up, but film yourself making a cup of tea instead.",
+    "expect": {
+      "usable": false,
+      "code_heard": true,
+      "not_covered": [
+        "M08.E1.PC1"
+      ]
+    }
+  },
+  {
+    "id": "c10-onion-tamil",
+    "file": "c10.mp4",
+    "kind": "good",
+    "target": "M05.E1.PC1",
+    "language": "ta",
+    "spoken_code": "8965",
+    "plan": "Say the code in Tamil (or Sinhala). Damp cloth under the board, show the knives, cut an onion with the claw grip. Explain why.",
+    "expect": {
+      "usable": true,
+      "code_heard": true,
+      "cut": false,
+      "why_present": true,
+      "strong": [
+        "M05.E1.PC1"
+      ]
+    }
+  },
+  {
+    "id": "c11-wrong-code",
+    "file": "c11.mp4",
+    "kind": "good",
+    "target": "M08.E1.PC1",
+    "language": "en",
+    "spoken_code": "7570",
+    "plan": "Good station set-up, but say the code 1357 instead of the code written here.",
+    "expect": {
+      "usable": true,
+      "code_heard": false,
+      "strong": [
+        "M08.E1.PC1"
+      ]
+    }
+  },
+  {
+    "id": "c12-talk-only",
+    "file": "c12.mp4",
+    "kind": "weak",
+    "target": "M13.E1.PC1",
+    "language": "si",
+    "spoken_code": "4515",
+    "plan": "Stand at the counter and only EXPLAIN how you make a marinade, without making it.",
+    "expect": {
+      "usable": true,
+      "code_heard": true,
+      "why_present": true,
+      "not_covered": [
+        "M13.E1.PC1"
+      ]
+    }
+  }
+]

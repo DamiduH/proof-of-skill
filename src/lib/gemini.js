@@ -91,8 +91,26 @@ export async function retakeMessage({ reason, criterion, language }) {
     const r = await model.generateContent(
       retakeMessagePrompt({ reason, criterionText: criterion.text, languageName: LANGUAGE_NAMES[language] }),
     )
-    return r.response.text().trim()
+    return r.response.text().trim() || reason
   } catch {
     return reason
   }
+}
+
+/**
+ * Worker message for a rejection. Quick reasons have pre-written si/ta text, so they
+ * need no AI call. Only a free-text note goes through Gemini; if that fails, the
+ * note is kept in English after the pre-written text. The assessor sees and can edit
+ * the result before it is sent.
+ */
+export async function composeRetake({ codes, note, criterion, language, reasons }) {
+  const lang = language || 'en'
+  const picked = codes.map((c) => reasons.find((r) => r.code === c)).filter(Boolean)
+  const canned = picked.map((r) => r[lang] || r.en).join(' ')
+  const extra = note?.trim()
+  if (!extra) return { text: canned, method: 'pre-written' }
+  if (lang === 'en') return { text: [canned, extra].filter(Boolean).join(' '), method: 'pre-written' }
+  const translated = await retakeMessage({ reason: extra, criterion, language: lang })
+  const ok = translated && translated !== extra
+  return { text: [canned, translated].filter(Boolean).join(' '), method: ok ? 'gemini' : 'english-note' }
 }

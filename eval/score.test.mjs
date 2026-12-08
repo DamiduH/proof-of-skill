@@ -2,11 +2,10 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { normaliseAnalysis, normaliseTime } from '../src/lib/analysis.js'
-import { analysisJsonSchema } from '../src/lib/analysis-schema.js'
+import { analysisJsonSchema, normaliseAnalysis, normaliseTime } from '@pos/shared'
 import { scoreClip, summarise, mentions } from './score.mjs'
 
-const sample = JSON.parse(readFileSync(new URL('../src/data/sample-analysis.json', import.meta.url), 'utf8'))
+const sample = JSON.parse(readFileSync(new URL('../packages/shared/src/data/sample-analysis.json', import.meta.url), 'utf8'))
 const unit = ['M08.E1.PC1', 'M08.E2.PC1', 'M08.E3.PC1', 'M08.E3.PC2']
 
 test('sample analysis has every required field of the schema', () => {

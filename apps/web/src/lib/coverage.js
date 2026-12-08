@@ -1,6 +1,6 @@
 import { checklist, filmable, unitCriteria } from './checklist'
 import { itemDecision } from './review'
-import { STRONG_CONFIDENCE } from './analysis'
+import { STRONG_CONFIDENCE } from '@pos/shared/analysis'
 
 export { STRONG_CONFIDENCE }
 

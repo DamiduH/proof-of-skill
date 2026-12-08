@@ -1,6 +1,10 @@
-// Post-processing of Gemini's clip analysis. Pure functions, shared by the app
-// (src/lib/gemini.js) and the scoring script (eval/), so both see the same result.
-import { ANALYSIS_SCHEMA_VERSION } from './analysis-schema.js'
+// Post-processing of Gemini's clip analysis. Pure functions, shared by the API, the web app's
+// fallback path and the scoring script (eval/), so all of them see the same result.
+import { ANALYSIS_SCHEMA_VERSION } from './analysis-schema.ts'
+import type { Analysis, AnalysisMatch } from './types.ts'
+
+// The model's raw JSON before clean-up: any shape, so it is read loosely.
+type Raw = any
 
 // Coverage rule: a strong match at or above this confidence counts as "covered".
 export const STRONG_CONFIDENCE = 0.7
@@ -8,7 +12,7 @@ export const STRONG_CONFIDENCE = 0.7
 const MMSS = /^(\d{1,3}):([0-5]\d)$/
 
 /** "1:5", "01:05", "65", "00:01:05" -> "01:05". Unparseable -> "". */
-export function normaliseTime(value, maxSeconds) {
+export function normaliseTime(value: unknown, maxSeconds?: number): string {
   if (value == null || value === '') return ''
   const parts = String(value).trim().split(':').map(Number)
   if (parts.some((n) => !Number.isFinite(n))) return ''
@@ -18,13 +22,13 @@ export function normaliseTime(value, maxSeconds) {
   return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`
 }
 
-export function timeToSeconds(mmss) {
+export function timeToSeconds(mmss: unknown): number {
   const m = MMSS.exec(normaliseTime(mmss))
   return m ? Number(m[1]) * 60 + Number(m[2]) : 0
 }
 
 /** Digits only. Accepts "4 8 2 1", "4-8-2-1", "four eight two one" is left to the model. */
-export const digitsOnly = (s) => (s == null ? '' : String(s).replace(/\D/g, ''))
+export const digitsOnly = (s: unknown): string => (s == null ? '' : String(s).replace(/\D/g, ''))
 
 /**
  * Clean up a raw model response:
@@ -33,11 +37,17 @@ export const digitsOnly = (s) => (s == null ? '' : String(s).replace(/\D/g, ''))
  * - one match per criterion (the strongest), confidence clamped to 0..1
  * - times normalised to mm:ss and clamped to the clip length, start <= end
  */
-export function normaliseAnalysis(raw, { spokenCode, criterionIds, durationSec } = {}) {
-  const a = raw && typeof raw === 'object' ? structuredClone(raw) : {}
+export interface NormaliseOptions {
+  spokenCode?: string | null
+  criterionIds?: string[]
+  durationSec?: number
+}
+
+export function normaliseAnalysis(raw: unknown, { spokenCode, criterionIds, durationSec }: NormaliseOptions = {}): Analysis {
+  const a: Raw = raw && typeof raw === 'object' ? structuredClone(raw) : {}
   const known = criterionIds ? new Set(criterionIds) : null
-  const time = (v) => normaliseTime(v, durationSec)
-  const span = (x) => {
+  const time = (v: unknown) => normaliseTime(v, durationSec)
+  const span = <T extends { start?: unknown; end?: unknown }>(x: T): T & { start: string; end: string } => {
     const start = time(x.start)
     let end = time(x.end)
     if (start && end && timeToSeconds(end) < timeToSeconds(start)) end = start
@@ -52,7 +62,7 @@ export function normaliseAnalysis(raw, { spokenCode, criterionIds, durationSec }
   q.usable = Boolean(q.usable)
   a.quality = q
 
-  const best = new Map()
+  const best = new Map<string, AnalysisMatch>()
   for (const m of a.matches || []) {
     if (!m?.criterion_id || (known && !known.has(m.criterion_id))) continue
     const clean = span({
@@ -65,18 +75,18 @@ export function normaliseAnalysis(raw, { spokenCode, criterionIds, durationSec }
   }
   a.matches = [...best.values()]
 
-  a.timeline = (a.timeline || []).map(span)
-  a.gaps = (a.gaps || []).filter((g) => g?.missing && (!known || known.has(g.criterion_id)))
-  a.safety_flags = (a.safety_flags || []).map((f) => ({ ...f, start: time(f.start) }))
+  a.timeline = (a.timeline || []).map((x: Raw) => span(x))
+  a.gaps = (a.gaps || []).filter((g: Raw) => g?.missing && (!known || known.has(g.criterion_id)))
+  a.safety_flags = (a.safety_flags || []).map((f: Raw) => ({ ...f, start: time(f.start) }))
   a.why_explanation = a.why_explanation?.present ? span(a.why_explanation) : { present: false }
   for (const k of ['retake_advice', 'next_tip', 'summary']) a[k] = typeof a[k] === 'string' ? a[k] : ''
   if (!q.usable && !a.retake_advice) a.retake_advice = 'Please record this again so the work is clearly visible.'
 
   a.schema_version = ANALYSIS_SCHEMA_VERSION
-  return a
+  return a as Analysis
 }
 
-const rank = (m) => (m.strength === 'strong' ? 1 : 0) + m.confidence
+const rank = (m: AnalysisMatch) => (m.strength === 'strong' ? 1 : 0) + m.confidence
 
-/** The fixed coverage rule for one match (see src/lib/coverage.js). */
-export const isCovered = (m) => m.strength === 'strong' && m.confidence >= STRONG_CONFIDENCE
+/** The fixed coverage rule for one match (see apps/web/src/lib/coverage.js). */
+export const isCovered = (m: Pick<AnalysisMatch, 'strength' | 'confidence'>) => m.strength === 'strong' && m.confidence >= STRONG_CONFIDENCE

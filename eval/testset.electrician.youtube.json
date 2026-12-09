@@ -1,0 +1,354 @@
+[
+  {
+    "id": "e01-socket-twin",
+    "youtube": "https://www.youtube.com/watch?v=PJ97M42rzfI",
+    "start": "0:00",
+    "end": "2:30",
+    "kind": "good",
+    "target": "E40S001U03.E3.PC1",
+    "language": "en",
+    "spoken_code": "1000",
+    "plan": "Terminating a BS 1363 twin socket outlet. Recognition only: edits, cuts, usability and spoken code are not scored.",
+    "expect": {
+      "recognised": [
+        "E40S001U03.E3.PC1"
+      ]
+    }
+  },
+  {
+    "id": "e02-socket-double",
+    "youtube": "https://www.youtube.com/watch?v=7ve1euB7tDg",
+    "start": "0:00",
+    "end": "2:30",
+    "kind": "good",
+    "target": "E40S001U03.E3.PC1",
+    "language": "en",
+    "spoken_code": "1037",
+    "plan": "Wiring up a double socket. Recognition only: edits, cuts, usability and spoken code are not scored.",
+    "expect": {
+      "recognised": [
+        "E40S001U03.E3.PC1"
+      ]
+    }
+  },
+  {
+    "id": "e03-two-way",
+    "youtube": "https://www.youtube.com/watch?v=Eg8OeAEDDiY",
+    "start": "0:00",
+    "end": "2:30",
+    "kind": "good",
+    "target": "E40S001U03.E3.PC2",
+    "language": "en",
+    "spoken_code": "1074",
+    "plan": "2-way switching, conduit loop-in, training board. Recognition only: edits, cuts, usability and spoken code are not scored.",
+    "expect": {
+      "recognised": [
+        "E40S001U03.E3.PC2"
+      ]
+    }
+  },
+  {
+    "id": "e04-isolation-lighting",
+    "youtube": "https://www.youtube.com/watch?v=HJJmEbo4Nzw",
+    "start": "0:00",
+    "end": "2:30",
+    "kind": "good",
+    "target": "E40S001U01.E1.PC2",
+    "language": "en",
+    "spoken_code": "1111",
+    "plan": "Safe isolation of a lighting circuit. Recognition only: edits, cuts, usability and spoken code are not scored.",
+    "expect": {
+      "recognised": [
+        "E40S001U01.E1.PC2"
+      ]
+    }
+  },
+  {
+    "id": "e05-isolation-socket",
+    "youtube": "https://www.youtube.com/watch?v=F3vMPgIJuI4",
+    "start": "0:00",
+    "end": "2:30",
+    "kind": "good",
+    "target": "E40S001U01.E1.PC2",
+    "language": "en",
+    "spoken_code": "1148",
+    "plan": "Safe isolation of a socket circuit, lock off, voltage indicator. Recognition only: edits, cuts, usability and spoken code are not scored.",
+    "expect": {
+      "recognised": [
+        "E40S001U01.E1.PC2"
+      ]
+    }
+  },
+  {
+    "id": "e06-dol-starter",
+    "youtube": "https://www.youtube.com/watch?v=qlqPdLGwJxk",
+    "start": "0:00",
+    "end": "2:30",
+    "kind": "good",
+    "target": "E40S001U07.E2.PC1",
+    "language": "en",
+    "spoken_code": "1185",
+    "plan": "3-phase DOL starter wiring. Recognition only: edits, cuts, usability and spoken code are not scored.",
+    "expect": {
+      "recognised": [
+        "E40S001U07.E2.PC1"
+      ]
+    }
+  },
+  {
+    "id": "e07-ir-continuity-polarity",
+    "youtube": "https://www.youtube.com/watch?v=_6NmfbQRtr0",
+    "start": "0:00",
+    "end": "2:30",
+    "kind": "good",
+    "target": "E40S001U05.E1.PC1",
+    "language": "en",
+    "spoken_code": "1222",
+    "plan": "Continuity of CPC, polarity, insulation resistance on a radial. Recognition only: edits, cuts, usability and spoken code are not scored.",
+    "expect": {
+      "recognised": [
+        "E40S001U05.E1.PC1"
+      ]
+    }
+  },
+  {
+    "id": "e08-rcd-test",
+    "youtube": "https://www.youtube.com/watch?v=FelKzA3cHL4",
+    "start": "0:00",
+    "end": "2:30",
+    "kind": "good",
+    "target": "E40S001U05.E1.PC2",
+    "language": "en",
+    "spoken_code": "1259",
+    "plan": "RCD testing with a multifunction tester. Recognition only: edits, cuts, usability and spoken code are not scored.",
+    "expect": {
+      "recognised": [
+        "E40S001U05.E1.PC2"
+      ]
+    }
+  },
+  {
+    "id": "e09-fan-capacitor",
+    "youtube": "https://www.youtube.com/watch?v=UAJ4a2IWwoA",
+    "start": "0:00",
+    "end": "2:30",
+    "kind": "good",
+    "target": "E40S001U06.E2.PC1",
+    "language": "en",
+    "spoken_code": "1296",
+    "plan": "Testing a fan capacitor with a multimeter. Recognition only: edits, cuts, usability and spoken code are not scored.",
+    "expect": {
+      "recognised": [
+        "E40S001U06.E2.PC1"
+      ]
+    }
+  },
+  {
+    "id": "e10-motor-megger",
+    "youtube": "https://www.youtube.com/watch?v=q4o6n9CFEpY",
+    "start": "0:00",
+    "end": "2:30",
+    "kind": "good",
+    "target": "E40S001U06.E1.PC1",
+    "language": "en",
+    "spoken_code": "1333",
+    "plan": "Testing a 3-phase motor with insulation tester and multimeter. Recognition only: edits, cuts, usability and spoken code are not scored.",
+    "expect": {
+      "recognised": [
+        "E40S001U06.E1.PC1"
+      ]
+    }
+  },
+  {
+    "id": "e11-motor-reverse",
+    "youtube": "https://www.youtube.com/watch?v=0SquL7JhruU",
+    "start": "0:00",
+    "end": "2:30",
+    "kind": "good",
+    "target": "E40S001U07.E2.PC2",
+    "language": "en",
+    "spoken_code": "1370",
+    "plan": "Reversing an induction motor. Recognition only: edits, cuts, usability and spoken code are not scored.",
+    "expect": {
+      "recognised": [
+        "E40S001U07.E2.PC2"
+      ]
+    }
+  },
+  {
+    "id": "e12-earth-rod",
+    "youtube": "https://www.youtube.com/watch?v=U_weSgmtQ7U",
+    "start": "0:00",
+    "end": "2:30",
+    "kind": "good",
+    "target": "E40S001U03.E5.PC1",
+    "language": "en",
+    "spoken_code": "1407",
+    "plan": "Measuring earth rod resistance. Recognition only: edits, cuts, usability and spoken code are not scored.",
+    "expect": {
+      "recognised": [
+        "E40S001U03.E5.PC1"
+      ]
+    }
+  },
+  {
+    "id": "e13-co2-extinguisher",
+    "youtube": "https://www.youtube.com/watch?v=lJw1G4K_wmA",
+    "start": "0:00",
+    "end": "2:30",
+    "kind": "good",
+    "target": "E40S001U01.E1.PC3",
+    "language": "en",
+    "spoken_code": "1444",
+    "plan": "How to use a CO2 extinguisher. Recognition only: edits, cuts, usability and spoken code are not scored.",
+    "expect": {
+      "recognised": [
+        "E40S001U01.E1.PC3"
+      ]
+    }
+  },
+  {
+    "id": "e14-conduit-bend",
+    "youtube": "https://www.youtube.com/watch?v=75Dg-IbqzdQ",
+    "start": "0:00",
+    "end": "2:30",
+    "kind": "good",
+    "target": "E40S001U03.E2.PC1",
+    "language": "en",
+    "spoken_code": "1481",
+    "plan": "Bending 20 mm PVC conduit to 90 degrees. Recognition only: edits, cuts, usability and spoken code are not scored.",
+    "expect": {
+      "recognised": [
+        "E40S001U03.E2.PC1"
+      ]
+    }
+  },
+  {
+    "id": "e15-plc-latch",
+    "youtube": "https://www.youtube.com/watch?v=O6J20A_3bdI",
+    "start": "0:00",
+    "end": "2:30",
+    "kind": "good",
+    "target": "E40S001U08.E1.PC1",
+    "language": "en",
+    "spoken_code": "1518",
+    "plan": "PLC ladder latching circuit (likely screen only, no wiring). Recognition only: edits, cuts, usability and spoken code are not scored.",
+    "expect": {
+      "recognised": [
+        "E40S001U08.E1.PC1"
+      ]
+    }
+  },
+  {
+    "id": "n01-handwash-as-socket",
+    "youtube": "https://www.youtube.com/watch?v=IsgLivAD2FE",
+    "start": "0:00",
+    "end": "2:30",
+    "kind": "wrong_task",
+    "target": "E40S001U03.E3.PC1",
+    "language": "en",
+    "spoken_code": "1555",
+    "plan": "Cooking handwash clip asked for the socket task: must not match. Recognition only: edits, cuts, usability and spoken code are not scored.",
+    "expect": {
+      "not_recognised": [
+        "E40S001U03.E3.PC1"
+      ]
+    }
+  },
+  {
+    "id": "n02-capacitor-as-socket",
+    "youtube": "https://www.youtube.com/watch?v=UAJ4a2IWwoA",
+    "start": "0:00",
+    "end": "2:30",
+    "kind": "wrong_task",
+    "target": "E40S001U03.E3.PC1",
+    "language": "en",
+    "spoken_code": "1592",
+    "plan": "Fan capacitor test asked for the socket task: must not match. Recognition only: edits, cuts, usability and spoken code are not scored.",
+    "expect": {
+      "not_recognised": [
+        "E40S001U03.E3.PC1"
+      ]
+    }
+  },
+  {
+    "id": "n03-extinguisher-as-dol",
+    "youtube": "https://www.youtube.com/watch?v=lJw1G4K_wmA",
+    "start": "0:00",
+    "end": "2:30",
+    "kind": "wrong_task",
+    "target": "E40S001U07.E2.PC1",
+    "language": "en",
+    "spoken_code": "1629",
+    "plan": "CO2 extinguisher asked for the DOL starter: must not match. Recognition only: edits, cuts, usability and spoken code are not scored.",
+    "expect": {
+      "not_recognised": [
+        "E40S001U07.E2.PC1"
+      ]
+    }
+  },
+  {
+    "id": "e04-isolation-lighting-later",
+    "youtube": "https://www.youtube.com/watch?v=HJJmEbo4Nzw",
+    "start": "2:30",
+    "end": "5:00",
+    "kind": "good",
+    "target": "E40S001U01.E1.PC2",
+    "language": "en",
+    "spoken_code": "1116",
+    "plan": "Safe isolation of a lighting circuit (later window: the first 2:30 is mostly talk). Recognition only: edits, cuts, usability and spoken code are not scored.",
+    "expect": {
+      "recognised": [
+        "E40S001U01.E1.PC2"
+      ]
+    }
+  },
+  {
+    "id": "e05-isolation-socket-later",
+    "youtube": "https://www.youtube.com/watch?v=F3vMPgIJuI4",
+    "start": "2:30",
+    "end": "5:00",
+    "kind": "good",
+    "target": "E40S001U01.E1.PC2",
+    "language": "en",
+    "spoken_code": "1153",
+    "plan": "Safe isolation of a socket circuit, lock off, voltage indicator (later window: the first 2:30 is mostly talk). Recognition only: edits, cuts, usability and spoken code are not scored.",
+    "expect": {
+      "recognised": [
+        "E40S001U01.E1.PC2"
+      ]
+    }
+  },
+  {
+    "id": "e07-ir-continuity-polarity-later",
+    "youtube": "https://www.youtube.com/watch?v=_6NmfbQRtr0",
+    "start": "2:30",
+    "end": "5:00",
+    "kind": "good",
+    "target": "E40S001U05.E1.PC1",
+    "language": "en",
+    "spoken_code": "1227",
+    "plan": "Continuity of CPC, polarity, insulation resistance on a radial (later window: the first 2:30 is mostly talk). Recognition only: edits, cuts, usability and spoken code are not scored.",
+    "expect": {
+      "recognised": [
+        "E40S001U05.E1.PC1"
+      ]
+    }
+  },
+  {
+    "id": "e09-fan-capacitor-later",
+    "youtube": "https://www.youtube.com/watch?v=UAJ4a2IWwoA",
+    "start": "2:30",
+    "end": "5:00",
+    "kind": "good",
+    "target": "E40S001U06.E2.PC1",
+    "language": "en",
+    "spoken_code": "1301",
+    "plan": "Testing a fan capacitor with a multimeter (later window: the first 2:30 is mostly talk). Recognition only: edits, cuts, usability and spoken code are not scored.",
+    "expect": {
+      "recognised": [
+        "E40S001U06.E2.PC1"
+      ]
+    }
+  }
+]

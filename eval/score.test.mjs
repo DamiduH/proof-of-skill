@@ -82,3 +82,11 @@ test('mentions is loose but not too loose', () => {
   assert.ok(mentions('Soap is not used at any point', 'soap used'))
   assert.ok(!mentions('claw grip not shown', 'soap used'))
 })
+
+test('recognised ignores usability and strength', () => {
+  const a = normaliseAnalysis({ ...sample, quality: { ...sample.quality, usable: false } })
+  const id = a.matches[0].criterion_id
+  const checks = scoreClip({ expect: { recognised: [id], not_recognised: ['M01.E1.PC2'] } }, a)
+  assert.ok(checks.every((c) => c.pass), JSON.stringify(checks))
+  assert.ok(!scoreClip({ expect: { not_recognised: [id] } }, a)[0].pass)
+})

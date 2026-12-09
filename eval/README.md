@@ -31,6 +31,12 @@ A label can use `"youtube": "https://www.youtube.com/watch?v=..."` with optional
 so they are labelled `code_heard: false`, and most are edited, so many expect `cut: true`. They test what
 Gemini sees in the work, not the anti-cheat checks. Use them for prompt tuning only, never in the demo.
 
+### Recognition-only labels
+
+`"recognised": [ids]` passes when Gemini links the clip to that criterion at all (partial or strong), even if
+it calls the clip edited or unusable. `"not_recognised": [ids]` passes when it doesn't. Use them for a new
+trade, to check Gemini knows the work before anyone films real clips.
+
 ## Commands
 
 | Command | What it does |
@@ -44,6 +50,7 @@ Gemini sees in the work, not the anti-cheat checks. Use them for prompt tuning o
 | `npm run eval -- --force` | Calls Gemini again even if a saved result exists. |
 | `npm run eval -- -v` | Also prints every cleaned-up Gemini answer in the report. |
 | `npm run eval -- --testset eval/testset.youtube.json` | Runs the 11 public YouTube clips. Gemini reads them from YouTube, nothing is downloaded. |
+| `npm run eval -- --testset eval/testset.electrician.youtube.json` | Electrician: 15 public YouTube clips + 3 decoys, scored on recognition only. |
 | `npm test` | Tests the scorer itself. No API calls. |
 
 Saved results are reused, so running `npm run eval` twice costs nothing the second time. A new prompt

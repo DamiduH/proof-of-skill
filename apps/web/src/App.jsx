@@ -9,6 +9,7 @@ import Home from './pages/Home'
 import Record from './pages/Record'
 const Assessor = lazy(() => import('./pages/Assessor'))
 const Export = lazy(() => import('./pages/Export'))
+const Demo = lazy(() => import('./pages/Demo'))
 
 function Routed() {
   const { user, loading } = useAuth()
@@ -30,6 +31,7 @@ function Routed() {
       <Route path="/setup" element={<Setup onSaved={setProfile} />} />
       <Route path="/assessor" element={<Assessor />} />
       <Route path="/export/:uid" element={<Export />} />
+      <Route path="/demo" element={needsSetup ? <Navigate to="/setup" /> : <Demo profile={profile} />} />
       <Route path="/record" element={needsSetup ? <Navigate to="/setup" /> : <Record profile={profile} />} />
       <Route path="/" element={needsSetup ? <Navigate to="/setup" /> : <Home profile={profile} />} />
       <Route path="*" element={<Navigate to="/" />} />

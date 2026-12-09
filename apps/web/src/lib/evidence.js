@@ -36,11 +36,13 @@ export function takeUsable(take) {
  * Hash, check with Gemini and save. Returns { analysis, sha256, serverChecks }.
  * serverChecks is null on the browser-only path.
  */
-export async function checkAndSave({ take, blob, mimeType, durationSec, gpsArea, criterion, profile, uid }) {
+export async function checkAndSave({ take, blob, mimeType, durationSec, gpsArea, criterion, profile, uid, onStage = () => {} }) {
   take.used = true
+  onStage('hash')
   const sha256 = await sha256Hex(blob)
 
   if (!apiEnabled) {
+    onStage('analyze')
     const analysis = await analyzeClip({ blob, mimeType, spokenCode: take.spokenCode, criterion, profile, durationSec })
     await saveClip({
       uid, blob, mimeType, durationSec, sha256, spokenCode: take.spokenCode, gpsArea,
@@ -50,6 +52,7 @@ export async function checkAndSave({ take, blob, mimeType, durationSec, gpsArea,
   }
 
   const type = baseMime(mimeType)
+  onStage('upload')
   const { uploadUrl } = await api(`/takes/${take.takeId}/upload-url`, {
     method: 'POST',
     body: { sha256, sizeBytes: blob.size, mimeType: type, durationSec },
@@ -61,6 +64,7 @@ export async function checkAndSave({ take, blob, mimeType, durationSec, gpsArea,
   }).catch(() => null)
   if (!put?.ok) throw new Error('Upload failed. Check your connection and record again.')
 
+  onStage('analyze')
   const res = await api(`/takes/${take.takeId}/analyze`, {
     method: 'POST',
     body: { gpsArea: gpsArea || null, language: profile?.language || 'en' },

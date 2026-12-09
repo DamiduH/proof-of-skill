@@ -4,6 +4,7 @@ import Setup from './Setup'
 import Home from './Home'
 import Record from './Record'
 import Export from './Export'
+import SignIn from './SignIn'
 import Assessor from './Assessor'
 import AssessorCandidate from './AssessorCandidate'
 import sampleAnalysis from '@pos/shared/data/sample-analysis.json'
@@ -118,6 +119,7 @@ const candidatePage = (uid) => () => (
 )
 
 const SCREENS = {
+  signin: { label: 'Sign in', render: () => <SignIn /> },
   setup: { label: 'Setup (About your work)', render: () => <Setup preview /> },
   home: { label: 'Home (sample clips)', render: () => <Home profile={{ language: 'en' }} previewClips={SAMPLE_CLIPS} /> },
   'home-si': { label: 'Home in Sinhala (sample clips)', render: () => <Home profile={{ language: 'si' }} previewClips={SAMPLE_CLIPS} /> },

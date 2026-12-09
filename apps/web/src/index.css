@@ -1,6 +1,5 @@
-/* Proof of Skill styles. Order matters: tokens → base → components → legacy.
+/* Proof of Skill styles. Order matters: tokens → base → components.
    Design rules: apps/web/DESIGN.md. Live reference: /design in the running app. */
 @import './styles/tokens.css';
 @import './styles/base.css';
 @import './styles/components.css';
-@import './styles/legacy.css';

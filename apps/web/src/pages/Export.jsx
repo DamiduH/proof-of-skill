@@ -1,15 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import '@fontsource/noto-sans-sinhala/400.css'
-import '@fontsource/noto-sans-sinhala/700.css'
-import '@fontsource/noto-sans-tamil/400.css'
-import '@fontsource/noto-sans-tamil/700.css'
 import { useAuth } from '../lib/auth'
 import { getProfile, submittedClipsFor } from '../lib/clips'
 import { checklist, t, unitCriteria } from '../lib/checklist'
 import { LANGUAGE_NAMES } from '../lib/gemini'
 import { approvedByCriterion } from '../lib/review'
 import { downloadSheetsAsPdf } from '../lib/portfolioPdf'
+import Icon from '../components/Icon'
 import './Export.css'
 
 // Step 9: evidence portfolio, laid out like the NVQ RPL evidence portfolio
@@ -34,8 +31,29 @@ export default function Export() {
     getProfile(uid).then(setProfile).catch(() => {})
   }, [uid])
 
-  if (error) return <main className="page"><p className="warn">{error}</p></main>
-  if (!clips) return <main className="page"><p>Loading…</p></main>
+  if (error) {
+    return (
+      <main className="page stack">
+        <div className="topbar">
+          <Link className="icon-btn back" to={isAssessor ? '/assessor' : '/'} aria-label="Back"><Icon name="chevron-left" /></Link>
+        </div>
+        <div className="banner danger" role="alert">
+          <Icon name="alert" size={20} />
+          <div className="body small">{error}</div>
+        </div>
+      </main>
+    )
+  }
+
+  if (!clips) {
+    return (
+      <main className="page wide stack" aria-busy="true" aria-label="Loading evidence portfolio">
+        <div className="skeleton" style={{ height: 48, width: 240 }} />
+        <div className="skeleton" style={{ height: 84 }} />
+        <div className="skeleton" style={{ height: 420 }} />
+      </main>
+    )
+  }
 
   const units = checklist.units
     .map((u) => ({ unit: u, rows: approvedByCriterion(clips, u.id), all: unitCriteria(u.id) }))
@@ -58,26 +76,45 @@ export default function Export() {
   }
 
   return (
-    <main className="page wide export">
-      <div className="no-print">
-        <Link to={isAssessor ? '/assessor' : '/'}>← Back</Link>
-        <h1>Evidence portfolio</h1>
+    <main className="page wide export stack">
+      <div className="no-print stack">
+        <div className="topbar" style={{ marginBottom: 0 }}>
+          <div className="cluster" style={{ gap: 'var(--space-3)' }}>
+            <Link className="icon-btn back" to={isAssessor ? '/assessor' : '/'} aria-label="Back">
+              <Icon name="chevron-left" />
+            </Link>
+            <h1>Evidence portfolio</h1>
+          </div>
+        </div>
         {!units.length ? (
-          <p className="muted">No approved evidence yet. Units appear here once the assessor approves at least one item.</p>
+          <div className="tile empty">
+            <Icon name="doc" size={28} />
+            <p className="small">No approved evidence yet. Units appear here once the assessor approves at least one item.</p>
+          </div>
         ) : (
-          <div className="card row wrap gap">
-            <label className="row gap">
-              Units
-              <select value={onlyUnit} onChange={(e) => setParams(e.target.value ? { unit: e.target.value } : {})}>
+          <div className="card spread wrap">
+            <label className="cluster" style={{ gap: 'var(--space-3)' }}>
+              <span className="small" style={{ fontWeight: 'var(--weight-bold)' }}>Units</span>
+              <select
+                className="select"
+                style={{ width: 'auto', minHeight: 'var(--control-md)' }}
+                value={onlyUnit}
+                onChange={(e) => setParams(e.target.value ? { unit: e.target.value } : {})}
+              >
                 <option value="">All approved units ({units.length})</option>
                 {units.map((u) => (
-                  <option key={u.unit.id} value={u.unit.id}>{u.unit.id} · {t(u.unit.title, 'en')}</option>
+                  <option key={u.unit.id} value={u.unit.id}>{u.unit.id} — {t(u.unit.title, 'en')}</option>
                 ))}
               </select>
             </label>
-            <div className="row gap">
-              <button className="btn" disabled={busy || !shown.length} onClick={download}>{busy ? 'Making PDF…' : 'Download PDF'}</button>
-              <button className="btn secondary" disabled={!shown.length} onClick={() => window.print()}>Print</button>
+            <div className="cluster">
+              <button type="button" className="btn" disabled={busy || !shown.length} onClick={download}>
+                {busy ? <span className="spinner" aria-hidden="true" /> : <Icon name="download" size={18} />}
+                {busy ? 'Making PDF…' : 'Download PDF'}
+              </button>
+              <button type="button" className="btn secondary" disabled={!shown.length} onClick={() => window.print()}>
+                Print
+              </button>
             </div>
           </div>
         )}

@@ -296,8 +296,8 @@ export default function DesignSystem() {
                 <button className="icon-btn" aria-label="Profile" style={{ background: 'rgba(255,255,255,.18)', color: '#fff' }}><Icon name="user" size={20} /></button>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-5)', marginTop: 'var(--space-5)' }}>
-                <div className="ring" style={{ '--p': 45, '--size': '96px', '--thick': '9px', background: 'conic-gradient(#fff calc(45 * 1%), rgba(255,255,255,.25) 0)' }}>
-                  <div><b style={{ fontSize: 'var(--text-xl)', color: 'var(--text)' }}>45%</b></div>
+                <div className="ring" style={{ '--p': 45, '--size': '96px', '--thick': '9px' }}>
+                  <div><b style={{ fontSize: 'var(--text-xl)' }}>45%</b></div>
                 </div>
                 <div><h2 style={{ fontSize: 'var(--text-xl)' }}>18 of 40 shown</h2><p className="muted small">6 more to check again</p></div>
               </div>

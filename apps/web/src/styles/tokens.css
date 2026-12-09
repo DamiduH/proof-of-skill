@@ -86,6 +86,14 @@
 
   --focus-ring: 0 0 0 3px rgba(0, 127, 253, 0.35);
   --scrim: rgba(20, 20, 20, 0.45);
+  --cam-bg: #0e1014;
+  --hud-bg: rgba(20, 20, 20, 0.68);
+  --glass-bg: rgba(255, 255, 255, 0.18);
+  --glass-border: rgba(255, 255, 255, 0.26);
+  --hero-muted: rgba(255, 255, 255, 0.84);
+  --hero-track: rgba(255, 255, 255, 0.26);
+  --tabbar-bg: rgba(244, 245, 247, 0.88);
+  --danger-shadow: 0 6px 18px rgba(198, 40, 40, 0.25);
 
   /* ── Semantic: type ─────────────────────────────────────── */
   --font-sans: 'Manrope', 'Noto Sans Sinhala', 'Noto Sans Tamil', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -177,8 +185,8 @@
 @media (prefers-reduced-motion: reduce) {
   :root {
     --dur-press: 0ms;
-    --dur-fast: 0ms;
-    --dur-base: 0ms;
-    --dur-sheet: 0ms;
+    --dur-fast: 150ms;
+    --dur-base: 150ms;
+    --dur-sheet: 150ms;
   }
 }

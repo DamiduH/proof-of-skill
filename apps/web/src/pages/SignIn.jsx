@@ -23,8 +23,8 @@ export default function SignIn() {
           Proof of Skill
         </div>
 
-        <div className="stack" style={{ marginTop: 'var(--space-16)' }}>
-          <span className="icon-tile brand" style={{ width: 64, height: 64, borderRadius: 20 }}>
+        <div className="stack" style={{ marginTop: 'clamp(var(--space-6), 8vh, var(--space-16))' }}>
+          <span className="icon-tile brand lg">
             <Icon name="video" size={30} />
           </span>
           <h1 style={{ fontSize: 'var(--text-3xl)' }}>Your skill,<br />on record.</h1>
@@ -49,7 +49,7 @@ export default function SignIn() {
             </div>
           )}
           <button className="btn dark lg block" onClick={start} disabled={busy}>
-            {busy ? <span className="spinner" aria-hidden /> : null}
+            {busy && <span className="spinner" aria-hidden="true" />}
             {busy ? 'Opening Google…' : 'Continue with Google'}
           </button>
           <p className="xsmall muted" style={{ textAlign: 'center' }}>

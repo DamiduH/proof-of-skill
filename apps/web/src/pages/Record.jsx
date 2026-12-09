@@ -10,11 +10,12 @@ import Icon from '../components/Icon'
 
 const fmt = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 
-export default function Record({ profile }) {
+// `preview` (dev-only /preview/record-*): { criterionId, phase, result } to show one phase without a camera or upload.
+export default function Record({ profile, preview = null }) {
   const { user } = useAuth()
   const [params] = useSearchParams()
   const nav = useNavigate()
-  const criterion = findCriterion(params.get('c'))
+  const criterion = findCriterion(preview?.criterionId || params.get('c'))
   const lang = profile.language || 'en'
 
   const videoRef = useRef(null)
@@ -24,13 +25,13 @@ export default function Record({ profile }) {
   const takeRef = useRef(null) // { takeId, spokenCode, expiresAt, source } from src/lib/evidence.js
 
   // idle -> preview -> recording -> checking -> result | error
-  const [phase, setPhase] = useState('idle')
-  const [code, setCode] = useState('')
-  const [secs, setSecs] = useState(0)
-  const [result, setResult] = useState(null)
+  const [phase, setPhase] = useState(preview?.phase || 'idle')
+  const [code, setCode] = useState(preview ? '4821' : '')
+  const [secs, setSecs] = useState(preview ? 42 : 0)
+  const [result, setResult] = useState(preview?.result || null)
   const [error, setError] = useState('')
   const [facing, setFacing] = useState('environment')
-  const [takeReady, setTakeReady] = useState(false)
+  const [takeReady, setTakeReady] = useState(!!preview)
   const [copied, setCopied] = useState(false)
   const devUpload = devUploadEnabled()
 
@@ -38,22 +39,27 @@ export default function Record({ profile }) {
 
   if (!criterion) {
     return (
-      <main className="page stack">
-        <div className="topbar">
-          <Link className="icon-btn back" to="/" aria-label="Back to home"><Icon name="chevron-left" /></Link>
+      <main className="wash rec-notice">
+        <div className="page">
+          <div className="topnav">
+            <Link className="icon-btn back" to="/" aria-label="Back to home"><Icon name="chevron-left" /></Link>
+          </div>
+          <div className="notice-body">
+            <span className="icon-orb" aria-hidden="true"><Icon name="search" size={28} /></span>
+            <h1 className="rec-title">We couldn’t find this task</h1>
+            <p className="page-lead">Pick a task from Home to film it.</p>
+          </div>
+          <div className="sticky-cta">
+            <Link className="btn dark block cta" to="/">Back to home</Link>
+          </div>
         </div>
-        <div className="banner warning">
-          <Icon name="alert" size={20} />
-          <div className="body"><strong>Criterion not found</strong><span className="small">Pick a task from your checklist to film.</span></div>
-        </div>
-        <Link className="btn lg block" to="/">Back to home</Link>
       </main>
     )
   }
 
   const instr = instructionFor(criterion, lang)
 
-  if (inAppBrowser() || !cameraSupported()) {
+  if (preview ? preview.phase === 'nocam' : inAppBrowser() || !cameraSupported()) {
     function copyLink() {
       navigator.clipboard?.writeText(location.href).then(() => {
         setCopied(true)
@@ -61,31 +67,44 @@ export default function Record({ profile }) {
       }).catch(() => {})
     }
     return (
-      <main className="screen">
-        <div className="topbar">
-          <Link className="icon-btn back" to="/" aria-label="Back to home"><Icon name="chevron-left" /></Link>
-          <span className="pill pill-neutral no-dot">{criterion.id}</span>
-        </div>
-        <div className="banner warning">
-          <Icon name="alert" size={22} />
-          <div className="body">
-            <strong>Open in Chrome to film</strong>
-            <p className="small">WhatsApp and Facebook block the camera. Tap the menu and choose “Open in Chrome” (or Safari on iPhone).</p>
-            <p className="small" lang="si">WhatsApp/Facebook තුළ කැමරාව වැඩ නොකරයි. Chrome තුළ විවෘත කරන්න.</p>
-            <p className="small" lang="ta">WhatsApp/Facebook-இல் கேமரா வேலை செய்யாது. Chrome-இல் திறக்கவும்.</p>
+      <main className="wash rec-notice">
+        <div className="page">
+          <div className="topnav">
+            <Link className="icon-btn back" to="/" aria-label="Back to home"><Icon name="chevron-left" /></Link>
+            <span className="rec-code">{criterion.id}</span>
           </div>
-        </div>
-        <div className="bottom">
-          <button type="button" className="btn lg block" onClick={copyLink}>
-            <Icon name={copied ? 'check' : 'doc'} size={20} />
-            {copied ? 'Link copied' : 'Copy link'}
-          </button>
+          <div className="notice-body">
+            <span className="icon-orb warn" aria-hidden="true"><Icon name="globe" size={28} /></span>
+            <h1 className="rec-title">Open in Chrome to film</h1>
+            <p className="page-lead">WhatsApp and Facebook block the camera. Open this page in Chrome (or Safari on iPhone).</p>
+          </div>
+          <ol className="rec-steps how">
+            <li>
+              <span className="ic">1</span>
+              <span className="body"><span className="label">Tap the menu</span><span className="text">The ⋮ or ⋯ button at the top of this screen.</span></span>
+            </li>
+            <li>
+              <span className="ic">2</span>
+              <span className="body"><span className="label">Choose “Open in Chrome”</span><span className="text">Or copy the link below and paste it into Chrome.</span></span>
+            </li>
+          </ol>
+          <div className="notice-langs">
+            <p lang="si">WhatsApp/Facebook තුළ කැමරාව වැඩ නොකරයි. Chrome තුළ විවෘත කරන්න.</p>
+            <p lang="ta">WhatsApp/Facebook-இல் கேமரா வேலை செய்யாது. Chrome-இல் திறக்கவும்.</p>
+          </div>
+          <div className="sticky-cta">
+            <button type="button" className="btn dark block cta" onClick={copyLink}>
+              <Icon name={copied ? 'check' : 'doc'} size={20} />
+              {copied ? 'Link copied' : 'Copy link'}
+            </button>
+          </div>
         </div>
       </main>
     )
   }
 
   async function openPreview(mode = facing) {
+    if (preview) return setPhase('preview')
     setError('')
     try {
       stopStream(streamRef.current)
@@ -175,6 +194,16 @@ export default function Record({ profile }) {
   }
 
   const inCamera = phase === 'preview' || phase === 'recording'
+  // Headline for the result: how well this clip matched the task it was filmed for. A pre-check only.
+  const match = result?.analysis?.matches?.find((m) => m.criterion_id === criterion.id)
+  const usable = result?.analysis?.quality?.usable !== false
+  const verdict = !usable
+    ? { title: 'Please film this again', text: result?.analysis?.retake_advice || 'The clip could not be checked properly.' }
+    : match?.strength === 'strong'
+      ? { title: 'Good evidence for this task', text: 'Your assessor makes the final decision.' }
+      : match
+        ? { title: 'Some of the task is shown', text: 'You can keep this clip or film again to show more.' }
+        : { title: 'This task was not found in the clip', text: 'Check the tip below and try again.' }
 
   return (
     <>
@@ -227,31 +256,44 @@ export default function Record({ profile }) {
       </div>
 
       {(phase === 'idle' || phase === 'error') && (
-        <main className="screen">
-          <div className="topbar">
-            <Link className="icon-btn back" to="/" aria-label="Back to home">
-              <Icon name="chevron-left" />
-            </Link>
-            <span className="pill pill-info no-dot">{criterion.id}</span>
-          </div>
-
-          <div className="stack">
-            <h1 lang={lang}>{instr.show}</h1>
-            {instr.why && (
-              <div className="tile">
-                <div className="cluster" style={{ alignItems: 'flex-start', gap: 'var(--space-3)' }}>
-                  <Icon name="mic" size={22} style={{ flex: 'none', marginTop: 2, color: 'var(--brand-strong)' }} />
-                  <p className="grow" lang={lang}>{instr.why}</p>
-                </div>
-              </div>
-            )}
-            <div className="banner">
-              <Icon name="info" size={20} />
-              <div className="body small">
-                <strong>Say the code out loud</strong>
-                <span>A 4-digit number appears when recording starts. Say it clearly so your clip can be verified.</span>
-              </div>
+        <main className="wash">
+          <div className="page rec-brief">
+            <div className="topnav">
+              <Link className="icon-btn back" to="/" aria-label="Back to home"><Icon name="chevron-left" /></Link>
+              <span className="rec-code">{criterion.id}</span>
             </div>
+
+            <header>
+              <p className="slot-kicker">Film this · up to {fmt(MAX_SECONDS)}</p>
+              <h1 className="rec-title" lang={lang}>{instr.show}</h1>
+            </header>
+
+            <ul className="rec-steps">
+              {instr.why && (
+                <li>
+                  <span className="ic"><Icon name="mic" size={20} /></span>
+                  <span className="body">
+                    <span className="label">While filming, say</span>
+                    <span className="text" lang={lang}>{instr.why}</span>
+                  </span>
+                </li>
+              )}
+              <li>
+                <span className="ic"><Icon name="hash" size={20} /></span>
+                <span className="body">
+                  <span className="label">Say the code out loud</span>
+                  <span className="text">A 4-digit number appears when you start. Saying it shows the clip was filmed now.</span>
+                </span>
+              </li>
+              <li>
+                <span className="ic"><Icon name="video" size={20} /></span>
+                <span className="body">
+                  <span className="label">Keep your hands in view</span>
+                  <span className="text">Film in one go, with the work and your hands in the frame.</span>
+                </span>
+              </li>
+            </ul>
+
             {phase === 'error' && (
               <div className="banner danger" role="alert">
                 <Icon name="alert" size={20} />
@@ -264,71 +306,74 @@ export default function Record({ profile }) {
                 <input type="file" accept="video/*" onChange={onUpload} />
               </label>
             )}
-          </div>
 
-          <div className="bottom">
-            <button type="button" className="btn lg block" onClick={() => openPreview()}>
-              <Icon name="video" size={22} />
-              {phase === 'error' ? 'Try again' : 'Open camera'}
-            </button>
+            <div className="sticky-cta">
+              <button type="button" className="btn dark block cta" onClick={() => openPreview()}>
+                <Icon name="video" size={22} />
+                {phase === 'error' ? 'Try again' : 'Open camera'}
+              </button>
+            </div>
           </div>
         </main>
       )}
 
       {phase === 'checking' && (
-        <main className="screen" aria-busy="true">
-          <div className="stack" style={{ margin: 'auto 0', alignItems: 'center', textAlign: 'center' }}>
-            <span className="spinner" style={{ width: 36, height: 36, color: 'var(--brand)' }} aria-hidden="true" />
-            <h2>Checking your clip…</h2>
-            <div className="steps" style={{ width: 160 }} aria-hidden="true">
-              <i className="done" />
-              <i className="now" />
-              <i />
-            </div>
-            <p className="muted small" style={{ maxWidth: '34ch' }}>
-              Uploading securely, verifying the file hash, and checking your skill with Gemini. Keep this screen open.
-            </p>
+        <main className="wash rec-checking" aria-busy="true">
+          <div className="inner">
+            <span className="icon-orb" aria-hidden="true"><span className="spinner" /></span>
+            <h1 className="rec-title" style={{ textAlign: 'center' }}>Checking your clip</h1>
+            <ul className="check-list">
+              <li><Icon name="shield" size={18} />Uploading it securely</li>
+              <li><Icon name="check" size={18} />Making sure the file is unchanged since recorded in the app</li>
+              <li><Icon name="video" size={18} />Matching your work to the checklist</li>
+            </ul>
+            <p className="form-hint" style={{ textAlign: 'center' }}>This takes about a minute. Keep this screen open.</p>
           </div>
         </main>
       )}
 
       {phase === 'result' && result && (
-        <main className="page stack">
-          <div className="topbar">
-            <h1>Clip checked</h1>
-            <Link className="icon-btn" to="/" aria-label="Close"><Icon name="close" /></Link>
-          </div>
-
-          {result.source === 'upload' && (
-            <div className="banner danger">
-              <Icon name="alert" size={20} />
-              <div className="body"><strong>Uploaded: not verified</strong></div>
+        <main className="wash">
+          <div className="page rec-result">
+            <div className="topnav">
+              <span className="rec-code">{criterion.id}</span>
+              <Link className="icon-btn" to="/" aria-label="Close" style={{ marginLeft: 'auto' }}><Icon name="close" /></Link>
             </div>
-          )}
 
-          {result.serverChecks?.hashMatches && result.source === 'in-app' && (
-            <div className="banner success">
-              <Icon name="shield" size={20} />
-              <div className="body">
-                <strong>Recorded in the app</strong>
-                <span className="small">The server received the same file this phone recorded.</span>
+            <header>
+              <p className="slot-kicker">Clip checked</p>
+              <h1 className="rec-title">{verdict.title}</h1>
+              <p className="page-lead">{verdict.text}</p>
+            </header>
+
+            {result.source === 'upload' && (
+              <div className="banner danger">
+                <Icon name="alert" size={20} />
+                <div className="body"><strong>Uploaded: not verified</strong></div>
               </div>
+            )}
+
+            {result.serverChecks?.hashMatches && result.source === 'in-app' && (
+              <div className="rec-proof">
+                <span className="ic"><Icon name="shield" size={18} /></span>
+                <span><b>Recorded in the app.</b> The server received the same file this phone recorded.</span>
+              </div>
+            )}
+
+            <section className="rec-analysis">
+              <AnalysisView analysis={result.analysis} />
+            </section>
+
+            <div className="sticky-cta rec-actions">
+              <button type="button" className="btn secondary cta" onClick={() => { setResult(null); openPreview() }}>
+                <Icon name="retake" size={20} />
+                Re-take
+              </button>
+              <button type="button" className="btn dark cta" onClick={() => nav('/')}>
+                <Icon name="check" size={20} />
+                Done
+              </button>
             </div>
-          )}
-
-          <div className="card">
-            <AnalysisView analysis={result.analysis} />
-          </div>
-
-          <div className="cluster" style={{ gap: 'var(--space-3)' }}>
-            <button type="button" className="btn secondary lg grow" onClick={() => { setResult(null); openPreview() }}>
-              <Icon name="retake" size={20} />
-              Re-take
-            </button>
-            <button type="button" className="btn lg grow" onClick={() => nav('/')}>
-              <Icon name="check" size={20} />
-              Done
-            </button>
           </div>
         </main>
       )}

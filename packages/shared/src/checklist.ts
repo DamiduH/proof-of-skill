@@ -27,7 +27,7 @@ export const criteriaFor = (tradeId: string | null | undefined): Criterion[] =>
 
 /** The default (Cook) checklist, kept for eval/ and older imports. */
 export const checklist: Checklist = COOK
-/** Every criterion of every trade. Ids are unique across trades (Cook M01..., Electrician EL01...). */
+/** Every criterion of every trade. Ids are unique across trades (Cook M01..., Electrician E40S001U01...). */
 export const criteria: Criterion[] = Object.values(criteriaByTrade).flat()
 export const findCriterion = (id: string | null | undefined): Criterion | undefined =>
   criteria.find((c) => c.id === id)

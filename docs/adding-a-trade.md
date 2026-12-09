@@ -5,15 +5,21 @@ Level 4) are in now. Adding another trade is mostly content work. The code chang
 
 ## What the Electrician checklist is based on
 
-`packages/shared/src/data/electrician-l4-checklist.json`: 12 units (EL01–EL12), 20 criteria (17
-filmable), 8 knowledge questions.
+`packages/shared/src/data/electrician-l4-checklist.json`: 8 units (`E40S001U01`–`E40S001U08`),
+32 criteria (24 filmable), 8 knowledge questions.
 
-- The official TVEC Electrician National Competency Standard could not be downloaded before the
-  deadline. The criteria are a team draft based on TVEC's public NVQ Level 4 Electrician knowledge
-  papers (Mar/Apr 2021, July 2022) and common domestic and industrial installation practice. The PDF
-  says so on every portfolio (`source.what_works_today_note`).
-- Unit ids `EL01`… are ours, not NCS codes. Swap them for the official codes when the NCS arrives
-  (see step 6 below).
+- Source: TVEC's National Competency Standard and Curriculum for Electrician, **E40S001**
+  (NVQ Levels 3 and 4). Unit and element codes are the NCS codes, e.g. `E40S001U03.E3` is
+  unit 3 "Carry out electrical installations in buildings", element 3.
+- NCS units: U01 OHS, U02 estimates, U03 building installations, U04 industrial/commercial
+  installations, U05 commissioning/decommissioning/maintenance, U06 motors/generators/transformers,
+  U07 control and protective switchgear, U08 PLC. NVQ Level 4 = U01–U07 + basic units BU1–BU3
+  (`E40S001Q3L4`), or with U08 (`E40S001Q4L4`). BU1–BU3 (communication, literacy/numeracy,
+  teamwork) are assessed separately and are not in the app.
+- The NCS lists many small performance criteria per element. An app criterion groups several of
+  them into one task a worker can film. Its `ncs_pc` field lists the NCS performance criteria it
+  covers, so an assessor can trace it back. The wording of each app criterion is the team's.
+- Knowledge questions come from TVEC's public NVQ L4 Electrician knowledge papers (2021, 2022).
 - **Safety:** every filmable task is done on an isolated circuit or a training board, except
   live measurements. Prompts never ask a worker to work live.
 - **Before real use:** have a qualified electrician or NVQ assessor check every criterion and
@@ -21,8 +27,9 @@ filmable), 8 knowledge questions.
 
 ## Steps to add a new trade (e.g. Plumber, Welder)
 
-1. **Get the source.** Look for the TVEC NCS (nvq.gov.lk NCS PDFs), the workbook, or past knowledge
-   papers on tvec.gov.lk. Write down every document you used.
+1. **Get the source.** Get the TVEC NCS for the trade (nvq.gov.lk "NCS" search; the site blocks
+   automated downloads, so download it in a browser), plus the workbook or past knowledge papers on
+   tvec.gov.lk. Write down every document you used.
 2. **Copy a checklist.** Copy `electrician-l4-checklist.json` to `<trade>-l<level>-checklist.json`
    in `packages/shared/src/data/`. Set:
    - `trade.id`: a short lowercase id (`plumber`). It is stored on every worker's profile, so don't
@@ -30,7 +37,10 @@ filmable), 8 knowledge questions.
    - `trade.name` in `en`, `si` and `ta`, and `nvq_level`.
    - `source`: the documents, and an honest `status` and `what_works_today_note`.
 3. **Write units and criteria.**
-   - Ids must be unique across all trades. Use a trade prefix: `PL01`, `PL01.E1`, `PL01.E1.PC1`.
+   - Ids must be unique across all trades. Use the NCS unit code as the unit id, then the NCS
+     element number: `E40S001U03`, `E40S001U03.E3`, `E40S001U03.E3.PC1`. NCS codes already carry
+     the trade, so they don't clash.
+   - Put the NCS performance criteria each app criterion covers in `ncs_pc` (e.g. `["3.1","3.2"]`).
    - Mark each criterion `filmable: true` only if it can be shown in a 30–120 s phone clip. Theory
      items get `filmable: false`.
    - Each filmable criterion needs:

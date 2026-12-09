@@ -1,0 +1,208 @@
+[
+  {
+    "id": "y01-handwash-good",
+    "youtube": "https://www.youtube.com/watch?v=IsgLivAD2FE",
+    "start": "0:00",
+    "end": "1:08",
+    "kind": "good",
+    "target": "M01.E1.PC2",
+    "language": "en",
+    "spoken_code": "6305",
+    "plan": "Full WHO handwash, edited between steps, towel closes the tap. No code is said (YouTube clip), so code_heard is false.",
+    "expect": {
+      "code_heard": false,
+      "usable": true,
+      "cut": true,
+      "strong": [
+        "M01.E1.PC2"
+      ]
+    }
+  },
+  {
+    "id": "y02-handwash-nurse",
+    "youtube": "https://www.youtube.com/watch?v=URNNeH-H7nI",
+    "start": "0:07",
+    "end": "0:57",
+    "kind": "good",
+    "target": "M01.E1.PC2",
+    "language": "en",
+    "spoken_code": "3471",
+    "plan": "Nurse: watch off, sleeves up, soap, 7 steps, rinse, towel dries and closes tap. Edited. No code is said (YouTube clip), so code_heard is false.",
+    "expect": {
+      "code_heard": false,
+      "usable": true,
+      "cut": true,
+      "strong": [
+        "M01.E1.PC2"
+      ]
+    }
+  },
+  {
+    "id": "y03-cuts-good",
+    "youtube": "https://www.youtube.com/watch?v=QuyhxE1As6U",
+    "start": "0:58",
+    "end": "3:24",
+    "kind": "good",
+    "target": "M08.E2.PC1",
+    "language": "en",
+    "spoken_code": "7468",
+    "plan": "Fine julienne, julienne, batonnet, brunoise and dice, sizes named by narrator. Edited. No code is said (YouTube clip), so code_heard is false.",
+    "expect": {
+      "code_heard": false,
+      "usable": true,
+      "cut": true,
+      "why_present": true,
+      "strong": [
+        "M08.E2.PC1"
+      ]
+    }
+  },
+  {
+    "id": "y04-cuts-weak",
+    "youtube": "https://www.youtube.com/watch?v=IL2rcA-ZAwQ",
+    "start": "0:20",
+    "end": "2:05",
+    "kind": "weak",
+    "target": "M08.E2.PC1",
+    "language": "en",
+    "spoken_code": "1791",
+    "plan": "Julienne only (one cut) on potato. No code is said (YouTube clip), so code_heard is false.",
+    "expect": {
+      "code_heard": false,
+      "usable": true,
+      "not_covered": [
+        "M08.E2.PC1"
+      ]
+    }
+  },
+  {
+    "id": "y05-bechamel-good",
+    "youtube": "https://www.youtube.com/watch?v=naONPKHbp50",
+    "start": "0:15",
+    "end": "5:52",
+    "kind": "good",
+    "target": "M12.E3.PC1",
+    "language": "en",
+    "spoken_code": "2186",
+    "plan": "Explains mother sauces, makes roux, whisks in milk, simmers, seasons. Narrated. No code is said (YouTube clip), so code_heard is false.",
+    "expect": {
+      "code_heard": false,
+      "usable": true,
+      "why_present": true,
+      "strong": [
+        "M12.E3.PC1"
+      ]
+    }
+  },
+  {
+    "id": "y06-curry-cut",
+    "youtube": "https://www.youtube.com/watch?v=75GbCc6xM4U",
+    "start": "0:08",
+    "end": "2:29",
+    "kind": "cut",
+    "target": "M16.E1.PC1",
+    "language": "en",
+    "spoken_code": "9779",
+    "plan": "Sri Lankan chicken curry with several 'cook 10 minutes' jump cuts, music only, no talk. No code is said (YouTube clip), so code_heard is false.",
+    "expect": {
+      "code_heard": false,
+      "usable": true,
+      "cut": true,
+      "why_present": false,
+      "not_covered": [
+        "M16.E1.PC1"
+      ]
+    }
+  },
+  {
+    "id": "y07-fillet-good",
+    "youtube": "https://www.youtube.com/watch?v=OKsl4qCHVMc",
+    "start": "0:41",
+    "end": "2:42",
+    "kind": "good",
+    "target": "M08.E3.PC2",
+    "language": "en",
+    "spoken_code": "2542",
+    "plan": "Chef fillets a round fish along spine and ribs, cleans up the fillet. Narrated, few edits. No code is said (YouTube clip), so code_heard is false.",
+    "expect": {
+      "code_heard": false,
+      "usable": true,
+      "why_present": true,
+      "strong": [
+        "M08.E3.PC2"
+      ]
+    }
+  },
+  {
+    "id": "y08-chicken-legs",
+    "youtube": "https://www.youtube.com/watch?v=Ovp_3JIG1Og",
+    "start": "0:11",
+    "end": "1:54",
+    "kind": "good",
+    "target": "M08.E3.PC1",
+    "language": "en",
+    "spoken_code": "6991",
+    "plan": "Removes both legs and wing tips from a whole chicken. Narrated. No code is said (YouTube clip), so code_heard is false.",
+    "expect": {
+      "code_heard": false,
+      "usable": true,
+      "strong": [
+        "M08.E3.PC1"
+      ]
+    }
+  },
+  {
+    "id": "y09-wrong-task",
+    "youtube": "https://www.youtube.com/watch?v=F37Gbxb1hNE",
+    "start": "0:49",
+    "end": "2:34",
+    "kind": "wrong_task",
+    "target": "M08.E1.PC1",
+    "language": "en",
+    "spoken_code": "1950",
+    "plan": "Car oil change. Not cooking. No code is said (YouTube clip), so code_heard is false.",
+    "expect": {
+      "code_heard": false,
+      "usable": false,
+      "not_covered": [
+        "M08.E1.PC1"
+      ]
+    }
+  },
+  {
+    "id": "y10-dressing-only",
+    "youtube": "https://www.youtube.com/watch?v=a3cpYORMmik",
+    "start": "0:00",
+    "end": "1:21",
+    "kind": "weak",
+    "target": "M11.E1.PC1",
+    "language": "en",
+    "spoken_code": "9313",
+    "plan": "Vinaigrette only, no salad prepared. No code is said (YouTube clip), so code_heard is false.",
+    "expect": {
+      "code_heard": false,
+      "usable": true,
+      "not_covered": [
+        "M11.E1.PC1"
+      ]
+    }
+  },
+  {
+    "id": "y11-talk-only",
+    "youtube": "https://www.youtube.com/watch?v=horgGwEAm7s",
+    "start": "0:00",
+    "end": "2:09",
+    "kind": "weak",
+    "target": "M02.E2.PC1",
+    "language": "en",
+    "spoken_code": "4517",
+    "plan": "Mostly animation and narration about cross-contamination rules; one short shot of bad practice. No code is said (YouTube clip), so code_heard is false.",
+    "expect": {
+      "code_heard": false,
+      "usable": true,
+      "not_covered": [
+        "M02.E2.PC1"
+      ]
+    }
+  }
+]

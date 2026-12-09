@@ -25,7 +25,7 @@ const SAMPLE_CLIPS = [
   clip(4, filmable[3].id, 'partial'),
   clip(5, filmable[4].id, 'strong', {
     status: 'submitted',
-    decision: { items: { [filmable[4].id]: { status: 'rejected', workerMessage: 'The pan is out of frame. Film again with the stove in view.', workerLanguage: 'en' } } },
+    decision: { items: { [filmable[4].id]: { status: 'rejected', workerMessage: 'The pan is out of frame. Film again with the stove in view.', workerLanguage: 'en', at: { seconds: Math.floor(Date.now() / 1000) - 2 * 3600 } } } },
   }),
 ]
 
@@ -33,6 +33,7 @@ const SCREENS = {
   setup: { label: 'Setup (About your work)', render: () => <Setup preview /> },
   home: { label: 'Home (sample clips)', render: () => <Home profile={{ language: 'en' }} previewClips={SAMPLE_CLIPS} /> },
   'home-si': { label: 'Home in Sinhala (sample clips)', render: () => <Home profile={{ language: 'si' }} previewClips={SAMPLE_CLIPS} /> },
+  'home-noredo': { label: 'Home, nothing to redo', render: () => <Home profile={{ language: 'en' }} previewClips={SAMPLE_CLIPS.slice(0, 4)} /> },
   'home-empty': { label: 'Home, first visit (no clips)', render: () => <Home profile={{ language: 'en' }} previewClips={[]} /> },
 }
 

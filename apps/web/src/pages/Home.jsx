@@ -5,12 +5,26 @@ import { myClips, submitAll } from '../lib/clips'
 import { criterionStatus, nextCriterion, totals } from '../lib/coverage'
 import { checklist, filmable, findCriterion, instructionFor, t } from '../lib/checklist'
 import { itemDecision, openRetakes, RETAKE_UI, retakeHeading, reviewItems, rollup } from '../lib/review'
+import ArcGauge from '../components/ArcGauge'
 import CoverageMeter from '../components/CoverageMeter'
 import Icon from '../components/Icon'
 import LoadingScreen from '../components/LoadingScreen'
 import StatusPill from '../components/StatusPill'
 
 // `previewClips` (dev-only /preview/home): sample clips, nothing loaded or sent.
+const tsMillis = (ts) => (ts?.toMillis ? ts.toMillis() : ts?.seconds ? ts.seconds * 1000 : typeof ts === 'number' ? ts : ts ? Date.parse(ts) || 0 : 0)
+/** "2h ago" style age of a timestamp, or '' when unknown. */
+function ago(ts) {
+  const ms = tsMillis(ts)
+  if (!ms) return ''
+  const min = Math.max(0, Math.round((Date.now() - ms) / 60000))
+  if (min < 1) return 'just now'
+  if (min < 60) return `${min}m ago`
+  const hr = Math.round(min / 60)
+  if (hr < 24) return `${hr}h ago`
+  return `${Math.round(hr / 24)}d ago`
+}
+
 export default function Home({ profile, previewClips = null }) {
   const { user, claims } = useAuth()
   const [clips, setClips] = useState(previewClips)
@@ -48,7 +62,6 @@ export default function Home({ profile, previewClips = null }) {
   const hasApproved = clips.some((c) => reviewItems(c).some((i) => itemDecision(c, i.criterionId)?.status === 'approved'))
   const drafts = clips.filter((c) => c.status === 'draft').length
   const sum = totals(clips)
-  const pct = sum.total ? Math.round((sum.covered / sum.total) * 100) : 0
   const filmTarget = next?.id || retakes[0]?.criterionId || filmable[0]?.id
   const visibleClips = showAllClips ? clips : clips.slice(0, 10)
 
@@ -61,7 +74,7 @@ export default function Home({ profile, previewClips = null }) {
       .finally(() => setSending(false))
   }
 
-  const todoLeft = [sum.weak && `${sum.weak} to film again`, sum.missing && `${sum.missing} still to film`].filter(Boolean).join(' · ')
+  const [redo, ...moreRedos] = retakes
 
   return (
     <main className="wash">
@@ -74,56 +87,98 @@ export default function Home({ profile, previewClips = null }) {
           </div>
         </div>
 
-        <header className="home-head">
-          <p className="section-label" lang={lang}>{t(checklist.trade.name, lang)} · NVQ {checklist.trade.nvq_level}</p>
-          <h1 className="page-title num">{sum.covered} of {sum.total} <span className="accent">shown</span></h1>
-          <div className="meter" role="img" aria-label={`${sum.covered} covered, ${sum.weak} weak, ${sum.missing} missing`}>
-            <div className="meter-covered" style={{ width: `${pct}%` }} />
-            <div className="meter-weak" style={{ width: `${sum.total ? (sum.weak / sum.total) * 100 : 0}%` }} />
-          </div>
-          {todoLeft && <p className="form-hint num">{todoLeft}</p>}
-        </header>
-
-        <section className="home-section" aria-labelledby="todo-title">
-          <div className="head"><h2 id="todo-title" className="section-label">To do</h2></div>
-          <div className="todo">
-            {retakes.map((r) => (
-              <article key={r.criterionId} className="todo-card retake">
-                <span className="kicker" lang={lang}>{t(RETAKE_UI.title, lang)} · {r.criterionId}</span>
-                <span className="title" lang={lang}>{retakeHeading(r.criterion, lang)}</span>
-                <p className="text">
-                  <strong lang={lang}>{t(RETAKE_UI.from, lang)}: </strong>
-                  <span lang={r.decision.workerLanguage || lang}>{r.decision.workerMessage || r.decision.reason}</span>
-                </p>
-                <Link className="btn dark" to={`/record?c=${encodeURIComponent(r.criterionId)}`} lang={lang}>
-                  <Icon name="retake" size={20} />{t(RETAKE_UI.button, lang)}
-                </Link>
-              </article>
-            ))}
-
-            {next ? (
-              <article className="todo-card">
-                <span className="kicker">Next clip · about {next.seconds} seconds</span>
-                <span className="title" lang={lang}>{instr.show}</span>
-                {instr.why && (
-                  <p className="text why" lang={lang}>
-                    <Icon name="mic" size={18} />
-                    <span>{instr.why}</span>
-                  </p>
-                )}
-                <Link className="btn dark block cta" to={`/record?c=${encodeURIComponent(next.id)}`}>
-                  <Icon name="video" size={22} />Film this
-                </Link>
-              </article>
-            ) : (
-              <article className="todo-card">
-                <span className="kicker">All filmed</span>
-                <span className="title">Every filmable criterion has a clip.</span>
-                <p className="text">Send your clips to the assessor below.</p>
-              </article>
-            )}
+        <section className="gauge-card" aria-labelledby="progress-title">
+          <p className="gauge-trade" lang={lang}>{t(checklist.trade.name, lang)} · NVQ {checklist.trade.nvq_level}</p>
+          <div className="gauge-wrap">
+            <ArcGauge
+              covered={sum.covered}
+              weak={sum.weak}
+              total={sum.total}
+              label={`${sum.total} criteria: ${sum.covered} shown, ${sum.weak} to film again, ${sum.missing} still to film`}
+            />
+            <div className="gauge-center">
+              <h1 id="progress-title" className="gauge-num"><b>{sum.covered}</b><span> / {sum.total}</span></h1>
+              <p className="gauge-sub">shown{sum.weak ? ` · ${sum.weak} to film again` : ''}</p>
+            </div>
           </div>
         </section>
+
+        <section className="redo-card" aria-label={redo ? 'Asked to film again' : 'Up next'}>
+          {redo ? (
+            <>
+              <div className="redo-who">
+                <span className="avatar" aria-hidden="true"><Icon name="user" size={20} /><span className="dot" /></span>
+                <span>
+                  <span className="name" style={{ display: 'block' }}>Your assessor</span>
+                  <span className="sub" style={{ display: 'block' }} lang={lang}>
+                    {t(RETAKE_UI.title, lang)}{ago(redo.decision.at) && ` · ${ago(redo.decision.at)}`}
+                  </span>
+                </span>
+              </div>
+              <blockquote className="slot-quote" lang={redo.decision.workerLanguage || lang}>
+                “{redo.decision.workerMessage || redo.decision.reason}”
+              </blockquote>
+              <div className="slot-task">
+                <span className="t" lang={lang}>{retakeHeading(redo.criterion, lang)}</span>
+                <span className="code">{redo.criterionId}</span>
+              </div>
+              <Link className="btn dark lg" to={`/record?c=${encodeURIComponent(redo.criterionId)}`} lang={lang}>
+                <Icon name="retake" size={20} />{t(RETAKE_UI.button, lang)}
+              </Link>
+              {moreRedos.map((r) => (
+                <Link key={r.criterionId} className="upnext-row" to={`/record?c=${encodeURIComponent(r.criterionId)}`}>
+                  <span className="ic redo"><Icon name="retake" size={20} /></span>
+                  <span className="body">
+                    <span className="label" lang={lang}>{t(RETAKE_UI.title, lang)}</span>
+                    <span className="title" lang={lang}>{retakeHeading(r.criterion, lang)}</span>
+                  </span>
+                  <Icon name="chevron-right" size={20} />
+                </Link>
+              ))}
+            </>
+          ) : next ? (
+            <>
+              <p className="slot-kicker">Up next · about {next.seconds} seconds</p>
+              <p className="slot-quote" style={{ marginTop: 'var(--space-2)' }} lang={lang}>{instr.show}</p>
+              <div className="slot-task">
+                {instr.why && (
+                  <span className="d" lang={lang}><Icon name="mic" size={16} /><span>{instr.why}</span></span>
+                )}
+                <span className="code">{next.id}</span>
+              </div>
+              <Link className="btn dark lg" to={`/record?c=${encodeURIComponent(next.id)}`}>
+                <Icon name="video" size={20} />Film this
+              </Link>
+            </>
+          ) : (
+            <>
+              <p className="slot-kicker">All filmed</p>
+              <p className="slot-quote" style={{ marginTop: 'var(--space-2)' }}>Every filmable criterion has a clip.</p>
+              <p className="slot-task"><span className="d">Send your clips to the assessor below.</span></p>
+            </>
+          )}
+        </section>
+
+        <div className="tile-row">
+          {redo && next ? (
+            <Link className="mini-tile" to={`/record?c=${encodeURIComponent(next.id)}`}>
+              <span className="ic"><Icon name="video" size={20} /></span>
+              <span className="label">Up next</span>
+              <span className="title" lang={lang}>{t(next.label, lang) || instr.show}</span>
+            </Link>
+          ) : (
+            <Link className="mini-tile" to={`/export/${user.uid}`}>
+              <span className="ic"><Icon name="doc" size={20} /></span>
+              <span className="label">Portfolio</span>
+              <span className="title">{hasApproved ? 'Download PDF' : 'See your evidence'}</span>
+            </Link>
+          )}
+          <a className="mini-tile" href="#clips-title">
+            <span className="ic"><Icon name="send" size={20} /></span>
+            <span className="label">{drafts ? 'Ready to send' : 'Nothing to send'}</span>
+            <span className="title">{drafts} clip{drafts === 1 ? '' : 's'}</span>
+          </a>
+        </div>
 
         <CoverageMeter clips={clips} lang={lang} />
 

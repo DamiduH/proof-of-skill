@@ -2,6 +2,8 @@ import { Link, useParams } from 'react-router-dom'
 import { PreviewAuthProvider } from '../lib/auth'
 import Setup from './Setup'
 import Home from './Home'
+import Record from './Record'
+import sampleAnalysis from '@pos/shared/data/sample-analysis.json'
 import { filmable } from '../lib/checklist'
 
 // Dev-only: signed-in screens without Google sign-in, so they can be checked on a
@@ -29,11 +31,25 @@ const SAMPLE_CLIPS = [
   }),
 ]
 
+const REC = filmable[0].id
+const SAMPLE_RESULT = {
+  analysis: { ...sampleAnalysis, matches: sampleAnalysis.matches.map((m, i) => (i ? m : { ...m, criterion_id: REC })) },
+  sha256: 'preview', source: 'in-app', serverChecks: { hashMatches: true },
+}
+const rec = (phase, result) => () => <Record profile={{ language: 'en' }} preview={{ criterionId: REC, phase, result }} />
+
 const SCREENS = {
   setup: { label: 'Setup (About your work)', render: () => <Setup preview /> },
   home: { label: 'Home (sample clips)', render: () => <Home profile={{ language: 'en' }} previewClips={SAMPLE_CLIPS} /> },
   'home-si': { label: 'Home in Sinhala (sample clips)', render: () => <Home profile={{ language: 'si' }} previewClips={SAMPLE_CLIPS} /> },
   'home-noredo': { label: 'Home, nothing to redo', render: () => <Home profile={{ language: 'en' }} previewClips={SAMPLE_CLIPS.slice(0, 4)} /> },
+  'record': { label: 'Record: brief before filming', render: rec('idle') },
+  'record-cam': { label: 'Record: camera open', render: rec('preview') },
+  'record-rec': { label: 'Record: recording', render: rec('recording') },
+  'record-checking': { label: 'Record: checking the clip', render: rec('checking') },
+  'record-nocam': { label: 'Record: open in Chrome (WhatsApp, Facebook)', render: rec('nocam') },
+  'record-notfound': { label: 'Record: task not found', render: () => <Record profile={{ language: 'en' }} preview={{ criterionId: 'NONE', phase: 'idle' }} /> },
+  'record-result': { label: 'Record: result', render: rec('result', SAMPLE_RESULT) },
   'home-empty': { label: 'Home, first visit (no clips)', render: () => <Home profile={{ language: 'en' }} previewClips={[]} /> },
 }
 

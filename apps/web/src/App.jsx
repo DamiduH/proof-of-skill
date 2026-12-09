@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider, useAuth } from './lib/auth'
 import { getProfile } from './lib/clips'
+import { setActiveTrade } from './lib/checklist'
 import SignIn from './pages/SignIn'
 import Setup from './pages/Setup'
 import Home from './pages/Home'
@@ -22,6 +23,7 @@ function Routed() {
   if (!user) return <SignIn />
 
   const needsSetup = !profile
+  setActiveTrade(profile?.trade)
   return (
     <Suspense fallback={<main className="page"><p>Loading…</p></main>}>
     <Routes>

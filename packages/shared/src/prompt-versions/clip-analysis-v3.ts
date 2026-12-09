@@ -3,13 +3,41 @@
 import type { ClipPromptArgs } from '../prompts.ts'
 import type { Criterion } from '../types.ts'
 
-export default function clipAnalysisV3({ tradeName, level, show, why, spokenCode, target, criteria, languageName }: ClipPromptArgs): string {
+// Trade-specific wording. Cook's text is exactly what was scored on the test set.
+const WORDS = {
+  cook: {
+    place: 'in a workplace kitchen',
+    material: 'food',
+    stateJump: 'food that changes state with no work shown (raw, then cooked)',
+    sharedSteps: 'tasting, seasoning, stirring, wiping, plating',
+    sameTaskExample:
+      'seasoning a sauce is not evidence of making a\n     soup, and slicing an onion for a curry is not evidence of standard cuts',
+    safety:
+      'raw meat on the same board as\n   ready-to-eat food, knife blade toward the body, no handwashing after raw chicken, hair loose\n   over food. Empty if none. Do not flag normal kitchen work.',
+    whyExamples: '"so the pieces cook evenly", "to stop bacteria spreading"',
+  },
+  electrician: {
+    place: 'at their workplace, a customer site or on a training board',
+    material: 'wiring and equipment',
+    stateJump: 'wiring that is suddenly finished with no work shown',
+    sharedSteps: 'stripping cable, tightening terminals, switching a breaker off, using a tester',
+    sameTaskExample:
+      'switching off a breaker before wiring a socket is not\n     evidence of safe isolation, and testing a socket with a multimeter is not evidence of a full test and inspection',
+    safety:
+      'working on a circuit that was not\n   isolated or proved dead, touching conductors that may be live, bare copper left outside a terminal,\n   no earth connected, a damaged tool or lead used, no insulated gloves for live measurement.\n   Empty if none. Do not flag normal careful work on an isolated circuit.',
+    whyExamples: '"so the breaker trips before the cable overheats", "so nobody can switch it back on"',
+  },
+} as const
+
+export default function clipAnalysisV3({ tradeId, tradeName, level, show, why, spokenCode, target, criteria, languageName }: ClipPromptArgs): string {
   const others = criteria.filter((c) => c.id !== target.id)
   const line = (c: Criterion) => `- ${c.id}: ${c.text}${c.lookFor.length ? `\n  look for: ${c.lookFor.join('; ')}` : ''}`
 
+  const w = WORDS[(tradeId as keyof typeof WORDS) || 'cook'] || WORDS.cook
+
   return `ROLE
 You help an NVQ assessor in Sri Lanka review evidence for Recognition of Prior Learning (RPL).
-The video above was recorded on a worker's phone in a workplace kitchen. You do not certify anyone.
+The video above was recorded on a worker's phone ${w.place}. You do not certify anyone.
 You describe what the video shows, so a human assessor can decide. Be strict and honest: a wrong
 "strong" can give someone a qualification they have not shown, which is worse than a missed match.
 
@@ -27,8 +55,8 @@ STEPS
    Describe only actions you can see or hear.
 
 2. quality
-   - lighting "poor" if the food or hands are hard to see because of darkness or glare.
-   - work_visible false if the hands and food are out of frame or blocked for most of the task.
+   - lighting "poor" if the ${w.material} or hands are hard to see because of darkness or glare.
+   - work_visible false if the hands and ${w.material} are out of frame or blocked for most of the task.
    - audio_clear false if speech cannot be made out.
    - spoken_code_heard: the worker should say the 4-digit code ${spokenCode} near the start. Write the
      digits you actually hear, as digits only, or null if no code is said. Sinhala digits: binduwa 0,
@@ -37,8 +65,8 @@ STEPS
      Do not write ${spokenCode} unless you heard it. spoken_code_match: heard equals ${spokenCode}.
    - continuity: go through the clip and look for edits. An edit is any moment where the picture
      changes all at once instead of moving smoothly: a new camera angle or zoom level, a jump in the
-     position of the hands, food or person, a title card, text overlay, fade or "10 minutes later",
-     food that changes state with no work shown (raw, then cooked), or a jump in a visible clock.
+     position of the hands, ${w.material} or person, a title card, text overlay, fade or "10 minutes later",
+     ${w.stateJump}, or a jump in a visible clock.
      One or more edits means "cut_suspected"; write the time and kind of each edit in issues.
      "continuous" only if the whole clip is one unbroken shot. A smooth camera move or pan is not an edit.
      Polished videos with several camera angles, music and titles are almost always edited.
@@ -51,9 +79,8 @@ STEPS
 
 3. matches: one entry per criterion with real evidence in the clip. Skip criteria with none.
    - Same-task rule: a criterion matches only when the clip shows that criterion's own task or
-     product. A step that many tasks share (tasting, seasoning, stirring, wiping, plating) is not
-     evidence for a different criterion. For example, seasoning a sauce is not evidence of making a
-     soup, and slicing an onion for a curry is not evidence of standard cuts.
+     product. A step that many tasks share (${w.sharedSteps}) is not
+     evidence for a different criterion. For example, ${w.sameTaskExample}.
    - strong: the worker does the task and every look-for point is clearly visible or audible,
      done correctly, in one unbroken take.
    - partial: some look-for points are shown, or the task is shown but unclear, too short, partly
@@ -68,12 +95,10 @@ STEPS
 4. gaps: for the requested criterion ${target.id} only, list each look-for point the clip does not
    show, using the look-for wording. Empty if all are shown.
 
-5. safety_flags: unsafe or unhygienic practice, with its time: e.g. raw meat on the same board as
-   ready-to-eat food, knife blade toward the body, no handwashing after raw chicken, hair loose
-   over food. Empty if none. Do not flag normal kitchen work.
+5. safety_flags: unsafe or unhygienic practice, with its time: e.g. ${w.safety}
 
 6. why_explanation: present is true only if the person speaking in the clip explains why, not just
-   what (for example "so the pieces cook evenly", "to stop bacteria spreading"). Give the time
+   what (for example ${w.whyExamples}). Give the time
    span and a one-line English summary of the reason they give.
 
 7. retake_advice: if usable is false or the requested criterion is not strong, one short, kind

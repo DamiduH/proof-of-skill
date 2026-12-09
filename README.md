@@ -1,8 +1,8 @@
-# Proof of Skill
+# bluetick
 
 **Workers come back from the Gulf with years of skill and no paper to prove it. Their phone can now build that paper.**
 
-Proof of Skill turns a worker's own work videos into an NVQ evidence portfolio for Recognition of Prior Learning (RPL) in Sri Lanka. The worker films short clips inside the app. Gemini checks each clip and maps it to the competency criteria for the trade, with timestamps. A coverage meter shows what is still missing. An NVQ assessor reviews the evidence, approves or rejects each item, and exports the portfolio as a PDF.
+bluetick turns a worker's own work videos into an NVQ evidence portfolio for Recognition of Prior Learning (RPL) in Sri Lanka. The worker films short clips inside the app. Gemini checks each clip and maps it to the competency criteria for the trade, with timestamps. A coverage meter shows what is still missing. An NVQ assessor reviews the evidence, approves or rejects each item, and exports the portfolio as a PDF.
 
 It is a **pre-assessment tool, not a certification**. The assessor decides, and the portfolio feeds into the normal RPL process, which still includes the practical test and the interview.
 

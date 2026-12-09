@@ -1,4 +1,4 @@
-/* Proof of Skill design tokens.
+/* bluetick design tokens.
    Two layers: primitives (raw palette, never used in components) and semantic
    tokens (what components use). Change the look here, not in components.
    Brand palette: #007ffd (blue), #0564c2 (deep blue), #141414 (ink). Type: Manrope.
@@ -81,13 +81,34 @@
 
   --gradient-brand: linear-gradient(180deg, var(--blue-500) 0%, var(--blue-600) 100%);
   --gradient-hero: linear-gradient(180deg, #4aa6ff 0%, var(--blue-500) 48%, var(--blue-600) 100%);
-  --gradient-glow: radial-gradient(120% 80% at 50% 110%, rgba(0, 127, 253, 0.55) 0%, rgba(0, 127, 253, 0.18) 45%, rgba(255, 255, 255, 0) 75%);
+  --gradient-glow: linear-gradient(160deg, var(--blue-50) 0%, var(--gray-0) 34%, var(--gray-0) 52%, var(--blue-100) 76%, var(--blue-300) 100%); /* sign in: pale blue top left, white middle, blue bottom right */
+  --gradient-wash: linear-gradient(180deg, var(--blue-50) 0%, var(--gray-0) 320px); /* form screens: a pale blue wash at the top that fades to white */
   --gradient-page: linear-gradient(135deg, var(--blue-100) 0%, #ffffff 38%, #ffffff 62%, var(--blue-100) 100%);
 
   --focus-ring: 0 0 0 3px rgba(0, 127, 253, 0.35);
   --scrim: rgba(20, 20, 20, 0.45);
   --cam-bg: #0e1014;
   --hud-bg: rgba(20, 20, 20, 0.68);
+
+  /* Illustration palette (sign-in phone scene only): flat style, slate overalls, safety yellow,
+     brand-blue board. Kept here so the drawing obeys the no-raw-hex rule. */
+  --illo-wall: #f7f8fa;
+  --illo-brick: #e8ebef;
+  --illo-ground: #e2e6eb;
+  --illo-overall: #3f5563;
+  --illo-overall-shade: #2f414c;
+  --illo-crease: #253540;
+  --illo-yellow: #ffc727;
+  --illo-yellow-shade: #e3a90c;
+  --illo-skin: #b8754f;
+  --illo-skin-shade: #9a5d3c;
+  --illo-hair: #2a1d16;
+  --illo-panel: var(--blue-200);
+  --illo-panel-inner: var(--blue-100);
+  --illo-panel-door: var(--blue-300);
+  --illo-module: var(--gray-0);
+  --illo-metal: var(--gray-400);
+  --illo-wire-red: var(--red-500);
   --glass-bg: rgba(255, 255, 255, 0.18);
   --glass-border: rgba(255, 255, 255, 0.26);
   --hero-muted: rgba(255, 255, 255, 0.84);
@@ -107,6 +128,8 @@
   --text-2xl: 1.875rem;  /* 30 */
   --text-3xl: 2.25rem;   /* 36 */
   --text-code: 3rem;     /* 48: the spoken code */
+  --text-display: 2rem;  /* 32: worker screen titles and the one big number */
+  --text-value: 1.125rem;/* 18: what the worker picks or reads first (options, card titles, buttons) */
 
   --leading-tight: 1.2;
   --leading-normal: 1.5;

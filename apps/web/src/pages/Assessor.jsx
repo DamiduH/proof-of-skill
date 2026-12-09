@@ -183,8 +183,7 @@ export default function Assessor() {
         <aside className="sidebar">
           <div className="spread">
             <div className="brandmark">
-              <span className="mark"><Icon name="check" size={18} strokeWidth={3} /></span>
-              Proof of Skill
+              <img className="brand-logo" src="/logo.png" alt="bluetick" width={109} height={24} style={{ height: 24 }} />
             </div>
             <Link className="icon-btn" to="/" aria-label="Worker home">
               <Icon name="home" size={18} />

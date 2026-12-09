@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { signIn } from '../lib/auth'
 import { firebaseConfigured } from '../lib/firebase'
 import Icon from '../components/Icon'
+import GoogleMark from '../components/GoogleMark'
+import FilmingIllustration from '../components/FilmingIllustration'
 
 export default function SignIn() {
   const [error, setError] = useState('')
@@ -17,25 +19,26 @@ export default function SignIn() {
 
   return (
     <div className="glow">
-      <main className="screen">
-        <div className="brandmark">
-          <span className="mark"><Icon name="check" size={18} strokeWidth={3} /></span>
-          Proof of Skill
+      <main className="screen intro">
+        <img className="brand-logo rise" src="/logo.png" alt="bluetick" width={127} height={28} />
+
+        <div className="intro-head rise">
+          <h1 className="intro-title">
+            Your Skill
+            <span className="accent">On record</span>
+          </h1>
+          <p className="intro-sub">Film your work. Build your NVQ evidence portfolio.</p>
+          <p className="intro-langs">
+            <span lang="si">ඔබේ වැඩ පෙන්වන්න</span>
+            <span lang="ta">உங்கள் வேலையைக் காட்டுங்கள்</span>
+          </p>
         </div>
 
-        <div className="stack" style={{ marginTop: 'clamp(var(--space-6), 8vh, var(--space-16))' }}>
-          <span className="icon-tile brand lg">
-            <Icon name="video" size={30} />
-          </span>
-          <h1 style={{ fontSize: 'var(--text-3xl)' }}>Your skill,<br />on record.</h1>
-          <p className="lead">Film your work. Build your NVQ evidence portfolio.</p>
-          <div className="stack-sm">
-            <p className="muted" lang="si">ඔබේ වැඩ පෙන්වන්න</p>
-            <p className="muted" lang="ta">உங்கள் வேலையைக் காட்டுங்கள்</p>
-          </div>
+        <div className="intro-visual rise">
+          <FilmingIllustration />
         </div>
 
-        <div className="bottom stack-sm">
+        <div className="bottom stack-sm rise">
           {!firebaseConfigured && (
             <div className="banner danger" role="alert">
               <Icon name="alert" size={20} />
@@ -48,13 +51,11 @@ export default function SignIn() {
               <div className="body small">{error}</div>
             </div>
           )}
-          <button className="btn dark lg block" onClick={start} disabled={busy}>
-            {busy && <span className="spinner" aria-hidden="true" />}
+          <button className="btn dark block cta" onClick={start} disabled={busy}>
+            {busy ? <span className="spinner" aria-hidden="true" /> : <GoogleMark />}
             {busy ? 'Opening Google…' : 'Continue with Google'}
           </button>
-          <p className="xsmall muted" style={{ textAlign: 'center' }}>
-            Pre-assessment only. The NVQ assessor makes the decision.
-          </p>
+          <p className="fine">Pre-assessment only. The NVQ assessor makes the decision.</p>
         </div>
       </main>
     </div>

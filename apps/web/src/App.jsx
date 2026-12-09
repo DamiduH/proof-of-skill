@@ -10,6 +10,8 @@ import LoadingScreen from './components/LoadingScreen'
 const Assessor = lazy(() => import('./pages/Assessor'))
 const Export = lazy(() => import('./pages/Export'))
 const DesignSystem = lazy(() => import('./pages/DesignSystem'))
+// Dev-only screen previews; the build drops this import.
+const Preview = import.meta.env.DEV ? lazy(() => import('./pages/Preview')) : null
 
 // Each new screen starts at the top (the router keeps the old scroll position otherwise).
 function ScrollToTop() {
@@ -65,6 +67,7 @@ export default function App() {
         <Routes>
           {/* Design-system reference; no sign-in so it can be opened on any phone. */}
           <Route path="/design" element={<Suspense fallback={null}><DesignSystem /></Suspense>} />
+          {Preview && <Route path="/preview/:screen?" element={<Suspense fallback={null}><Preview /></Suspense>} />}
           <Route path="*" element={<Routed />} />
         </Routes>
       </BrowserRouter>

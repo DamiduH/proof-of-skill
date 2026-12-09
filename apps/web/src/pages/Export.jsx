@@ -202,7 +202,7 @@ function Cover({ profile, uid, units, portfolioId, today, lang }) {
       </table>
 
       <div className="notice" data-break>
-        <b>Status of this document.</b> Pre-assessment evidence gathered with the Proof of Skill app and reviewed by an NVQ
+        <b>Status of this document.</b> Pre-assessment evidence gathered with the bluetick app and reviewed by an NVQ
         assessor. It is not an NVQ certificate. The RPL practical test and interview still apply. {checklist.source.what_works_today_note}
       </div>
 

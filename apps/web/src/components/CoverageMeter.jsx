@@ -5,66 +5,50 @@ import { t } from '../lib/checklist'
 import Icon from './Icon'
 import StatusPill from './StatusPill'
 
-const UNIT_ICON = {
-  covered: ['check', 'success'],
-  weak: ['alert', 'warning'],
-  missing: ['circle', 'neutral'],
-}
+const DOT_LABEL = { covered: 'All shown', weak: 'Some shown', missing: 'Not started' }
 
-// Units as expandable rows. Each opens its filmable criteria, with a status or a Film button.
+// Units as one grouped list. Each row opens its filmable criteria, with a status or a Film button.
+// Overall progress lives in the Home header, so this list shows only per-unit counts.
 export default function CoverageMeter({ clips, lang = 'en' }) {
   const units = coverage(clips)
   const sum = totals(clips)
   const [open, setOpen] = useState(null)
-  const pct = (n) => `${sum.total ? (n / sum.total) * 100 : 0}%`
 
   return (
-    <section aria-labelledby="units-title">
-      <div className="spread" style={{ margin: 'var(--space-8) 0 var(--space-3)' }}>
-        <h2 id="units-title" style={{ fontSize: 'var(--text-lg)' }}>Units</h2>
-        <span className="small muted num">{sum.covered} of {sum.total} shown</span>
+    <section className="home-section" aria-labelledby="units-title">
+      <div className="head">
+        <h2 id="units-title" className="section-label">Units</h2>
+        <span className="count">{units.length}</span>
       </div>
-
-      <div className="meter" role="img" aria-label={`${sum.covered} covered, ${sum.weak} weak, ${sum.missing} missing`}>
-        <div className="meter-covered" style={{ width: pct(sum.covered) }} />
-        <div className="meter-weak" style={{ width: pct(sum.weak) }} />
-      </div>
-      <div className="meter-legend" style={{ marginBottom: 'var(--space-4)' }}>
-        <span className="num"><i style={{ background: 'var(--brand)' }} />{sum.covered} covered</span>
-        <span className="num"><i style={{ background: 'var(--warning)' }} />{sum.weak} weak</span>
-        <span className="num"><i style={{ background: 'var(--gray-300)' }} />{sum.missing} missing</span>
-      </div>
-
-      <ul className="rows">
+      <ul className="group-list" aria-describedby="units-sum">
         {units.map((u) => {
-          const [icon, tone] = UNIT_ICON[u.status] || UNIT_ICON.missing
           const isOpen = open === u.id
           return (
             <li key={u.id}>
               <button
                 type="button"
-                className="row-item"
+                className="group-row"
                 aria-expanded={isOpen}
                 aria-controls={`unit-${u.id}`}
                 onClick={() => setOpen(isOpen ? null : u.id)}
               >
-                <span className={`icon-tile ${tone}`}><Icon name={icon} /></span>
+                <span className={`status-dot ${u.status}`} role="img" aria-label={DOT_LABEL[u.status] || DOT_LABEL.missing} />
                 <span className="body">
                   <span className="title" lang={lang}>{t(u.title, lang)}</span>
-                  <span className="meta num">{u.id} — {u.covered} of {u.total} shown</span>
+                  <span className="meta">{u.id} · {u.covered} of {u.total} shown</span>
                 </span>
                 <span className="trail"><Icon name="chevron-down" size={20} className="chev" /></span>
               </button>
               {isOpen && (
-                <div className="row-panel" id={`unit-${u.id}`}>
+                <div className="group-panel" id={`unit-${u.id}`}>
                   <ul className="lines">
                     {u.criteria.map((c) => (
                       <li key={c.id}>
-                        <span className="grow small" lang={lang}>{t(c.label, lang) || c.text}</span>
+                        <span className="grow" lang={lang}>{t(c.label, lang) || c.text}</span>
                         {c.status === 'covered' ? (
                           <StatusPill status="covered" />
                         ) : (
-                          <Link className={`btn sm ${c.status === 'weak' ? 'tonal' : ''}`} to={`/record?c=${encodeURIComponent(c.id)}`}>
+                          <Link className={`btn sm ${c.status === 'weak' ? 'tonal' : 'dark'}`} to={`/record?c=${encodeURIComponent(c.id)}`}>
                             <Icon name="video" size={18} />
                             {c.status === 'weak' ? 'Again' : 'Film'}
                           </Link>
@@ -78,6 +62,7 @@ export default function CoverageMeter({ clips, lang = 'en' }) {
           )
         })}
       </ul>
+      <p id="units-sum" className="sr-only">{sum.covered} of {sum.total} criteria shown.</p>
     </section>
   )
 }

@@ -38,6 +38,7 @@ local dev server, runs a test command, and stops the server.
 | web-design-guidelines | UI, accessibility and UX review (rules bundled, no network) | vercel-labs/agent-skills | 5a37a6329fba | MIT |
 | vite | Vite 8 config, env vars, build | [antfu/skills](https://github.com/antfu/skills) | 891e3274dce6 | MIT |
 | vitest | Unit tests | antfu/skills | 891e3274dce6 | MIT |
+| Marketing skills (53 skills: `ab-testing`, `ad-creative`, `ads`, `ai-seo`, `analytics`, `aso`, `attribution`, `churn-prevention`, `co-marketing`, `cold-email`, `community-marketing`, `competitor-profiling`, `competitors`, `content-strategy`, `conversion-tracking`, `copy-editing`, `copywriting`, `cro`, `customer-research`, `directory-submissions`, `emails`, `events`, `free-tools`, `image`, `influencer-marketing`, `launch`, `lead-magnets`, `link-building`, `marketing-council`, `marketing-ideas`, `marketing-loops`, `marketing-plan`, `marketing-psychology`, `offers`, `onboarding`, `paywalls`, `popups`, `pricing`, `product-marketing`, `programmatic-seo`, `prospecting`, `public-relations`, `referrals`, `reverse-engineer-marketing`, `revops`, `sales-enablement`, `schema`, `seo-audit`, `signup`, `site-architecture`, `sms`, `social`, `video`) | Marketing, CRO, SEO, copywriting, growth, and launch workflows | [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) (`skills/*`) | 911ac974ec2f | MIT |
 
 Local change: in `firebase-basics`, the setup and refresh notes for one
 specific third-party agent were removed (two reference files and their links).

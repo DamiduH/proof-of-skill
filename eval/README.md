@@ -24,6 +24,13 @@ the labels.
    over 14 MB. It shrinks the clip to roughly what the app records (480p, 500 kbps). If you don't have
    ffmpeg, keep clips under 14 MB (about 1 minute of 720p from most phones).
 
+## YouTube clips
+
+A label can use `"youtube": "https://www.youtube.com/watch?v=..."` with optional `"start"` and `"end"`
+(`"m:ss"`) instead of `"file"`. Gemini fetches the public video itself. These clips have no spoken code,
+so they are labelled `code_heard: false`, and most are edited, so many expect `cut: true`. They test what
+Gemini sees in the work, not the anti-cheat checks. Use them for prompt tuning only, never in the demo.
+
 ## Commands
 
 | Command | What it does |
@@ -36,6 +43,7 @@ the labels.
 | `npm run eval -- --rescore` | Scores saved results again without calling Gemini. Use it after fixing a label. |
 | `npm run eval -- --force` | Calls Gemini again even if a saved result exists. |
 | `npm run eval -- -v` | Also prints every cleaned-up Gemini answer in the report. |
+| `npm run eval -- --testset eval/testset.youtube.json` | Runs the 11 public YouTube clips. Gemini reads them from YouTube, nothing is downloaded. |
 | `npm test` | Tests the scorer itself. No API calls. |
 
 Saved results are reused, so running `npm run eval` twice costs nothing the second time. A new prompt

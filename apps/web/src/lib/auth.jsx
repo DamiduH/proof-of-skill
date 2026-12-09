@@ -20,6 +20,11 @@ export function AuthProvider({ children }) {
   return <AuthContext.Provider value={state}>{children}</AuthContext.Provider>
 }
 
+/** Dev-only screen previews: a fixed fake user, nothing signed in. */
+export function PreviewAuthProvider({ user, children }) {
+  return <AuthContext.Provider value={{ user, claims: {}, loading: false }}>{children}</AuthContext.Provider>
+}
+
 export const useAuth = () => useContext(AuthContext)
 
 export async function signIn() {

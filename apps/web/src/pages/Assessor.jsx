@@ -1,297 +1,188 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useMemo, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
-import { allSubmittedClips, decideItem, getProfile } from '../lib/clips'
-import { playbackUrlFor } from '../lib/evidence'
-import { composeRetake, LANGUAGE_NAMES } from '../lib/gemini'
-import { checklistFor, t, unitCriteria } from '../lib/checklist'
-import { toSeconds } from '../lib/coverage'
-import { sha256Hex } from '../lib/integrity'
-import { englishReason, itemDecision, isApproved, REJECT_REASONS, reviewItems } from '../lib/review'
-import AnalysisView from '../components/AnalysisView'
-import IntegrityBadge from '../components/IntegrityBadge'
-import StatusPill from '../components/StatusPill'
+import { allSubmittedClips, getProfile } from '../lib/clips'
+import { LANGUAGE_NAMES } from '../lib/gemini'
+import { TRADES, checklistFor } from '../lib/checklist'
+import { candidateRef, firstChar, fmtDay, itemCounts, tsMillis } from '../lib/assessor'
+import Icon from '../components/Icon'
 
-// Step 7-8 of the loop: the assessor reviews each submitted clip per NCS unit and
-// approves or rejects every item (criterion) it gives evidence for.
-//
-// TODO (Antigravity, NM): assessor polish. Scope: a candidate queue panel (name,
-// progress, pending count) in place of the <select>, a "pending only" filter,
-// keyboard shortcuts (A approve, R reject, J/K next/previous item) and the mobile
-// layout of .item rows. Logic and data stay as they are in this file and src/lib/review.js.
-export default function Assessor() {
-  const { user, claims } = useAuth()
-  const [clips, setClips] = useState(null)
-  const [profiles, setProfiles] = useState({})
-  const [candidate, setCandidate] = useState('')
+// Assessor home: every candidate who has sent clips, as one table with the totals on top.
+// A row opens that candidate's review page (/assessor/:uid).
+// `preview` (dev-only /preview/assessor*): { clips, profiles, linkFor }. Nothing is loaded or saved.
+export default function Assessor({ preview = null }) {
+  const { claims } = useAuth()
+  const nav = useNavigate()
+  const isAssessor = Boolean(preview) || claims.app_role === 'assessor'
+  const [clips, setClips] = useState(preview?.clips || null)
+  const [profiles, setProfiles] = useState(preview?.profiles || {})
+  const [query, setQuery] = useState('')
+  const [filter, setFilter] = useState('pending') // 'pending' | 'all'
   const [error, setError] = useState('')
+  const linkFor = preview?.linkFor || ((uid) => `/assessor/${uid}`)
 
   const load = () => allSubmittedClips().then(setClips).catch((e) => setError(e.message))
   useEffect(() => {
-    if (claims.app_role === 'assessor') load()
-  }, [claims.app_role])
+    if (!preview && isAssessor) load()
+  }, [isAssessor]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const candidates = useMemo(() => [...new Set((clips || []).map((c) => c.uid))], [clips])
+  const rows = useMemo(() => {
+    const byUid = new Map()
+    for (const c of clips || []) {
+      if (!byUid.has(c.uid)) byUid.set(c.uid, [])
+      byUid.get(c.uid).push(c)
+    }
+    return [...byUid].map(([uid, list]) => {
+      const p = profiles[uid]
+      return {
+        uid,
+        name: p?.name || uid.slice(0, 8),
+        profile: p,
+        clips: list.length,
+        last: Math.max(...list.map((c) => tsMillis(c.submittedAt) || tsMillis(c.recordedAt))),
+        ...itemCounts(list),
+      }
+    }).sort((a, b) => (b.pending > 0) - (a.pending > 0) || b.last - a.last)
+  }, [clips, profiles])
+
   useEffect(() => {
-    candidates.forEach((uid) => {
+    if (preview) return
+    rows.forEach(({ uid }) => {
       if (profiles[uid] !== undefined) return
       getProfile(uid)
         .then((p) => setProfiles((all) => ({ ...all, [uid]: p })))
         .catch(() => setProfiles((all) => ({ ...all, [uid]: null })))
     })
-  }, [candidates]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [rows]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const selected = candidate || candidates[0]
-  const mine = (clips || []).filter((c) => c.uid === selected)
-  const profile = profiles[selected]
+  const shown = rows.filter((r) => {
+    const q = query.trim().toLowerCase()
+    if (filter === 'pending' && !r.pending) return false
+    if (q && !r.name.toLowerCase().includes(q) && !candidateRef(r.uid).toLowerCase().includes(q)) return false
+    return true
+  })
+  const total = rows.reduce((n, r) => ({ pending: n.pending + r.pending, approved: n.approved + r.approved, rejected: n.rejected + r.rejected }), { pending: 0, approved: 0, rejected: 0 })
 
-  // Replace one clip in place after a decision, so the page doesn't jump.
-  const patch = (docId, decision) => setClips((all) => all.map((c) => (c.docId === docId ? { ...c, decision } : c)))
-
-  if (claims.app_role !== 'assessor') {
-    return <main className="page"><p className="warn">Assessor access only. Run scripts/set-claims.mjs --assessor &lt;email&gt;.</p></main>
+  if (!isAssessor) {
+    return (
+      <main className="page stack">
+        <div className="topbar">
+          <Link className="icon-btn back" to="/" aria-label="Back to home"><Icon name="chevron-left" /></Link>
+        </div>
+        <div className="banner danger" role="alert">
+          <Icon name="alert" size={20} />
+          <div className="body">
+            <strong>Assessor access only</strong>
+            <span className="small">Run <code>scripts/set-claims.mjs --assessor &lt;email&gt;</code> to grant access.</span>
+          </div>
+        </div>
+      </main>
+    )
   }
-  if (!clips) return <main className="page"><p>{error || 'Loading…'}</p></main>
-
-  const counts = { pending: 0, approved: 0, rejected: 0 }
-  for (const c of mine) for (const i of reviewItems(c)) counts[itemDecision(c, i.criterionId)?.status || 'pending']++
 
   return (
-    <main className="page wide">
-      <header className="row">
-        <h1>Assessor review</h1>
-        <div className="row gap">
-          {selected && <Link to={`/export/${selected}`}>Portfolio PDF</Link>}
-          <Link to="/">Home</Link>
-        </div>
+    <div className="desk as-shell">
+      <header className="as-topbar">
+        <img className="brand-logo" src="/logo.png" alt="bluetick" width={109} height={24} />
+        <span className="as-crumb">Assessor desk</span>
+        <Link className="btn secondary sm" to="/" style={{ marginLeft: 'auto' }}><Icon name="home" size={16} />Worker home</Link>
       </header>
 
-      {candidates.length > 0 && (
-        <section className="card row wrap gap">
-          <label className="row gap">
-            Candidate
-            <select value={selected} onChange={(e) => setCandidate(e.target.value)}>
-              {candidates.map((u) => (
-                <option key={u} value={u}>{profiles[u]?.name || u.slice(0, 8)}</option>
-              ))}
-            </select>
-          </label>
-          {profile && (
-            <span className="muted small">
-              {profile.yearsExperience ?? '?'} yrs · writes in {LANGUAGE_NAMES[profile.language] || 'English'}
-            </span>
-          )}
-          <span className="small">
-            <b>{counts.pending}</b> to review · <b>{counts.approved}</b> approved · <b>{counts.rejected}</b> sent back
-          </span>
-        </section>
-      )}
+      <main className="as-main">
+        <div className="as-head">
+          <div>
+            <p className="slot-kicker">{TRADES.map((tr) => checklistFor(tr.id).trade.name.en).join(' · ')} · NVQ {checklistFor(TRADES[0].id).trade.nvq_level}</p>
+            <h1 className="as-title">Candidates</h1>
+          </div>
+        </div>
 
-      {!mine.length && <p className="muted">No submitted portfolios yet.</p>}
+        {error && (
+          <div className="banner danger" role="alert"><Icon name="alert" size={20} /><div className="body small">{error}</div></div>
+        )}
 
-      {checklistFor(profile?.trade).units.map((u) => {
-        const unitClips = mine.filter((c) => c.unitId === u.id)
-        if (!unitClips.length) return null
-        const all = unitCriteria(u.id)
-        const done = all.filter((c) => isApproved(c.id, unitClips)).length
-        return (
-          <section key={u.id} className="card">
-            <header className="row wrap gap">
-              <h2>{u.id} · {t(u.title, 'en')}</h2>
-              <div className="row gap">
-                <span className="small muted">{done}/{all.length} criteria approved</span>
-                {done > 0 && <Link className="btn btn-small" to={`/export/${selected}?unit=${u.id}`}>Unit PDF</Link>}
-              </div>
-            </header>
-            {unitClips.map((c) => (
-              <ClipReview key={c.docId} clip={c} profile={profile} assessorUid={user.uid} onDecided={patch} onError={setError} />
-            ))}
-          </section>
-        )
-      })}
-      {error && <p className="warn">{error}</p>}
-    </main>
-  )
-}
+        <div className="as-metrics">
+          <Metric label="To review" value={total.pending} tone="brand" hint="criteria waiting for a decision" />
+          <Metric label="Approved" value={total.approved} tone="success" hint="criteria accepted" />
+          <Metric label="Sent back" value={total.rejected} tone="warning" hint="re-takes requested" />
+          <Metric label="Candidates" value={rows.length} hint="with clips sent" />
+        </div>
 
-function ClipReview({ clip, profile, assessorUid, onDecided, onError }) {
-  const videoRef = useRef(null)
-  const [url, setUrl] = useState(null)
-  const [hash, setHash] = useState(null) // null | 'checking' | 'match' | 'changed' | 'error'
+        <section className="as-card">
+          <div className="as-tools">
+            <label className="as-search">
+              <Icon name="search" size={16} />
+              <span className="sr-only">Search candidates</span>
+              <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search by name or ID" />
+            </label>
+            <div className="segmented sm" role="group" aria-label="Filter candidates">
+              <button type="button" aria-pressed={filter === 'pending'} onClick={() => setFilter('pending')}>To review</button>
+              <button type="button" aria-pressed={filter === 'all'} onClick={() => setFilter('all')}>All</button>
+            </div>
+          </div>
 
-  useEffect(() => {
-    playbackUrlFor(clip).then(setUrl).catch(() => setUrl(null))
-  }, [clip.docId, clip.storagePath]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  const seek = (s) => {
-    const v = videoRef.current
-    if (!v) return
-    v.currentTime = s
-    v.play().catch(() => {})
-    v.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
-  }
-
-  // Re-hash the stored file and compare with the hash taken on the phone at recording time.
-  async function checkHash() {
-    setHash('checking')
-    try {
-      const blob = await (await fetch(url)).blob()
-      setHash((await sha256Hex(blob)) === clip.sha256 ? 'match' : 'changed')
-    } catch {
-      setHash('error')
-    }
-  }
-
-  async function save(criterionId, item) {
-    try {
-      onDecided(clip.docId, await decideItem(clip, criterionId, item, assessorUid))
-    } catch (e) {
-      onError(e.message || String(e))
-    }
-  }
-
-  return (
-    <article className="clip">
-      <div className="clip-grid">
-        <div>
-          {url ? (
-            <video ref={videoRef} src={url} controls playsInline preload="metadata" />
+          {!clips ? (
+            <div className="as-loading" aria-busy="true">
+              {[0, 1, 2].map((i) => <div key={i} className="skeleton" style={{ height: 44 }} />)}
+            </div>
+          ) : shown.length ? (
+            <table className="as-table">
+              <thead>
+                <tr>
+                  <th>Candidate</th>
+                  <th>ID</th>
+                  <th>Language</th>
+                  <th className="num">Experience</th>
+                  <th className="num">Clips</th>
+                  <th className="num">To review</th>
+                  <th className="num">Approved</th>
+                  <th className="num">Sent back</th>
+                  <th>Last sent</th>
+                  <th aria-label="Open" />
+                </tr>
+              </thead>
+              <tbody>
+                {shown.map((r) => (
+                  <tr key={r.uid} onClick={() => nav(linkFor(r.uid))}>
+                    <td>
+                      <Link className="as-person" to={linkFor(r.uid)} onClick={(e) => e.stopPropagation()}>
+                        <span className="as-avatar" aria-hidden="true">{firstChar(r.name)}</span>
+                        <span className="name">{r.name}</span>
+                      </Link>
+                    </td>
+                    <td className="as-ref">{candidateRef(r.uid)}</td>
+                    <td>{LANGUAGE_NAMES[r.profile?.language] || '–'}</td>
+                    <td className="num">{r.profile?.yearsExperience != null ? `${r.profile.yearsExperience} yrs` : '–'}</td>
+                    <td className="num">{r.clips}</td>
+                    <td className="num">{r.pending ? <span className="as-count brand">{r.pending}</span> : <span className="muted">0</span>}</td>
+                    <td className="num">{r.approved}</td>
+                    <td className="num">{r.rejected}</td>
+                    <td className="muted">{fmtDay(r.last)}</td>
+                    <td className="as-chev"><Icon name="chevron-right" size={18} /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           ) : (
-            <p className="muted">Video not available ({clip.uploadError || 'no file'})</p>
+            <div className="as-empty">
+              <span className="icon-orb" aria-hidden="true"><Icon name="users" size={26} /></span>
+              <h2>{rows.length ? 'Nobody matches' : 'No clips sent yet'}</h2>
+              <p className="muted small">
+                {rows.length ? 'Try All, or search for another name or ID.' : 'Candidates appear here after a worker sends clips for review.'}
+              </p>
+            </div>
           )}
-          <IntegrityBadge clip={clip} hashCheck={hash} onCheckHash={url && clip.sha256 ? checkHash : null} />
-        </div>
-        <div>
-          <AnalysisView analysis={clip.analysis} onSeek={seek} toSeconds={toSeconds} hideMatches />
-          <ul className="items">
-            {reviewItems(clip).map((item) => (
-              <ReviewItem
-                key={item.criterionId}
-                item={item}
-                decision={itemDecision(clip, item.criterionId)}
-                legacy={Boolean(clip.decision && !clip.decision.items)}
-                language={profile?.language || 'en'}
-                onSeek={seek}
-                onSave={(d) => save(item.criterionId, d)}
-              />
-            ))}
-          </ul>
-        </div>
-      </div>
-    </article>
+        </section>
+      </main>
+    </div>
   )
 }
 
-function ReviewItem({ item, decision, legacy, language, onSeek, onSave }) {
-  const [mode, setMode] = useState('idle') // idle | reject | preview
-  const [codes, setCodes] = useState([])
-  const [note, setNote] = useState('')
-  const [message, setMessage] = useState('')
-  const [method, setMethod] = useState('')
-  const [busy, setBusy] = useState(false)
-  const { criterion, matches, target } = item
-
-  const toggle = (code) => setCodes((cs) => (cs.includes(code) ? cs.filter((c) => c !== code) : [...cs, code]))
-
-  async function run(fn) {
-    setBusy(true)
-    try { await fn() } finally { setBusy(false) }
-  }
-
-  const approve = () => run(() => onSave({ status: 'approved', reason: '', reasonCodes: [], workerMessage: '', workerLanguage: language }))
-  const undo = () => run(() => onSave(null))
-
-  const preview = () =>
-    run(async () => {
-      const r = await composeRetake({ codes, note, criterion, language, reasons: REJECT_REASONS })
-      setMessage(r.text)
-      setMethod(r.method)
-      setMode('preview')
-    })
-
-  const send = () =>
-    run(async () => {
-      await onSave({
-        status: 'rejected',
-        reason: englishReason(codes, note),
-        reasonCodes: codes,
-        workerMessage: message.trim(),
-        workerLanguage: language,
-      })
-      setMode('idle')
-    })
-
+function Metric({ label, value, hint, tone = '' }) {
   return (
-    <li className={`item item-${decision?.status || 'pending'}`}>
-      <div className="row gap top">
-        <div>
-          <b>{criterion.id}</b> {target && <span className="pill pill-target">asked for</span>}
-          <div className="small">{criterion.text}</div>
-        </div>
-        {decision && <StatusPill status={decision.status} />}
-      </div>
-
-      {matches.length ? (
-        matches.map((m, i) => (
-          <div key={i} className="evidence">
-            <button type="button" className="stamp" onClick={() => onSeek(toSeconds(m.start))}>
-              ▶ {m.start}–{m.end}
-            </button>{' '}
-            <span className={`pill pill-${m.strength === 'strong' ? 'covered' : 'weak'}`}>
-              {m.strength} {Math.round((m.confidence || 0) * 100)}%
-            </span>{' '}
-            {m.evidence}
-          </div>
-        ))
-      ) : (
-        <p className="small warn">Gemini found no evidence for this criterion in the clip. Watch it before deciding.</p>
-      )}
-
-      {decision ? (
-        <div className="small decided">
-          {decision.status === 'rejected' && (
-            <>
-              <div><b>Reason:</b> {decision.reason}</div>
-              {decision.workerMessage && <div lang={decision.workerLanguage}><b>Sent to worker:</b> {decision.workerMessage}</div>}
-            </>
-          )}
-          {!legacy && <button className="link small" disabled={busy} onClick={undo}>Change decision</button>}
-        </div>
-      ) : mode === 'idle' ? (
-        <div className="row gap start">
-          <button className="btn btn-small" disabled={busy} onClick={approve}>Approve</button>
-          <button className="btn btn-small danger" disabled={busy} onClick={() => setMode('reject')}>Reject…</button>
-        </div>
-      ) : mode === 'reject' ? (
-        <div className="decide">
-          <div className="chips">
-            {REJECT_REASONS.map((r) => (
-              <button key={r.code} type="button" className={`chip pick ${codes.includes(r.code) ? 'on' : ''}`} onClick={() => toggle(r.code)}>
-                {r.label}
-              </button>
-            ))}
-          </div>
-          <textarea rows={2} placeholder="Note to the worker (English, optional)" value={note} onChange={(e) => setNote(e.target.value)} />
-          <div className="row gap start">
-            <button className="btn btn-small danger" disabled={busy || (!codes.length && !note.trim())} onClick={preview}>
-              {busy ? 'Writing…' : `Preview message in ${LANGUAGE_NAMES[language] || 'English'}`}
-            </button>
-            <button className="link small" onClick={() => setMode('idle')}>Cancel</button>
-          </div>
-        </div>
-      ) : (
-        <div className="decide">
-          <p className="small muted">
-            Re-take request the worker will see
-            {method === 'gemini' ? ' (note translated by Gemini, please check)' : method === 'english-note' ? ' (translation failed: note left in English)' : ''}:
-          </p>
-          <textarea rows={3} lang={language} value={message} onChange={(e) => setMessage(e.target.value)} />
-          <div className="row gap start">
-            <button className="btn btn-small danger" disabled={busy || !message.trim()} onClick={send}>Send re-take request</button>
-            <button className="link small" onClick={() => setMode('reject')}>Back</button>
-          </div>
-        </div>
-      )}
-    </li>
+    <div className={`as-metric ${tone}`}>
+      <span className="label">{label}</span>
+      <b className="value">{value}</b>
+      <span className="hint">{hint}</span>
+    </div>
   )
 }

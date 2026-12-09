@@ -68,9 +68,9 @@ if (problems.length) {
 if (opt.check) {
   const rows = labels.map((l) => ({ l, note: prepareClip(l, true).note }))
   const have = rows.filter((r) => r.note !== 'MISSING FILE').length
-  console.log(`Labels OK. ${have} of ${labels.length} clips are in ${opt.clips}/.`)
+  console.log(`Labels OK. ${have} of ${labels.length} clips are ready (files in ${opt.clips}/ or YouTube links).`)
   for (const { l, note } of rows)
-    console.log(`  ${l.id.padEnd(22)} ${l.file.padEnd(9)} say ${l.spoken_code}  ${l.target.padEnd(11)} ${note}`)
+    console.log(`  ${l.id.padEnd(22)} ${(l.file || 'youtube').padEnd(9)} say ${l.spoken_code}  ${l.target.padEnd(11)} ${note}`)
   process.exit(0)
 }
 
@@ -133,8 +133,9 @@ async function callGemini(label) {
   // Same request builder as apps/api/src/services/gemini.ts
   const request = clipAnalysisRequest({
     model: MODEL,
-    mimeType: clip.mimeType,
-    base64: readFileSync(clip.path).toString('base64'),
+    ...(clip.youtube
+      ? { fileUri: clip.youtube, startSec: clip.startSec, endSec: clip.endSec }
+      : { mimeType: clip.mimeType, base64: readFileSync(clip.path).toString('base64') }),
     prompt,
     temperature: Number(opt.temperature),
   })
@@ -170,6 +171,14 @@ async function callGemini(label) {
 
 /** Finds the clip, shrinks it to app size with ffmpeg if it is over 14 MB. */
 function prepareClip(label, dryRun = false) {
+  if (label.youtube) {
+    // Public YouTube video, read by Gemini itself. Eval only: the app always sends its own recording.
+    const startSec = label.start != null ? toSec(label.start) : undefined
+    const endSec = label.end != null ? toSec(label.end) : undefined
+    const durationSec = label.duration_sec ?? (endSec != null ? endSec - (startSec ?? 0) : undefined)
+    const span = label.start || label.end ? ` ${label.start ?? '0:00'}-${label.end ?? 'end'}` : ''
+    return { youtube: label.youtube, startSec, endSec, durationSec, note: `YouTube${span}` }
+  }
   const src = resolve(ROOT, opt.clips, label.file)
   if (!existsSync(src)) return { error: `missing file ${label.file}`, note: 'MISSING FILE' }
   const durationSec = label.duration_sec ?? probeDuration(src)
@@ -195,6 +204,11 @@ function prepareClip(label, dryRun = false) {
   return { path, mimeType, durationSec, note: `${mb(path)} MB${durationSec ? `, ${Math.round(durationSec)} s` : ''}` }
 }
 
+function toSec(t) {
+  if (typeof t === 'number') return t
+  return String(t).split(':').reduce((acc, p) => acc * 60 + Number(p), 0)
+}
+
 function probeDuration(file) {
   try {
     const out = execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', file])
@@ -209,7 +223,9 @@ function validate(l, i) {
   const where = `clip ${l.id || `#${i + 1}`}`
   const out = []
   if (!l.id) out.push(`${where}: needs an id`)
-  if (!l.file) out.push(`${where}: needs a file name`)
+  if (!l.file && !l.youtube) out.push(`${where}: needs a file name or a youtube URL`)
+  if (l.youtube && !/^https:\/\/(www\.)?youtube\.com\/watch\?v=[\w-]{11}$/.test(l.youtube))
+    out.push(`${where}: youtube must look like https://www.youtube.com/watch?v=XXXXXXXXXXX`)
   if (!byId.has(l.target)) out.push(`${where}: target ${l.target} is not a criterion id`)
   if (!/^\d{4}$/.test(String(l.spoken_code ?? ''))) out.push(`${where}: spoken_code must be 4 digits (the code you said)`)
   if (!KINDS.includes(l.kind)) out.push(`${where}: kind must be one of ${KINDS.join(', ')}`)

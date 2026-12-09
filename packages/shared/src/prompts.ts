@@ -4,9 +4,11 @@ import clipAnalysisV1 from './prompt-versions/clip-analysis-v1.ts'
 import clipAnalysisV2 from './prompt-versions/clip-analysis-v2.ts'
 import clipAnalysisV3 from './prompt-versions/clip-analysis-v3.ts'
 import { instructionFor, t } from './checklist-core.ts'
+import { checklistFor } from './checklist.ts'
 import type { Checklist, Criterion, Lang } from './types.ts'
 
 export interface ClipPromptArgs {
+  tradeId?: string
   tradeName: string
   level: number
   show: string
@@ -53,9 +55,12 @@ export function clipPromptArgs({
   language?: string | null
 }): ClipPromptArgs {
   const { show, why } = instructionFor(criterion, 'en')
+  // The criterion's own trade wins, so callers that pass the default checklist still get the right one.
+  const own = criterion.tradeId ? checklistFor(criterion.tradeId) : checklist
   return {
-    tradeName: t(checklist.trade.name, 'en'),
-    level: checklist.trade.nvq_level,
+    tradeId: own.trade.id,
+    tradeName: t(own.trade.name, 'en'),
+    level: own.trade.nvq_level,
     show,
     why,
     spokenCode,

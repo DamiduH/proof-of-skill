@@ -4,7 +4,7 @@ import { useAuth } from '../lib/auth'
 import { allSubmittedClips, decideItem, getProfile } from '../lib/clips'
 import { playbackUrlFor } from '../lib/evidence'
 import { composeRetake, LANGUAGE_NAMES } from '../lib/gemini'
-import { checklist, t, unitCriteria } from '../lib/checklist'
+import { checklistFor, t, unitCriteria } from '../lib/checklist'
 import { toSeconds } from '../lib/coverage'
 import { sha256Hex } from '../lib/integrity'
 import { englishReason, itemDecision, isApproved, REJECT_REASONS, reviewItems } from '../lib/review'
@@ -89,7 +89,7 @@ export default function Assessor() {
 
       {!mine.length && <p className="muted">No submitted portfolios yet.</p>}
 
-      {checklist.units.map((u) => {
+      {checklistFor(profile?.trade).units.map((u) => {
         const unitClips = mine.filter((c) => c.unitId === u.id)
         if (!unitClips.length) return null
         const all = unitCriteria(u.id)

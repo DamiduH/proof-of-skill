@@ -6,7 +6,7 @@ import '@fontsource/noto-sans-tamil/400.css'
 import '@fontsource/noto-sans-tamil/700.css'
 import { useAuth } from '../lib/auth'
 import { getProfile, submittedClipsFor } from '../lib/clips'
-import { checklist, t, unitCriteria } from '../lib/checklist'
+import { checklistFor, t, unitCriteria } from '../lib/checklist'
 import { LANGUAGE_NAMES } from '../lib/gemini'
 import { approvedByCriterion } from '../lib/review'
 import { downloadSheetsAsPdf } from '../lib/portfolioPdf'
@@ -21,7 +21,7 @@ export default function Export() {
   const [params, setParams] = useSearchParams()
   const { user, claims } = useAuth()
   const [clips, setClips] = useState(null)
-  const [profile, setProfile] = useState(null)
+  const [profile, setProfile] = useState(undefined)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [today] = useState(() => new Date())
@@ -31,11 +31,13 @@ export default function Export() {
 
   useEffect(() => {
     submittedClipsFor(uid).then(setClips).catch((e) => setError(e.message))
-    getProfile(uid).then(setProfile).catch(() => {})
+    getProfile(uid).then(setProfile).catch(() => setProfile(null))
   }, [uid])
 
   if (error) return <main className="page"><p className="warn">{error}</p></main>
-  if (!clips) return <main className="page"><p>Loading…</p></main>
+  if (!clips || profile === undefined) return <main className="page"><p>Loading…</p></main>
+
+  const checklist = checklistFor(profile?.trade) // the candidate's own trade
 
   const units = checklist.units
     .map((u) => ({ unit: u, rows: approvedByCriterion(clips, u.id), all: unitCriteria(u.id) }))

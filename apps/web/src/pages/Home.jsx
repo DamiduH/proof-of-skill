@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { useAuth, signOut } from '../lib/auth'
 import { myClips, submitAll } from '../lib/clips'
 import { nextCriterion, totals } from '../lib/coverage'
-import { checklist, findCriterion, instructionFor, t } from '../lib/checklist'
+import { checklist, filmable, findCriterion, instructionFor, t } from '../lib/checklist'
 import { itemDecision, openRetakes, RETAKE_UI, retakeHeading, reviewItems, rollup } from '../lib/review'
 import CoverageMeter from '../components/CoverageMeter'
 import Icon from '../components/Icon'
@@ -15,6 +15,7 @@ export default function Home({ profile }) {
   const [clips, setClips] = useState(null)
   const [error, setError] = useState('')
   const [sending, setSending] = useState(false)
+  const [showAllClips, setShowAllClips] = useState(false)
   const lang = profile.language || 'en'
 
   const load = () => myClips(user.uid).then(setClips).catch((e) => setError(e.message))
@@ -40,6 +41,8 @@ export default function Home({ profile }) {
   const drafts = clips.filter((c) => c.status === 'draft').length
   const sum = totals(clips)
   const pct = sum.total ? Math.round((sum.covered / sum.total) * 100) : 0
+  const filmTarget = next?.id || retakes[0]?.criterionId || filmable[0]?.id
+  const visibleClips = showAllClips ? clips : clips.slice(0, 10)
 
   function send() {
     setSending(true)
@@ -54,10 +57,10 @@ export default function Home({ profile }) {
       <header className="hero">
         <div className="inner">
           <div className="spread">
-            <span className="small" style={{ fontWeight: 'var(--weight-bold)' }} lang={lang}>
-              {t(checklist.trade.name, lang)} · NVQ {checklist.trade.nvq_level}
+            <span className="small grow" style={{ fontWeight: 'var(--weight-bold)' }} lang={lang}>
+              {t(checklist.trade.name, lang)} — NVQ {checklist.trade.nvq_level}
             </span>
-            <div className="cluster">
+            <div className="cluster" style={{ flexWrap: 'nowrap', flex: 'none' }}>
               {claims.app_role === 'assessor' && <Link className="btn glass sm" to="/assessor">Assessor</Link>}
               <button className="icon-btn" onClick={signOut} aria-label="Sign out"><Icon name="logout" size={20} /></button>
             </div>
@@ -69,20 +72,22 @@ export default function Home({ profile }) {
             <div className="stack-sm">
               <h1 style={{ fontSize: 'var(--text-xl)' }}>{sum.covered} of {sum.total} shown</h1>
               <p className="muted small">
-                {sum.weak ? `${sum.weak} to film again · ` : ''}{sum.missing} still to film
+                {sum.weak ? `${sum.weak} to film again, ` : ''}{sum.missing} still to film
               </p>
             </div>
           </div>
         </div>
       </header>
 
-      <div className="sheet-over">
+      <div className="sheet-over with-tabbar">
         <div className="inner stack">
           {retakes.map((r) => (
             <section key={r.criterionId} className="banner warning">
               <Icon name="retake" />
               <div className="body">
-                <span className="eyebrow" style={{ color: 'var(--warning-text)' }} lang={lang}>{t(RETAKE_UI.title, lang)} · {r.criterionId}</span>
+                <span className="eyebrow" style={{ color: 'var(--warning-text)' }} lang={lang}>
+                  {t(RETAKE_UI.title, lang)} ({r.criterionId})
+                </span>
                 <strong lang={lang}>{retakeHeading(r.criterion, lang)}</strong>
                 <div className="small">
                   <span className="muted" lang={lang}>{t(RETAKE_UI.from, lang)}: </span>
@@ -98,11 +103,12 @@ export default function Home({ profile }) {
           {next ? (
             <Link className="action-tile" to={`/record?c=${encodeURIComponent(next.id)}`}>
               <span className="fab"><Icon name="video" size={34} /></span>
-              <span className="eyebrow">Next clip · about {next.seconds} seconds</span>
+              <span className="pill pill-info no-dot">Next clip, about {next.seconds} seconds</span>
               <span className="title" lang={lang}>{instr.show}</span>
               {instr.why && (
-                <span className="sub" lang={lang} style={{ display: 'inline-flex', gap: 'var(--space-2)', alignItems: 'flex-start', textAlign: 'left' }}>
-                  <Icon name="mic" size={20} style={{ flex: 'none', marginTop: 3 }} />{instr.why}
+                <span className="sub why-line" lang={lang}>
+                  <Icon name="mic" size={20} />
+                  <span>{instr.why}</span>
                 </span>
               )}
               <span className="btn lg" style={{ marginTop: 'var(--space-2)' }}>Film this</span>
@@ -121,12 +127,13 @@ export default function Home({ profile }) {
           <section aria-labelledby="clips-title">
             <div className="spread" style={{ margin: 'var(--space-8) 0 var(--space-3)' }}>
               <h2 id="clips-title" style={{ fontSize: 'var(--text-lg)' }}>Your clips</h2>
-              <span className="small muted">{clips.length}</span>
+              <span className="small muted num">{clips.length}</span>
             </div>
             {clips.length ? (
               <ul className="rows">
-                {clips.slice(0, 10).map((c) => {
+                {visibleClips.map((c) => {
                   const crit = findCriterion(c.criterionId)
+                  const st = c.decision ? rollup(c) : c.status
                   return (
                     <li key={c.docId} className="row-item">
                       <span className="icon-tile"><Icon name="video" /></span>
@@ -134,7 +141,7 @@ export default function Home({ profile }) {
                         <span className="title small" lang={lang}>{t(crit?.label, lang) || crit?.text || c.criterionId}</span>
                         <span className="meta">{c.criterionId}</span>
                       </span>
-                      <span className="trail"><StatusPill status={c.decision ? rollup(c) : c.status} /></span>
+                      <span className="trail"><StatusPill status={st} /></span>
                     </li>
                   )
                 })}
@@ -146,9 +153,15 @@ export default function Home({ profile }) {
               </div>
             )}
 
+            {clips.length > 10 && !showAllClips && (
+              <button type="button" className="btn secondary block" style={{ marginTop: 'var(--space-3)' }} onClick={() => setShowAllClips(true)}>
+                Show all {clips.length} clips
+              </button>
+            )}
+
             <div className="stack-sm" style={{ marginTop: 'var(--space-5)' }}>
               <button className="btn lg block" disabled={!drafts || sending} onClick={send}>
-                <Icon name="send" size={20} />
+                {sending ? <span className="spinner" aria-hidden="true" /> : <Icon name="send" size={20} />}
                 {sending ? 'Sending…' : drafts ? `Send ${drafts} clip${drafts === 1 ? '' : 's'} to assessor` : 'No new clips to send'}
               </button>
               <p className="xsmall muted" style={{ textAlign: 'center' }}>
@@ -176,6 +189,23 @@ export default function Home({ profile }) {
           )}
         </div>
       </div>
+
+      <nav className="tabbar" aria-label="Main">
+        <Link to="/" aria-current="page">
+          <Icon name="home" size={22} />
+          Home
+        </Link>
+        {filmTarget && (
+          <Link to={`/record?c=${encodeURIComponent(filmTarget)}`}>
+            <Icon name="video" size={22} />
+            Film
+          </Link>
+        )}
+        <Link to={`/export/${user.uid}`}>
+          <Icon name="doc" size={22} />
+          Portfolio
+        </Link>
+      </nav>
     </main>
   )
 }

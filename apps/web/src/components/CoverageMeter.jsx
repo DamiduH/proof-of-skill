@@ -22,7 +22,7 @@ export default function CoverageMeter({ clips, lang = 'en' }) {
     <section aria-labelledby="units-title">
       <div className="spread" style={{ margin: 'var(--space-8) 0 var(--space-3)' }}>
         <h2 id="units-title" style={{ fontSize: 'var(--text-lg)' }}>Units</h2>
-        <span className="small muted">{sum.covered} of {sum.total} shown</span>
+        <span className="small muted num">{sum.covered} of {sum.total} shown</span>
       </div>
 
       <div className="meter" role="img" aria-label={`${sum.covered} covered, ${sum.weak} weak, ${sum.missing} missing`}>
@@ -30,9 +30,9 @@ export default function CoverageMeter({ clips, lang = 'en' }) {
         <div className="meter-weak" style={{ width: pct(sum.weak) }} />
       </div>
       <div className="meter-legend" style={{ marginBottom: 'var(--space-4)' }}>
-        <span><i style={{ background: 'var(--brand)' }} />{sum.covered} covered</span>
-        <span><i style={{ background: 'var(--warning)' }} />{sum.weak} weak</span>
-        <span><i style={{ background: 'var(--gray-300)' }} />{sum.missing} missing</span>
+        <span className="num"><i style={{ background: 'var(--brand)' }} />{sum.covered} covered</span>
+        <span className="num"><i style={{ background: 'var(--warning)' }} />{sum.weak} weak</span>
+        <span className="num"><i style={{ background: 'var(--gray-300)' }} />{sum.missing} missing</span>
       </div>
 
       <ul className="rows">
@@ -51,7 +51,7 @@ export default function CoverageMeter({ clips, lang = 'en' }) {
                 <span className={`icon-tile ${tone}`}><Icon name={icon} /></span>
                 <span className="body">
                   <span className="title" lang={lang}>{t(u.title, lang)}</span>
-                  <span className="meta">{u.id} · {u.covered} of {u.total} shown</span>
+                  <span className="meta num">{u.id} — {u.covered} of {u.total} shown</span>
                 </span>
                 <span className="trail"><Icon name="chevron-down" size={20} className="chev" /></span>
               </button>

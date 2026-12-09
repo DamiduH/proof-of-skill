@@ -49,7 +49,7 @@ img, svg, video { display: block; max-width: 100%; }
 button, input, select, textarea { font: inherit; color: inherit; }
 input, select, textarea { font-size: max(16px, var(--text-base)); } /* 16px floor: no iOS zoom */
 button, a, [role="button"], summary, label { touch-action: manipulation; }
-button, [role="button"], .tab, .chip, .pill { user-select: none; -webkit-user-select: none; }
+button, [role="button"], .tab, .chip, .pill { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 button { cursor: pointer; }
 button:disabled { cursor: default; }
 
@@ -64,5 +64,9 @@ button:disabled { cursor: default; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+  .enter { animation: pos-fade var(--dur-base) ease both; }
+  .skeleton, .rec-badge::before { animation: none; }
+  .btn:active, .icon-btn:active, a.row-item:active, button.row-item:active, .action-tile:active, .tabbar > a:active, .tabbar > button:active {
+    transform: none !important;
+  }
 }

@@ -39,6 +39,7 @@ export interface Checklist {
 /** One criterion, flattened with its unit and element (see flattenCriteria). */
 export interface Criterion {
   id: string
+  tradeId?: string
   unitId: string
   unitTitle: Localized
   elementId: string

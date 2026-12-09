@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { useAuth, signOut } from '../lib/auth'
 import { myClips, submitAll } from '../lib/clips'
 import { nextCriterion } from '../lib/coverage'
-import { findCriterion, instructionFor, t } from '../lib/checklist'
+import { findCriterion, instructionFor, setActiveTrade, t } from '../lib/checklist'
 import { itemDecision, openRetakes, RETAKE_UI, retakeHeading, reviewItems, rollup } from '../lib/review'
 import CoverageMeter from '../components/CoverageMeter'
 
@@ -12,6 +12,7 @@ export default function Home({ profile }) {
   const [clips, setClips] = useState(null)
   const [error, setError] = useState('')
   const lang = profile.language || 'en'
+  setActiveTrade(profile.trade) // coverage, next prompt and the meter follow this worker's trade
 
   const load = () => myClips(user.uid).then(setClips).catch((e) => setError(e.message))
   useEffect(() => { load() }, [user.uid]) // eslint-disable-line react-hooks/exhaustive-deps

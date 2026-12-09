@@ -1,0 +1,888 @@
+{
+  "schema_version": "1.0",
+  "trade": {
+    "id": "electrician",
+    "name": {
+      "en": "Electrician",
+      "si": "විදුලි කාර්මික",
+      "ta": "மின்பணியாளர்"
+    },
+    "nvq_level": 4
+  },
+  "source": {
+    "basis": "team",
+    "status": "Draft written by the team from TVEC's public NVQ Level 4 Electrician knowledge papers (Mar/Apr 2021, July 2022) and common domestic and industrial installation practice. The official Electrician National Competency Standard was not downloadable before the deadline. Unit ids (EL01-EL12) are ours, not NCS codes. Have a qualified electrician or NVQ assessor check every criterion and look-for point before real use.",
+    "documents": [
+      {
+        "title": "TVEC NVQ L4 Electrician knowledge assessment, Mar/Apr 2021",
+        "url": "https://www.tvec.gov.lk/wp-content/uploads/2021/12/Electrician_English.pdf"
+      },
+      {
+        "title": "TVEC NVQ L4 Electrician knowledge assessment, July 2022",
+        "url": "https://www.tvec.gov.lk/wp-content/uploads/2022/09/Electrician_English.pdf"
+      },
+      {
+        "title": "TVEC NVQ L4 Electrician knowledge assessment (Aug 2022 upload)",
+        "url": "https://www.tvec.gov.lk/wp-content/uploads/2022/08/Electrician_English12.pdf"
+      },
+      {
+        "title": "TVEC RPL guide",
+        "url": "https://www.tvec.gov.lk/wp-content/uploads/2024/01/RPL_English.pdf"
+      }
+    ],
+    "what_works_today_note": "The Electrician checklist is a team draft based on TVEC's public NVQ Level 4 Electrician knowledge papers; it has not been checked against the official National Competency Standard."
+  },
+  "translation_status": "Sinhala and Tamil text drafted; needs a native-speaker check. Technical words (RCD, MCB, DOL) are kept in English as electricians use them.",
+  "coverage_rule": {
+    "covered": "every filmable criterion in the unit has at least one accepted clip",
+    "weak": "a clip exists but Gemini or the assessor marked it weak",
+    "missing": "no clip",
+    "next_prompt_order": "lowest unit id first, then element, then criterion"
+  },
+  "safety_note": "Every filmable task is to be done on a dead (isolated) circuit or a training board unless the task is a live measurement. The app never asks a worker to work live.",
+  "units": [
+    {
+      "id": "EL01",
+      "title": {
+        "en": "Safety at work",
+        "si": "වැඩබිමේ ආරක්ෂාව",
+        "ta": "பணியிடப் பாதுகாப்பு"
+      },
+      "elements": [
+        {
+          "id": "EL01.E1",
+          "title_en": "Work safely with electricity",
+          "criteria": [
+            {
+              "id": "EL01.E1.PC1",
+              "text_en": "Wears the right PPE (insulated gloves, safety shoes, eye protection) and checks tools and leads for damage before work.",
+              "label": {
+                "si": "PPE සහ උපකරණ පරීක්ෂාව",
+                "ta": "PPE மற்றும் கருவிச் சோதனை"
+              },
+              "filmable": true,
+              "prompt": {
+                "show": {
+                  "en": "Show the safety gear you wear and check your tools and test leads for damage.",
+                  "si": "ඔබ අඳින ආරක්ෂක උපකරණ පෙන්වලා, ඔබේ මෙවලම් සහ test leads වල හානි තියෙනවද කියා පරීක්ෂා කරන්න.",
+                  "ta": "நீங்கள் அணியும் பாதுகாப்புக் கருவிகளைக் காட்டி, கருவிகளையும் test leads-ஐயும் சேதம் உள்ளதா எனச் சோதியுங்கள்."
+                },
+                "why": {
+                  "en": "Say what could happen if a tool or lead is damaged.",
+                  "si": "මෙවලමක් හෝ lead එකක් හානි වෙලා නම් මොකද වෙන්න පුළුවන් කියා කියන්න.",
+                  "ta": "கருவி அல்லது lead சேதமடைந்திருந்தால் என்ன ஆகலாம் என்று சொல்லுங்கள்."
+                }
+              },
+              "look_for": [
+                "insulated gloves and safety shoes worn",
+                "tool handles and test leads inspected",
+                "damaged item set aside"
+              ],
+              "suggested_clip_seconds": 45
+            },
+            {
+              "id": "EL01.E1.PC2",
+              "text_en": "Isolates a circuit safely: switches off, locks off and tags the breaker, then proves dead with a tested voltage tester (test, check, test).",
+              "label": {
+                "si": "ආරක්ෂිතව විදුලිය විසන්ධි කිරීම",
+                "ta": "பாதுகாப்பாக மின்சாரத்தைத் துண்டித்தல்"
+              },
+              "filmable": true,
+              "prompt": {
+                "show": {
+                  "en": "Switch off a circuit at the board, lock or tag it, and prove it is dead with your tester.",
+                  "si": "Board එකේ circuit එකක් off කරලා, lock හෝ tag කරලා, tester එකෙන් විදුලිය නැති බව තහවුරු කරන්න.",
+                  "ta": "Board-இல் ஒரு circuit-ஐ off செய்து, lock அல்லது tag செய்து, tester மூலம் மின்சாரம் இல்லை என்று உறுதிப்படுத்துங்கள்."
+                },
+                "why": {
+                  "en": "Say why you test the tester on a live source before and after.",
+                  "si": "Tester එක ජීවමාන සැපයුමක ඊට පෙරත් පසුවත් පරීක්ෂා කරන්නේ ඇයි කියා කියන්න.",
+                  "ta": "Tester-ஐ முன்னும் பின்னும் live source-இல் ஏன் சோதிக்கிறீர்கள் என்று சொல்லுங்கள்."
+                }
+              },
+              "look_for": [
+                "breaker switched off and locked or tagged",
+                "tester proved on a known live source",
+                "line-neutral, line-earth and neutral-earth tested dead",
+                "tester proved again after"
+              ],
+              "suggested_clip_seconds": 60
+            },
+            {
+              "id": "EL01.E1.PC3",
+              "text_en": "Explains how to rescue and give first aid to a person who has had an electric shock.",
+              "label": {
+                "si": "විදුලි සැර වැදුණු අයට ප්‍රථමාධාර",
+                "ta": "மின் அதிர்ச்சிக்கு முதலுதவி"
+              },
+              "filmable": false,
+              "evidence": "knowledge"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "EL02",
+      "title": {
+        "en": "Tools and measuring instruments",
+        "si": "මෙවලම් සහ මිනුම් උපකරණ",
+        "ta": "கருவிகள் மற்றும் அளவீட்டுக் கருவிகள்"
+      },
+      "elements": [
+        {
+          "id": "EL02.E1",
+          "title_en": "Use measuring instruments",
+          "criteria": [
+            {
+              "id": "EL02.E1.PC1",
+              "text_en": "Measures voltage, current and resistance correctly with a multimeter and a clamp meter, choosing the right range and socket.",
+              "label": {
+                "si": "Multimeter සහ clamp meter භාවිතය",
+                "ta": "Multimeter, clamp meter பயன்பாடு"
+              },
+              "filmable": true,
+              "prompt": {
+                "show": {
+                  "en": "Measure the voltage at a socket with a multimeter, then the current of a working load with a clamp meter.",
+                  "si": "Multimeter එකෙන් socket එකක voltage එක මනින්න, ඊට පස්සේ clamp meter එකෙන් වැඩ කරන උපකරණයක current එක මනින්න.",
+                  "ta": "Multimeter மூலம் socket-இன் voltage-ஐ அளந்து, பிறகு clamp meter மூலம் இயங்கும் சாதனத்தின் current-ஐ அளவிடுங்கள்."
+                },
+                "why": {
+                  "en": "Say why the clamp goes round only one wire.",
+                  "si": "Clamp එක එක වයරයක් වටා පමණක් දාන්නේ ඇයි කියා කියන්න.",
+                  "ta": "Clamp ஏன் ஒரு கம்பியை மட்டும் சுற்றி வைக்கப்படுகிறது என்று சொல்லுங்கள்."
+                }
+              },
+              "look_for": [
+                "correct range and probe sockets chosen",
+                "fingers behind probe guards",
+                "clamp around a single conductor",
+                "reading stated with unit"
+              ],
+              "suggested_clip_seconds": 60
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "EL03",
+      "title": {
+        "en": "Plan an installation",
+        "si": "ස්ථාපනයක් සැලසුම් කිරීම",
+        "ta": "நிறுவலைத் திட்டமிடுதல்"
+      },
+      "elements": [
+        {
+          "id": "EL03.E1",
+          "title_en": "Read drawings and plan materials",
+          "criteria": [
+            {
+              "id": "EL03.E1.PC1",
+              "text_en": "Reads a wiring layout drawing and prepares a material list with cable sizes and accessory counts.",
+              "label": {
+                "si": "සැලැස්ම කියවා ද්‍රව්‍ය ලැයිස්තුව",
+                "ta": "வரைபடம் படித்து பொருள் பட்டியல்"
+              },
+              "filmable": true,
+              "prompt": {
+                "show": {
+                  "en": "Show a wiring drawing for a room and walk through the material list you made from it.",
+                  "si": "කාමරයක wiring සැලැස්මක් පෙන්වලා, ඒකෙන් ඔබ හදපු ද්‍රව්‍ය ලැයිස්තුව පැහැදිලි කරන්න.",
+                  "ta": "ஒரு அறையின் wiring வரைபடத்தைக் காட்டி, அதிலிருந்து நீங்கள் தயாரித்த பொருள் பட்டியலை விளக்குங்கள்."
+                },
+                "why": {
+                  "en": "Say how you chose the cable size for the sockets and the lights.",
+                  "si": "Socket සහ light සඳහා cable ප්‍රමාණය තේරුවේ කොහොමද කියා කියන්න.",
+                  "ta": "Socket மற்றும் light-க்கு cable அளவை எப்படித் தேர்ந்தீர்கள் என்று சொல்லுங்கள்."
+                }
+              },
+              "look_for": [
+                "drawing symbols read correctly",
+                "cable sizes listed per circuit (e.g. 1.5 mm2 lights, 2.5 mm2 sockets)",
+                "accessories counted from the drawing"
+              ],
+              "suggested_clip_seconds": 90
+            },
+            {
+              "id": "EL03.E1.PC2",
+              "text_en": "Calculates load current and selects cable size and breaker rating for a circuit.",
+              "label": {
+                "si": "Load current සහ cable/breaker තෝරා ගැනීම",
+                "ta": "Load current, cable/breaker தேர்வு"
+              },
+              "filmable": false,
+              "evidence": "knowledge"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "EL04",
+      "title": {
+        "en": "Install wiring and accessories",
+        "si": "වයරින් සහ උපාංග සවි කිරීම",
+        "ta": "Wiring மற்றும் உபகரணங்களை நிறுவுதல்"
+      },
+      "elements": [
+        {
+          "id": "EL04.E1",
+          "title_en": "Install conduit and trunking",
+          "criteria": [
+            {
+              "id": "EL04.E1.PC1",
+              "text_en": "Fixes PVC conduit or trunking level and secure, with bends and fixings at correct spacing.",
+              "label": {
+                "si": "Conduit/trunking සවි කිරීම",
+                "ta": "Conduit/trunking பொருத்துதல்"
+              },
+              "filmable": true,
+              "prompt": {
+                "show": {
+                  "en": "Fix a length of conduit or trunking to a wall, including one bend, and check it is level.",
+                  "si": "Conduit හෝ trunking කොටසක් bend එකක් එක්ක බිත්තියට සවි කරලා, level ද කියා පරීක්ෂා කරන්න.",
+                  "ta": "ஒரு வளைவுடன் conduit அல்லது trunking-ஐச் சுவரில் பொருத்தி, சமமாக உள்ளதா எனச் சோதியுங்கள்."
+                },
+                "why": {
+                  "en": "Say why the saddles or clips are spaced the way they are.",
+                  "si": "Saddles හෝ clips ඒ දුරින් තියන්නේ ඇයි කියා කියන්න.",
+                  "ta": "Saddles அல்லது clips ஏன் அந்த இடைவெளியில் வைக்கப்படுகின்றன என்று சொல்லுங்கள்."
+                }
+              },
+              "look_for": [
+                "spirit level used",
+                "fixings evenly spaced",
+                "bend made without kinking",
+                "run secure to the wall"
+              ],
+              "suggested_clip_seconds": 90
+            }
+          ]
+        },
+        {
+          "id": "EL04.E2",
+          "title_en": "Terminate cables and wire accessories",
+          "criteria": [
+            {
+              "id": "EL04.E2.PC1",
+              "text_en": "Strips and terminates cables in a switch or socket: correct strip length, no bare copper showing, line to L, neutral to N, earth to E, terminals tight.",
+              "label": {
+                "si": "Switch/socket එකකට වයර් සම්බන්ධ කිරීම",
+                "ta": "Switch/socket-இல் கம்பி இணைத்தல்"
+              },
+              "filmable": true,
+              "prompt": {
+                "show": {
+                  "en": "Wire a 13 A socket outlet from start to finish, close up to the camera.",
+                  "si": "13 A socket එකක් මුල සිට අගට කැමරාවට ළඟින් wire කරන්න.",
+                  "ta": "13 A socket ஒன்றை ஆரம்பம் முதல் முடிவு வரை கேமராவுக்கு அருகில் wire செய்யுங்கள்."
+                },
+                "why": {
+                  "en": "Say what would happen if line and neutral were swapped.",
+                  "si": "Line සහ neutral මාරු වුණොත් මොකද වෙන්නේ කියා කියන්න.",
+                  "ta": "Line மற்றும் neutral மாறினால் என்ன ஆகும் என்று சொல்லுங்கள்."
+                }
+              },
+              "look_for": [
+                "correct strip length, no bare copper outside terminal",
+                "brown/red to L, blue/black to N, green-yellow to E",
+                "earth sleeved",
+                "terminals tightened and tug-tested"
+              ],
+              "suggested_clip_seconds": 90
+            },
+            {
+              "id": "EL04.E2.PC2",
+              "text_en": "Wires a two-way (staircase) lighting circuit so the lamp switches from both switches.",
+              "label": {
+                "si": "Two-way (පඩිපෙළ) light circuit",
+                "ta": "Two-way (படிக்கட்டு) light circuit"
+              },
+              "filmable": true,
+              "prompt": {
+                "show": {
+                  "en": "Wire a two-way switch circuit on a board and show the lamp switching from both switches.",
+                  "si": "Board එකක two-way switch circuit එකක් wire කරලා, switch දෙකෙන්ම lamp එක on/off වෙන හැටි පෙන්වන්න.",
+                  "ta": "ஒரு board-இல் two-way switch circuit-ஐ wire செய்து, இரண்டு switch-களிலிருந்தும் lamp இயங்குவதைக் காட்டுங்கள்."
+                },
+                "why": {
+                  "en": "Say which wires are the strappers and why the line goes to the common terminal.",
+                  "si": "Strapper වයර් මොනවද, line එක common terminal එකට යන්නේ ඇයි කියා කියන්න.",
+                  "ta": "Strapper கம்பிகள் எவை, line ஏன் common terminal-க்குச் செல்கிறது என்று சொல்லுங்கள்."
+                }
+              },
+              "look_for": [
+                "line switched at common (C) terminal",
+                "two strappers between L1 and L2",
+                "lamp works from both switches",
+                "circuit isolated while wiring"
+              ],
+              "suggested_clip_seconds": 120
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "EL05",
+      "title": {
+        "en": "Distribution board",
+        "si": "විදුලි බෙදාහැරීමේ පුවරුව",
+        "ta": "மின் விநியோகப் பலகை"
+      },
+      "elements": [
+        {
+          "id": "EL05.E1",
+          "title_en": "Install and wire a distribution board",
+          "criteria": [
+            {
+              "id": "EL05.E1.PC1",
+              "text_en": "Wires a consumer unit or distribution board with main switch, RCD (RCCB) and MCBs: correct busbar, neutral and earth bar connections, circuits labelled.",
+              "label": {
+                "si": "DB එකක් wire කිරීම",
+                "ta": "DB ஒன்றை wire செய்தல்"
+              },
+              "filmable": true,
+              "prompt": {
+                "show": {
+                  "en": "Show a distribution board you wired: main switch, RCD, MCBs, neutral and earth bars, and the labels.",
+                  "si": "ඔබ wire කළ DB එකක් පෙන්වන්න: main switch, RCD, MCBs, neutral සහ earth bars, labels.",
+                  "ta": "நீங்கள் wire செய்த DB-ஐக் காட்டுங்கள்: main switch, RCD, MCBs, neutral மற்றும் earth bars, labels."
+                },
+                "why": {
+                  "en": "Say why each circuit has its own MCB rating and what the RCD protects against.",
+                  "si": "Circuit එකකට වෙනම MCB rating එකක් තියෙන්නේ ඇයි, RCD එක ආරක්ෂා කරන්නේ මොකෙන්ද කියා කියන්න.",
+                  "ta": "ஒவ்வொரு circuit-க்கும் ஏன் தனி MCB rating, RCD எதிலிருந்து பாதுகாக்கிறது என்று சொல்லுங்கள்."
+                }
+              },
+              "look_for": [
+                "main switch, RCD and MCBs in correct order",
+                "each neutral to the right neutral bar",
+                "earths to earth bar",
+                "MCB ratings match circuits",
+                "circuits labelled"
+              ],
+              "suggested_clip_seconds": 90
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "EL06",
+      "title": {
+        "en": "Earthing",
+        "si": "භූගත කිරීම (Earthing)",
+        "ta": "புவியிணைப்பு (Earthing)"
+      },
+      "elements": [
+        {
+          "id": "EL06.E1",
+          "title_en": "Install and test earthing",
+          "criteria": [
+            {
+              "id": "EL06.E1.PC1",
+              "text_en": "Installs an earth electrode and earth conductor with a proper clamp and test point, and measures earth resistance with an earth tester.",
+              "label": {
+                "si": "Earth electrode සවි කර මැනීම",
+                "ta": "Earth electrode பொருத்தி அளவிடுதல்"
+              },
+              "filmable": true,
+              "prompt": {
+                "show": {
+                  "en": "Show the earth electrode, clamp and test point you installed, and measure the earth resistance.",
+                  "si": "ඔබ සවි කළ earth electrode, clamp සහ test point පෙන්වලා, earth resistance එක මනින්න.",
+                  "ta": "நீங்கள் பொருத்திய earth electrode, clamp, test point-ஐக் காட்டி, earth resistance-ஐ அளவிடுங்கள்."
+                },
+                "why": {
+                  "en": "Say why a low earth resistance matters for safety.",
+                  "si": "අඩු earth resistance එකක් ආරක්ෂාවට වැදගත් ඇයි කියා කියන්න.",
+                  "ta": "குறைந்த earth resistance பாதுகாப்புக்கு ஏன் முக்கியம் என்று சொல்லுங்கள்."
+                }
+              },
+              "look_for": [
+                "earth rod driven and clamped",
+                "green-yellow earth conductor of correct size",
+                "test point accessible",
+                "earth tester used and reading stated in ohms"
+              ],
+              "suggested_clip_seconds": 90
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "EL07",
+      "title": {
+        "en": "Test and commission",
+        "si": "පරීක්ෂා කර ක්‍රියාත්මක කිරීම",
+        "ta": "சோதித்து இயக்குதல்"
+      },
+      "elements": [
+        {
+          "id": "EL07.E1",
+          "title_en": "Test an installation before energising",
+          "criteria": [
+            {
+              "id": "EL07.E1.PC1",
+              "text_en": "Carries out continuity of protective conductors, insulation resistance (with an insulation tester at 500 V) and polarity tests, and records the results.",
+              "label": {
+                "si": "Continuity, insulation, polarity පරීක්ෂණ",
+                "ta": "Continuity, insulation, polarity சோதனைகள்"
+              },
+              "filmable": true,
+              "prompt": {
+                "show": {
+                  "en": "With the circuit isolated, do a continuity, an insulation resistance and a polarity test and write down each reading.",
+                  "si": "Circuit එක විසන්ධි කරලා continuity, insulation resistance සහ polarity පරීක්ෂණ කරලා, එක එක reading එක ලියන්න.",
+                  "ta": "Circuit-ஐத் துண்டித்து continuity, insulation resistance, polarity சோதனைகளைச் செய்து, ஒவ்வொரு reading-ஐயும் எழுதுங்கள்."
+                },
+                "why": {
+                  "en": "Say what a low insulation resistance reading would tell you.",
+                  "si": "අඩු insulation resistance reading එකකින් ඔබට දැනගන්න ලැබෙන්නේ මොකක්ද කියා කියන්න.",
+                  "ta": "குறைந்த insulation resistance reading என்ன சொல்லும் என்று சொல்லுங்கள்."
+                }
+              },
+              "look_for": [
+                "circuit proved dead first",
+                "loads and sensitive equipment disconnected for insulation test",
+                "insulation tester set to 500 V",
+                "readings written down with units"
+              ],
+              "suggested_clip_seconds": 120
+            },
+            {
+              "id": "EL07.E1.PC2",
+              "text_en": "Tests an RCD with the test button and an RCD tester, and checks it trips within the required time.",
+              "label": {
+                "si": "RCD පරීක්ෂාව",
+                "ta": "RCD சோதனை"
+              },
+              "filmable": true,
+              "prompt": {
+                "show": {
+                  "en": "Test the RCD with its test button, then with an RCD tester, and read out the trip time.",
+                  "si": "RCD එක test button එකෙන් සහ RCD tester එකෙන් පරීක්ෂා කරලා trip time එක කියවන්න.",
+                  "ta": "RCD-ஐ test button மற்றும் RCD tester மூலம் சோதித்து, trip time-ஐப் படியுங்கள்."
+                },
+                "why": {
+                  "en": "Say why the RCD must trip quickly.",
+                  "si": "RCD එක ඉක්මනින් trip වෙන්න ඕනේ ඇයි කියා කියන්න.",
+                  "ta": "RCD ஏன் விரைவாக trip ஆக வேண்டும் என்று சொல்லுங்கள்."
+                }
+              },
+              "look_for": [
+                "test button pressed and RCD trips",
+                "RCD tester used",
+                "trip time read out in ms"
+              ],
+              "suggested_clip_seconds": 60
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "EL08",
+      "title": {
+        "en": "Three-phase motors and control",
+        "si": "ත්‍රිකලා මෝටර සහ පාලනය",
+        "ta": "மூன்று-கட்ட மோட்டார்களும் கட்டுப்பாடும்"
+      },
+      "elements": [
+        {
+          "id": "EL08.E1",
+          "title_en": "Wire motor starters",
+          "criteria": [
+            {
+              "id": "EL08.E1.PC1",
+              "text_en": "Wires a direct-on-line (DOL) starter with contactor, overload relay, start and stop buttons and a hold-on (latching) contact, and runs the motor.",
+              "label": {
+                "si": "DOL starter එකක් wire කිරීම",
+                "ta": "DOL starter wire செய்தல்"
+              },
+              "filmable": true,
+              "prompt": {
+                "show": {
+                  "en": "Wire a DOL starter on a panel board, set the overload, and start and stop the motor.",
+                  "si": "Panel එකක DOL starter එකක් wire කරලා overload එක set කරලා, මෝටරය start/stop කරන්න.",
+                  "ta": "Panel-இல் DOL starter-ஐ wire செய்து overload-ஐ set செய்து, மோட்டாரை start/stop செய்யுங்கள்."
+                },
+                "why": {
+                  "en": "Say what the hold-on contact and the overload relay each do.",
+                  "si": "Hold-on contact එකයි overload relay එකයි කරන්නේ මොකක්ද කියා කියන්න.",
+                  "ta": "Hold-on contact, overload relay ஒவ்வொன்றும் என்ன செய்கின்றன என்று சொல்லுங்கள்."
+                }
+              },
+              "look_for": [
+                "power and control circuits wired separately",
+                "hold-on contact across start button",
+                "overload set to motor full-load current",
+                "stop button breaks the coil circuit",
+                "motor started and stopped"
+              ],
+              "suggested_clip_seconds": 120
+            },
+            {
+              "id": "EL08.E1.PC2",
+              "text_en": "Reverses the direction of a three-phase motor by swapping two phases, with the supply isolated.",
+              "label": {
+                "si": "ත්‍රිකලා මෝටරයක දිශාව මාරු කිරීම",
+                "ta": "மூன்று-கட்ட மோட்டாரின் திசையை மாற்றுதல்"
+              },
+              "filmable": true,
+              "prompt": {
+                "show": {
+                  "en": "Isolate the motor, swap two phases at the terminal box, and show it now turns the other way.",
+                  "si": "මෝටරය විසන්ධි කරලා terminal box එකේ phase දෙකක් මාරු කරලා, දැන් අනිත් පැත්තට කැරකෙන හැටි පෙන්වන්න.",
+                  "ta": "மோட்டாரைத் துண்டித்து, terminal box-இல் இரண்டு phase-களை மாற்றி, இப்போது எதிர்த் திசையில் சுழல்வதைக் காட்டுங்கள்."
+                },
+                "why": {
+                  "en": "Say why swapping any two phases reverses the motor.",
+                  "si": "ඕනෑම phase දෙකක් මාරු කළාම මෝටරය ආපස්සට කැරකෙන්නේ ඇයි කියා කියන්න.",
+                  "ta": "எந்த இரண்டு phase-களை மாற்றினாலும் மோட்டார் ஏன் எதிர்த்திசையில் சுழல்கிறது என்று சொல்லுங்கள்."
+                }
+              },
+              "look_for": [
+                "supply isolated and proved dead",
+                "exactly two phases swapped",
+                "direction checked before and after"
+              ],
+              "suggested_clip_seconds": 60
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "EL09",
+      "title": {
+        "en": "Single-phase motors and appliances",
+        "si": "තනිකලා මෝටර සහ උපකරණ",
+        "ta": "ஒற்றை-கட்ட மோட்டார்களும் சாதனங்களும்"
+      },
+      "elements": [
+        {
+          "id": "EL09.E1",
+          "title_en": "Test and repair single-phase motors",
+          "criteria": [
+            {
+              "id": "EL09.E1.PC1",
+              "text_en": "Tests a single-phase motor's windings and run capacitor and replaces a faulty capacitor with one of the same rating.",
+              "label": {
+                "si": "තනිකලා මෝටර සහ capacitor පරීක්ෂාව",
+                "ta": "ஒற்றை-கட்ட மோட்டார், capacitor சோதனை"
+              },
+              "filmable": true,
+              "prompt": {
+                "show": {
+                  "en": "Test the run and start windings of a fan or pump motor, then test its capacitor and fit a new one if faulty.",
+                  "si": "Fan හෝ pump මෝටරයක run සහ start windings පරීක්ෂා කරලා, capacitor එකත් පරීක්ෂා කරලා අවශ්‍ය නම් අලුත් එකක් දාන්න.",
+                  "ta": "Fan அல்லது pump மோட்டாரின் run, start windings-ஐச் சோதித்து, capacitor-ஐயும் சோதித்து, பழுதெனில் புதியதைப் பொருத்துங்கள்."
+                },
+                "why": {
+                  "en": "Say why you discharge the capacitor before touching it.",
+                  "si": "Capacitor එක අල්ලන්න කලින් discharge කරන්නේ ඇයි කියා කියන්න.",
+                  "ta": "Capacitor-ஐத் தொடும் முன் ஏன் discharge செய்கிறீர்கள் என்று சொல்லுங்கள்."
+                }
+              },
+              "look_for": [
+                "supply isolated",
+                "capacitor discharged safely",
+                "winding resistances measured",
+                "replacement has same uF and voltage rating"
+              ],
+              "suggested_clip_seconds": 90
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "EL10",
+      "title": {
+        "en": "Fault finding",
+        "si": "දෝෂ සෙවීම",
+        "ta": "பழுது கண்டறிதல்"
+      },
+      "elements": [
+        {
+          "id": "EL10.E1",
+          "title_en": "Find and fix faults",
+          "criteria": [
+            {
+              "id": "EL10.E1.PC1",
+              "text_en": "Finds and repairs a fault in a lighting or socket circuit step by step, using a tester, and checks the circuit works after.",
+              "label": {
+                "si": "Circuit දෝෂයක් සොයා හැදීම",
+                "ta": "Circuit பழுதைக் கண்டறிந்து சரிசெய்தல்"
+              },
+              "filmable": true,
+              "prompt": {
+                "show": {
+                  "en": "Find the fault in a lighting circuit that does not work, explaining each test, then fix it and show it working.",
+                  "si": "වැඩ නොකරන light circuit එකක දෝෂය, එක එක පරීක්ෂණය පැහැදිලි කරමින් සොයලා, හදලා, වැඩ කරන හැටි පෙන්වන්න.",
+                  "ta": "இயங்காத light circuit-இன் பழுதை, ஒவ்வொரு சோதனையையும் விளக்கியபடி கண்டறிந்து, சரிசெய்து, இயங்குவதைக் காட்டுங்கள்."
+                },
+                "why": {
+                  "en": "Say why you start testing from the supply end.",
+                  "si": "සැපයුම් පැත්තෙන් පරීක්ෂා කරන්න පටන් ගන්නේ ඇයි කියා කියන්න.",
+                  "ta": "Supply பக்கத்திலிருந்து ஏன் சோதிக்கத் தொடங்குகிறீர்கள் என்று சொல்லுங்கள்."
+                }
+              },
+              "look_for": [
+                "tests done in a logical order",
+                "circuit isolated before repair",
+                "fault named",
+                "circuit tested and working after repair"
+              ],
+              "suggested_clip_seconds": 120
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "EL11",
+      "title": {
+        "en": "Standby supply",
+        "si": "අමතර විදුලි සැපයුම",
+        "ta": "மாற்று மின் வழங்கல்"
+      },
+      "elements": [
+        {
+          "id": "EL11.E1",
+          "title_en": "Connect a generator safely",
+          "criteria": [
+            {
+              "id": "EL11.E1.PC1",
+              "text_en": "Installs or demonstrates a changeover switch so a generator can never back-feed the mains, and checks the generator before starting.",
+              "label": {
+                "si": "Changeover switch සහ generator පරීක්ෂාව",
+                "ta": "Changeover switch, generator சோதனை"
+              },
+              "filmable": true,
+              "prompt": {
+                "show": {
+                  "en": "Show the changeover switch between the mains and the generator, and do the checks before starting the generator.",
+                  "si": "Mains සහ generator අතර changeover switch එක පෙන්වලා, generator එක start කරන්න කලින් කරන පරීක්ෂා කරන්න.",
+                  "ta": "Mains-க்கும் generator-க்கும் இடையிலான changeover switch-ஐக் காட்டி, generator-ஐ start செய்யும் முன் சோதனைகளைச் செய்யுங்கள்."
+                },
+                "why": {
+                  "en": "Say what could happen to line workers if a generator back-feeds the mains.",
+                  "si": "Generator එක mains වලට back-feed වුණොත් line වල වැඩ කරන අයට මොකද වෙන්න පුළුවන් කියා කියන්න.",
+                  "ta": "Generator mains-க்கு back-feed செய்தால் line-இல் வேலை செய்பவர்களுக்கு என்ன ஆகலாம் என்று சொல்லுங்கள்."
+                }
+              },
+              "look_for": [
+                "changeover switch breaks mains before connecting generator",
+                "oil, fuel and coolant checked",
+                "earth connection checked"
+              ],
+              "suggested_clip_seconds": 90
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "EL12",
+      "title": {
+        "en": "Regulations and customer work",
+        "si": "රෙගුලාසි සහ පාරිභෝගික වැඩ",
+        "ta": "விதிமுறைகளும் வாடிக்கையாளர் பணியும்"
+      },
+      "elements": [
+        {
+          "id": "EL12.E1",
+          "title_en": "Follow rules and hand over work",
+          "criteria": [
+            {
+              "id": "EL12.E1.PC1",
+              "text_en": "Explains the wiring regulations that apply (IEE/BS 7671 based practice used in Sri Lanka, CEB/LECO service connection rules) and the electrician licensing scheme.",
+              "label": {
+                "si": "රෙගුලාසි සහ බලපත්‍ර",
+                "ta": "விதிமுறைகளும் உரிமமும்"
+              },
+              "filmable": false,
+              "evidence": "knowledge"
+            },
+            {
+              "id": "EL12.E1.PC2",
+              "text_en": "Hands over a finished job: explains the board, RCD test button and safe use to the customer.",
+              "label": {
+                "si": "පාරිභෝගිකයාට වැඩ භාර දීම",
+                "ta": "வாடிக்கையாளரிடம் வேலையை ஒப்படைத்தல்"
+              },
+              "filmable": true,
+              "prompt": {
+                "show": {
+                  "en": "Explain to a customer (or a friend acting as one) how their new board works and how to test the RCD.",
+                  "si": "පාරිභෝගිකයෙකුට (හෝ ඒ විදිහට ඉන්න යාළුවෙකුට) අලුත් board එක වැඩ කරන හැටියි RCD එක test කරන හැටියි පැහැදිලි කරන්න.",
+                  "ta": "வாடிக்கையாளருக்கு (அல்லது அப்படி நடிக்கும் நண்பருக்கு) புதிய board எப்படி இயங்குகிறது, RCD-ஐ எப்படிச் சோதிப்பது என்று விளக்குங்கள்."
+                },
+                "why": {
+                  "en": "Say why the customer should press the RCD test button every few months.",
+                  "si": "පාරිභෝගිකයා මාස කීපයකට සැරයක් RCD test button එක ඔබන්න ඕනේ ඇයි කියා කියන්න.",
+                  "ta": "வாடிக்கையாளர் ஏன் சில மாதங்களுக்கு ஒருமுறை RCD test button-ஐ அழுத்த வேண்டும் என்று சொல்லுங்கள்."
+                }
+              },
+              "look_for": [
+                "circuits on the board explained",
+                "RCD test demonstrated",
+                "safe-use advice given"
+              ],
+              "suggested_clip_seconds": 60
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "knowledge_check": {
+    "questions_per_attempt": 3,
+    "answer_mode": "voice, Sinhala or Tamil",
+    "note": "Questions adapted from public TVEC Electrician knowledge papers. Marking notes are drafted by the team.",
+    "questions": [
+      {
+        "id": "KQ01",
+        "unit_ids": [
+          "EL07"
+        ],
+        "source": {
+          "paper": "TVEC NVQ L4 Electrician knowledge assessment, Mar/Apr 2021",
+          "question_ref": "Part 2 Q1(iii)",
+          "adapted": true
+        },
+        "question": {
+          "en": "List the tests you carry out on a new installation before you switch it on, in order.",
+          "si": "අලුත් ස්ථාපනයක් on කරන්න කලින් කරන පරීක්ෂණ පිළිවෙළට කියන්න.",
+          "ta": "புதிய நிறுவலை on செய்யும் முன் செய்யும் சோதனைகளை வரிசையாகச் சொல்லுங்கள்."
+        },
+        "marking_note": "Continuity of protective conductors, (ring continuity), insulation resistance, polarity; then after energising: earth fault loop / RCD tests."
+      },
+      {
+        "id": "KQ02",
+        "unit_ids": [
+          "EL05"
+        ],
+        "source": {
+          "paper": "TVEC NVQ L4 Electrician knowledge assessment, Mar/Apr 2021",
+          "question_ref": "Part 1 Q13",
+          "adapted": true
+        },
+        "question": {
+          "en": "Give the order of equipment from the service cable to the distribution box in a house.",
+          "si": "ගෙදරක service cable එකේ සිට distribution box එක දක්වා උපකරණ පිළිවෙළ කියන්න.",
+          "ta": "ஒரு வீட்டில் service cable முதல் distribution box வரை உபகரண வரிசையைச் சொல்லுங்கள்."
+        },
+        "marking_note": "Service fuse, energy meter, main switch, trip switch (RCD), distribution box."
+      },
+      {
+        "id": "KQ03",
+        "unit_ids": [
+          "EL08"
+        ],
+        "source": {
+          "paper": "TVEC NVQ L4 Electrician knowledge assessment, Mar/Apr 2021",
+          "question_ref": "Part 1 Q22",
+          "adapted": true
+        },
+        "question": {
+          "en": "What is the synchronous speed of a 4-pole motor on a 50 Hz supply, and how do you work it out?",
+          "si": "50 Hz සැපයුමක ධ්‍රැව 4 මෝටරයක synchronous speed එක කීයද, ගණනය කරන්නේ කොහොමද?",
+          "ta": "50 Hz வழங்கலில் 4-துருவ மோட்டாரின் synchronous speed என்ன, எப்படிக் கணக்கிடுவீர்கள்?"
+        },
+        "marking_note": "Ns = 120f/p = 120 x 50 / 4 = 1500 rpm."
+      },
+      {
+        "id": "KQ04",
+        "unit_ids": [
+          "EL08"
+        ],
+        "source": {
+          "paper": "TVEC NVQ L4 Electrician knowledge assessment, Mar/Apr 2021",
+          "question_ref": "Part 1 Q25",
+          "adapted": true
+        },
+        "question": {
+          "en": "Why is a phase failure relay fitted to a three-phase motor?",
+          "si": "ත්‍රිකලා මෝටරයකට phase failure relay එකක් සවි කරන්නේ ඇයි?",
+          "ta": "மூன்று-கட்ட மோட்டாருக்கு phase failure relay ஏன் பொருத்தப்படுகிறது?"
+        },
+        "marking_note": "If one phase is lost the motor single-phases, draws high current and burns out; the relay disconnects the supply."
+      },
+      {
+        "id": "KQ05",
+        "unit_ids": [
+          "EL09"
+        ],
+        "source": {
+          "paper": "TVEC NVQ L4 Electrician knowledge assessment, Mar/Apr 2021",
+          "question_ref": "Part 2 Q3(iv)",
+          "adapted": true
+        },
+        "question": {
+          "en": "What does the centrifugal switch do in a single-phase induction motor?",
+          "si": "තනිකලා induction මෝටරයක centrifugal switch එක කරන්නේ මොකක්ද?",
+          "ta": "ஒற்றை-கட்ட induction மோட்டாரில் centrifugal switch என்ன செய்கிறது?"
+        },
+        "marking_note": "It disconnects the start winding (and start capacitor) at about 75% of rated speed."
+      },
+      {
+        "id": "KQ06",
+        "unit_ids": [
+          "EL03"
+        ],
+        "source": {
+          "paper": "TVEC NVQ L4 Electrician knowledge assessment, Mar/Apr 2021",
+          "question_ref": "Part 1 Q12",
+          "adapted": true
+        },
+        "question": {
+          "en": "Which cable size would you choose for a 60 A supply to a meter and distribution panel, and why?",
+          "si": "මීටරයකට සහ distribution panel එකකට 60 A සැපයුමක් සඳහා තෝරන cable ප්‍රමාණය මොකක්ද, ඇයි?",
+          "ta": "மீட்டர், distribution panel-க்கு 60 A வழங்கலுக்கு எந்த cable அளவைத் தேர்வீர்கள், ஏன்?"
+        },
+        "marking_note": "16 mm2 (7/1.70) copper; current-carrying capacity above 60 A with installation method and voltage drop considered."
+      },
+      {
+        "id": "KQ07",
+        "unit_ids": [
+          "EL11"
+        ],
+        "source": {
+          "paper": "TVEC NVQ L4 Electrician knowledge assessment, Mar/Apr 2021",
+          "question_ref": "Part 2 Q7",
+          "adapted": true
+        },
+        "question": {
+          "en": "What must you consider when connecting a standby generator to a building's supply?",
+          "si": "ගොඩනැගිල්ලක සැපයුමට standby generator එකක් සම්බන්ධ කරන විට සලකා බැලිය යුත්තේ මොනවාද?",
+          "ta": "கட்டடத்தின் வழங்கலுடன் standby generator-ஐ இணைக்கும்போது எவற்றைக் கவனிக்க வேண்டும்?"
+        },
+        "marking_note": "A changeover switch so it cannot back-feed the mains; correct cable and main switch rating; earthing; generator capacity vs load."
+      },
+      {
+        "id": "KQ08",
+        "unit_ids": [
+          "EL01"
+        ],
+        "source": {
+          "paper": "TVEC NVQ L4 Electrician knowledge assessment, July 2022",
+          "question_ref": "Part 1 (safety)",
+          "adapted": true
+        },
+        "question": {
+          "en": "What do you do first if you find a person still touching a live conductor?",
+          "si": "ජීවමාන වයරයක් තවමත් අල්ලාගෙන ඉන්න කෙනෙක් හමු වුණොත් මුලින්ම කරන්නේ මොකක්ද?",
+          "ta": "Live கம்பியைத் தொட்டுக்கொண்டிருக்கும் ஒருவரைக் கண்டால் முதலில் என்ன செய்வீர்கள்?"
+        },
+        "marking_note": "Switch off / isolate the supply, or separate them with a dry non-conducting object; do not touch them; then call help and give first aid/CPR."
+      }
+    ]
+  }
+}

@@ -1,0 +1,36 @@
+/* Styles for the /design reference page only (phone frames, swatches). Not part of the system. */
+.ds { background: var(--gray-50); min-height: 100dvh; }
+.ds-head { background: var(--gradient-page); padding: var(--space-12) var(--gutter) var(--space-10); }
+.ds-head-inner, .ds-section { max-width: 1180px; margin: 0 auto; }
+.ds-section { padding: var(--space-10) var(--gutter) 0; }
+.ds-section > h2 { margin-bottom: var(--space-2); }
+.ds-section > .lead { margin-bottom: var(--space-6); font-size: var(--text-base); max-width: 70ch; }
+.ds-grid { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.ds-panel { background: #fff; border-radius: var(--radius-lg); padding: var(--space-6); box-shadow: var(--shadow-xs); border: 1px solid var(--gray-100); }
+.ds-panel > .eyebrow { margin-bottom: var(--space-4); display: block; }
+
+.ds-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: var(--space-3); }
+.ds-swatch { border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--gray-100); background: #fff; }
+.ds-swatch > div { height: 72px; }
+.ds-swatch > p { padding: var(--space-2) var(--space-3); font-size: var(--text-xs); line-height: 1.4; }
+.ds-swatch code { font-family: var(--font-mono); color: var(--text-muted); }
+
+.ds-type > div { display: flex; align-items: baseline; gap: var(--space-5); padding: var(--space-3) 0; border-bottom: 1px solid var(--gray-100); }
+.ds-type > div > code { width: 120px; flex: none; font-family: var(--font-mono); font-size: var(--text-xs); color: var(--text-muted); }
+
+.ds-phones { display: flex; gap: var(--space-8); overflow-x: auto; padding: var(--space-2) var(--space-1) var(--space-6); scroll-snap-type: x mandatory; }
+.ds-phone {
+  flex: none; width: 375px; height: 780px; border-radius: 52px; padding: 12px; scroll-snap-align: start;
+  background: var(--gray-900); box-shadow: var(--shadow-lg);
+}
+.ds-screen { position: relative; height: 100%; border-radius: 40px; overflow: hidden auto; background: var(--bg); overscroll-behavior: contain; }
+.ds-screen::-webkit-scrollbar { display: none; }
+.ds-island { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); width: 110px; height: 32px; border-radius: 20px; background: #000; z-index: 5; }
+.ds-statusbar { height: 50px; }
+.ds-screen .tabbar-dock { position: sticky; bottom: 14px; display: flex; justify-content: center; padding-top: var(--space-6); }
+.ds-caption { text-align: center; font-size: var(--text-sm); font-weight: var(--weight-bold); color: var(--text-muted); margin-top: var(--space-3); }
+
+.ds-desk { border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--border); box-shadow: var(--shadow-md); }
+.ds-desk .shell { min-height: 640px; }
+.ds-desk .shell > .sidebar { height: auto; position: static; }
+.ds-video { aspect-ratio: 16 / 10; border-radius: var(--radius-md); background: linear-gradient(135deg, #2a2f38, #14171c); display: grid; place-items: center; color: rgba(255, 255, 255, 0.7); }

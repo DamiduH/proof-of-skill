@@ -31,10 +31,10 @@ describe('trades', () => {
   })
 
   test('an Electrician criterion gets an Electrician prompt, even with the default checklist passed', () => {
-    const criterion = findCriterion('EL04.E2.PC1')!
+    const criterion = findCriterion('E40S001U03.E3.PC1')!
     const args = clipPromptArgs({ checklist, criteria, criterion, spokenCode: '1234', language: 'ta' })
     assert.equal(args.tradeName, 'Electrician')
-    assert.ok(args.criteria.every((c) => c.unitId === 'EL04'))
+    assert.ok(args.criteria.every((c) => c.unitId === 'E40S001U03'))
     const prompt = clipAnalysisPrompt(args)
     assert.match(prompt, /Trade: Electrician, NVQ Level 4/)
     assert.doesNotMatch(prompt, /kitchen/)

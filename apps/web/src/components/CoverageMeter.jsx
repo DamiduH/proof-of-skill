@@ -55,7 +55,7 @@ export default function CoverageMeter({ clips, lang = 'en' }) {
                         ) : (
                           <Link className={`btn sm ${c.status === 'weak' ? 'tonal' : 'dark'}`} to={`/record?c=${encodeURIComponent(c.id)}`}>
                             <Icon name="video" size={18} />
-                            {c.status === 'weak' ? 'Again' : 'Film'}
+                            {c.status === 'weak' ? 'Film again' : 'Film'}
                           </Link>
                         )}
                       </li>

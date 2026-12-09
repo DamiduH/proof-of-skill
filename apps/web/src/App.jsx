@@ -6,8 +6,10 @@ import SignIn from './pages/SignIn'
 import Setup from './pages/Setup'
 import Home from './pages/Home'
 import Record from './pages/Record'
+import LoadingScreen from './components/LoadingScreen'
 const Assessor = lazy(() => import('./pages/Assessor'))
 const Export = lazy(() => import('./pages/Export'))
+const DesignSystem = lazy(() => import('./pages/DesignSystem'))
 
 function Routed() {
   const { user, loading } = useAuth()
@@ -18,12 +20,12 @@ function Routed() {
     getProfile(user.uid).then(setProfile).catch(() => setProfile(null))
   }, [user])
 
-  if (loading || (user && profile === undefined)) return <main className="page center"><p>Loading…</p></main>
+  if (loading || (user && profile === undefined)) return <LoadingScreen />
   if (!user) return <SignIn />
 
   const needsSetup = !profile
   return (
-    <Suspense fallback={<main className="page"><p>Loading…</p></main>}>
+    <Suspense fallback={<LoadingScreen />}>
     <Routes>
       <Route path="/setup" element={<Setup onSaved={setProfile} />} />
       <Route path="/assessor" element={<Assessor />} />
@@ -40,7 +42,11 @@ export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
-        <Routed />
+        <Routes>
+          {/* Design-system reference; no sign-in so it can be opened on any phone. */}
+          <Route path="/design" element={<Suspense fallback={null}><DesignSystem /></Suspense>} />
+          <Route path="*" element={<Routed />} />
+        </Routes>
       </BrowserRouter>
     </AuthProvider>
   )

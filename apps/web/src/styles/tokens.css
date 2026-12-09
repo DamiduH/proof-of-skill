@@ -1,0 +1,184 @@
+/* Proof of Skill design tokens.
+   Two layers: primitives (raw palette, never used in components) and semantic
+   tokens (what components use). Change the look here, not in components.
+   Brand palette: #007ffd (blue), #0564c2 (deep blue), #141414 (ink). Type: Manrope.
+   See apps/web/DESIGN.md for the rules behind each choice. */
+
+:root {
+  color-scheme: light;
+
+  /* ── Primitives ─────────────────────────────────────────── */
+  --blue-25: #f5faff;
+  --blue-50: #eaf4ff;
+  --blue-100: #d6e9ff;
+  --blue-200: #add3ff;
+  --blue-300: #75b6ff;
+  --blue-400: #3a99fe;
+  --blue-500: #007ffd; /* brand */
+  --blue-600: #0564c2; /* brand deep */
+  --blue-700: #064f99;
+  --blue-800: #083b70;
+
+  --gray-0: #ffffff;
+  --gray-25: #fafbfc;
+  --gray-50: #f4f5f7;
+  --gray-100: #eceef1;
+  --gray-200: #e0e3e8;
+  --gray-300: #c9ced6;
+  --gray-400: #a2a9b3;
+  --gray-500: #7b828d;
+  --gray-600: #5a616c;
+  --gray-700: #3b4049;
+  --gray-800: #24272d;
+  --gray-900: #141414; /* brand ink */
+
+  --green-50: #e8f7ee;
+  --green-100: #c9ecd7;
+  --green-500: #1aa251;
+  --green-700: #0e6e36;
+
+  --amber-50: #fff5df;
+  --amber-100: #ffe7ad;
+  --amber-500: #f3a300;
+  --amber-700: #865800;
+
+  --red-50: #fdeeee;
+  --red-100: #f9d2d2;
+  --red-500: #e5383b;
+  --red-600: #c62828;
+  --red-700: #9c1d1d;
+
+  /* ── Semantic: colour ───────────────────────────────────── */
+  --bg: var(--gray-0);              /* worker screens: white canvas, grey tiles */
+  --bg-subtle: var(--gray-50);      /* assessor desk canvas, white cards */
+  --surface: var(--gray-50);        /* filled tile, field, list row */
+  --surface-hover: var(--gray-100);
+  --surface-pressed: var(--gray-200);
+  --surface-raised: var(--gray-0);  /* card on a grey canvas, selected segment */
+  --border: var(--gray-200);
+  --border-strong: var(--gray-300);
+
+  --text: var(--gray-900);
+  --text-muted: var(--gray-600);    /* 6:1 on white: OK for body text */
+  --text-faint: var(--gray-500);    /* placeholders and disabled only */
+  --text-on-brand: #ffffff;
+
+  --brand: var(--blue-500);         /* fills, icons, large text, focus */
+  --brand-strong: var(--blue-600);  /* text links and small text on white (5.8:1) */
+  --brand-soft: var(--blue-50);
+  --brand-soft-text: var(--blue-700);
+
+  --success: var(--green-500);
+  --success-soft: var(--green-50);
+  --success-text: var(--green-700);
+  --warning: var(--amber-500);
+  --warning-soft: var(--amber-50);
+  --warning-text: var(--amber-700);
+  --danger: var(--red-600);
+  --danger-soft: var(--red-50);
+  --danger-text: var(--red-700);
+  --record: var(--red-500);         /* the record dot only */
+
+  --gradient-brand: linear-gradient(180deg, var(--blue-500) 0%, var(--blue-600) 100%);
+  --gradient-hero: linear-gradient(180deg, #4aa6ff 0%, var(--blue-500) 48%, var(--blue-600) 100%);
+  --gradient-glow: radial-gradient(120% 80% at 50% 110%, rgba(0, 127, 253, 0.55) 0%, rgba(0, 127, 253, 0.18) 45%, rgba(255, 255, 255, 0) 75%);
+  --gradient-page: linear-gradient(135deg, var(--blue-100) 0%, #ffffff 38%, #ffffff 62%, var(--blue-100) 100%);
+
+  --focus-ring: 0 0 0 3px rgba(0, 127, 253, 0.35);
+  --scrim: rgba(20, 20, 20, 0.45);
+
+  /* ── Semantic: type ─────────────────────────────────────── */
+  --font-sans: 'Manrope', 'Noto Sans Sinhala', 'Noto Sans Tamil', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace;
+
+  --text-xs: 0.8125rem;  /* 13 */
+  --text-sm: 0.9375rem;  /* 15 */
+  --text-base: 1.0625rem;/* 17: worker body. Never below 16 in inputs (iOS zoom). */
+  --text-lg: 1.25rem;    /* 20 */
+  --text-xl: 1.5rem;     /* 24 */
+  --text-2xl: 1.875rem;  /* 30 */
+  --text-3xl: 2.25rem;   /* 36 */
+  --text-code: 3rem;     /* 48: the spoken code */
+
+  --leading-tight: 1.2;
+  --leading-normal: 1.5;
+  --leading-script: 1.7; /* Sinhala and Tamil need taller lines */
+  --tracking-tight: -0.02em;
+
+  --weight-regular: 500;  /* Manrope 400 is thin on cheap screens in sunlight */
+  --weight-medium: 600;
+  --weight-bold: 700;
+  --weight-heavy: 800;
+
+  /* ── Semantic: space, shape, depth ──────────────────────── */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 16px;   /* fields, list rows, segmented */
+  --radius-lg: 24px;   /* tiles, cards */
+  --radius-xl: 32px;   /* sheets, hero */
+  --radius-pill: 999px;
+
+  --shadow-xs: 0 1px 2px rgba(20, 20, 20, 0.06);
+  --shadow-sm: 0 1px 2px rgba(20, 20, 20, 0.04), 0 2px 8px rgba(20, 20, 20, 0.06);
+  --shadow-md: 0 2px 4px rgba(20, 20, 20, 0.04), 0 8px 24px rgba(20, 20, 20, 0.08);
+  --shadow-lg: 0 12px 40px rgba(20, 20, 20, 0.14);
+  --shadow-brand: 0 6px 18px rgba(0, 127, 253, 0.3);
+
+  /* Touch targets. Workers may wear gloves or have wet hands: 48 minimum, 56 for the main action. */
+  --control-sm: 36px;
+  --control-md: 48px;
+  --control-lg: 56px;
+  --hit-min: 48px;
+
+  --page-max: 560px;
+  --desk-max: 1320px;
+  --gutter: 20px;
+  --sidebar-w: 296px;
+
+  /* ── Motion ─────────────────────────────────────────────── */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-press: 120ms;
+  --dur-fast: 180ms;
+  --dur-base: 240ms;
+  --dur-sheet: 400ms;
+
+  --z-sticky: 10;
+  --z-tabbar: 20;
+  --z-sheet: 40;
+  --z-toast: 50;
+}
+
+/* Assessor desk: denser, smaller type, mouse-first. Put .desk on the page root. */
+.desk {
+  --bg: var(--gray-50);
+  --surface: var(--gray-50);
+  --text-base: 0.9375rem; /* 15 */
+  --text-sm: 0.875rem;    /* 14 */
+  --text-xs: 0.75rem;     /* 12 */
+  --control-sm: 30px;
+  --control-md: 38px;
+  --control-lg: 44px;
+  --gutter: 24px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-press: 0ms;
+    --dur-fast: 0ms;
+    --dur-base: 0ms;
+    --dur-sheet: 0ms;
+  }
+}

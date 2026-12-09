@@ -16,6 +16,7 @@ import {
 import type { GeminiService } from '../ports.ts'
 
 const RETRYABLE = /429|RESOURCE_EXHAUSTED|500|INTERNAL|503|UNAVAILABLE|overloaded/i
+const isRetryable = (err: unknown) => RETRYABLE.test(String((err as Error)?.message || err))
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 async function withRetry<T>(fn: () => Promise<T>, attempts = 3): Promise<T> {
@@ -23,14 +24,37 @@ async function withRetry<T>(fn: () => Promise<T>, attempts = 3): Promise<T> {
     try {
       return await fn()
     } catch (err) {
-      if (i >= attempts || !RETRYABLE.test(String((err as Error)?.message || err))) throw err
+      if (i >= attempts || !isRetryable(err)) throw err
       await sleep(1500 * 2 ** (i - 1))
     }
   }
 }
 
-export function geminiService({ apiKey, model, useSample }: { apiKey: string; model: string; useSample: boolean }): GeminiService {
+export function geminiService({
+  apiKey,
+  model,
+  fallbackModel = '',
+  useSample,
+}: {
+  apiKey: string
+  model: string
+  fallbackModel?: string
+  useSample: boolean
+}): GeminiService {
   const client = useSample ? null : new GoogleGenAI({ apiKey, httpOptions: { timeout: 150_000 } })
+
+  // Free-tier Flash often answers 503 "high demand" for a minute or two. After the main model's
+  // retries, try the fallback model so the worker isn't sent back to re-record.
+  async function generate<R extends { model: string }>(request: R) {
+    try {
+      return { res: await withRetry(() => client!.models.generateContent(request as never)), used: request.model }
+    } catch (err) {
+      if (!fallbackModel || fallbackModel === request.model || !isRetryable(err)) throw err
+      console.warn(`gemini ${request.model} busy, falling back to ${fallbackModel}`)
+      const res = await withRetry(() => client!.models.generateContent({ ...request, model: fallbackModel } as never), 2)
+      return { res, used: fallbackModel }
+    }
+  }
 
   return {
     async analyzeClip({ bytes, mimeType, spokenCode, criterion, language, durationSec }) {
@@ -51,19 +75,17 @@ export function geminiService({ apiKey, model, useSample }: { apiKey: string; mo
         base64: Buffer.from(bytes).toString('base64'),
         prompt: clipAnalysisPrompt(args),
       })
-      const res = await withRetry(() => client.models.generateContent(request))
-      return { ...norm(JSON.parse(res.text || '{}')), _prompt: PROMPT_VERSION, _model: model }
+      const { res, used } = await generate(request)
+      return { ...norm(JSON.parse(res.text || '{}')), _prompt: PROMPT_VERSION, _model: used }
     },
 
     async retakeMessage({ reason, criterion, language }) {
       if (!client || language === 'en') return null
-      const res = await withRetry(() =>
-        client.models.generateContent({
-          model,
-          contents: retakeMessagePrompt({ reason, criterionText: criterion.text, languageName: LANGUAGE_NAMES[language] }),
-          config: { temperature: 0.3 },
-        }),
-      )
+      const { res } = await generate({
+        model,
+        contents: retakeMessagePrompt({ reason, criterionText: criterion.text, languageName: LANGUAGE_NAMES[language] }),
+        config: { temperature: 0.3 },
+      })
       return res.text?.trim() || null
     },
   }

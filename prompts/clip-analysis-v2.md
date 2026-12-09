@@ -1,4 +1,4 @@
-# Clip analysis prompt, v2 (8 Dec, current)
+# Clip analysis prompt, v2 (8 Dec)
 
 Code: `packages/shared/src/prompt-versions/clip-analysis-v2.ts`. Output format v1.0: `packages/shared/src/analysis-schema.ts`.
 

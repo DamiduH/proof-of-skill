@@ -4,8 +4,9 @@ import { useAuth } from '../lib/auth'
 import { findCriterion, instructionFor } from '../lib/checklist'
 import { checkAndSave, startTake, takeUsable } from '../lib/evidence'
 import { MAX_INLINE_BYTES, MAX_SECONDS, openCamera, startRecording, stopStream } from '../lib/recorder'
-import { cameraSupported, devUploadEnabled, getCoarseLocation, inAppBrowser } from '../lib/integrity'
+import { cameraSupported, getCoarseLocation, inAppBrowser } from '../lib/integrity'
 import AnalysisView from '../components/AnalysisView'
+import './Demo.css'
 
 const fmt = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 
@@ -30,7 +31,7 @@ export default function Record({ profile }) {
   const [error, setError] = useState('')
   const [facing, setFacing] = useState('environment')
   const [takeReady, setTakeReady] = useState(false)
-  const devUpload = devUploadEnabled()
+  const [drag, setDrag] = useState(false)
 
   useEffect(() => () => stopStream(streamRef.current), [])
 
@@ -115,10 +116,11 @@ export default function Record({ profile }) {
     setPhase('error')
   }
 
-  // Hidden developer switch (?dev=1): upload a test clip. Always marked "Uploaded: not verified".
-  async function onUpload(e) {
-    const file = e.target.files?.[0]
+  // Upload a saved video instead of filming. Always marked "Uploaded: not verified".
+  async function onUpload(file) {
     if (!file) return
+    if (!file.type.startsWith('video/')) return fail(new Error('That is not a video file.'))
+    stopStream(streamRef.current)
     const v = document.createElement('video')
     v.preload = 'metadata'
     v.src = URL.createObjectURL(file)
@@ -193,10 +195,17 @@ export default function Record({ profile }) {
         </section>
       )}
 
-      {devUpload && (phase === 'idle' || phase === 'preview') && (
-        <label className="dev-upload">
-          DEV: upload test clip (not verified)
-          <input type="file" accept="video/*" onChange={onUpload} />
+      {(phase === 'idle' || phase === 'preview' || phase === 'error') && (
+        <label
+          className={`drop drop-small ${drag ? 'over' : ''}`}
+          onDragOver={(e) => { e.preventDefault(); setDrag(true) }}
+          onDragLeave={() => setDrag(false)}
+          onDrop={(e) => { e.preventDefault(); setDrag(false); onUpload(e.dataTransfer.files?.[0]) }}
+        >
+          <span className="drop-icon">⬆</span>
+          <strong>Upload a video instead</strong>
+          <span className="muted small">Drop a file here or tap to choose. Uploaded videos are marked “not verified”.</span>
+          <input type="file" accept="video/*" hidden onChange={(e) => onUpload(e.target.files?.[0])} />
         </label>
       )}
     </main>

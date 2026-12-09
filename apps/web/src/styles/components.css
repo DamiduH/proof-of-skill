@@ -8,7 +8,7 @@
   margin: 0 auto;
   padding: calc(var(--space-4) + env(safe-area-inset-top, 0px)) var(--gutter) calc(var(--space-10) + env(safe-area-inset-bottom, 0px));
 }
-.page.with-tabbar { padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px)); }
+.page.with-tabbar { padding-bottom: calc(var(--tabbar-h) + var(--space-8) + env(safe-area-inset-bottom, 0px)); }
 .page.wide { max-width: var(--desk-max); }
 .stack { display: flex; flex-direction: column; gap: var(--space-4); }
 .stack-sm { display: flex; flex-direction: column; gap: var(--space-2); }
@@ -146,7 +146,7 @@
   background: var(--bg); border-radius: var(--radius-xl) var(--radius-xl) 0 0;
   padding: var(--space-3) var(--gutter) calc(var(--space-12) + env(safe-area-inset-bottom, 0px));
 }
-.sheet-over.with-tabbar { padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px)); }
+.sheet-over.with-tabbar { padding-bottom: calc(var(--tabbar-h) + var(--space-8) + env(safe-area-inset-bottom, 0px)); }
 .sheet-over::before { /* grabber */
   content: ''; display: block; width: 40px; height: 5px; margin: 0 auto var(--space-4);
   border-radius: var(--radius-pill); background: var(--gray-200);
@@ -275,9 +275,8 @@
 .home-top { display: flex; align-items: center; gap: var(--space-3); }
 .home-top .brand-logo { height: 22px; width: auto; }
 .home-top .actions { margin-left: auto; display: flex; align-items: center; gap: var(--space-2); }
-.home-head { margin-top: var(--space-8); }
-.home-head .meter { margin-top: var(--space-4); height: 10px; }
-.home-section { margin-top: var(--space-10); }
+.home-head { margin-top: var(--space-6); }
+.home-section { margin-top: var(--space-8); }
 .home-section > .head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
 .home-section > .head .count { font-size: var(--text-xs); font-weight: var(--weight-bold); color: var(--text-muted); font-variant-numeric: tabular-nums; }
 
@@ -292,6 +291,99 @@
 .todo-card.retake .kicker { color: var(--warning-text); }
 .todo-card .why { display: flex; gap: var(--space-2); align-items: flex-start; }
 .todo-card .why svg { flex: none; margin-top: 2px; }
+
+/* Home progress (no card): big count, one tick per criterion, a key row. */
+.progress-big { margin-top: 6px; display: flex; align-items: baseline; gap: var(--space-2); }
+.progress-big b { font-size: 2.75rem; font-weight: var(--weight-heavy); letter-spacing: -0.035em; line-height: 1; font-variant-numeric: tabular-nums; }
+.progress-big span { font-size: var(--text-lg); font-weight: var(--weight-bold); color: var(--text-muted); }
+.ticks { margin-top: 18px; display: flex; gap: 3px; height: 20px; }
+.ticks > i { flex: 1; min-width: 0; border-radius: 3px; background: var(--gray-300); }
+.ticks > i.covered { background: var(--brand); }
+.ticks > i.weak { background: var(--warning); }
+.tick-key { margin-top: 14px; display: flex; flex-wrap: wrap; column-gap: 18px; row-gap: var(--space-1); font-size: var(--text-xs); color: var(--text-muted); }
+.tick-key span { display: inline-flex; align-items: center; gap: 6px; }
+.tick-key i { width: 8px; height: 8px; border-radius: 2px; background: var(--gray-300); }
+.tick-key i.covered { background: var(--brand); }
+.tick-key i.weak { background: var(--warning); }
+.tick-key b { color: var(--text); font-variant-numeric: tabular-nums; }
+
+/* Home gauge: arched ticks with the count in the middle, straight on the page (no card). */
+.gauge-card { margin-top: var(--space-6); position: relative; isolation: isolate; }
+/* The blue glow under the number and a warm one on the right, bleeding past the edges with no card. */
+.gauge-card::before {
+  content: ''; position: absolute; z-index: -1; pointer-events: none;
+  inset: -48px calc(-1 * var(--space-6)) -56px;
+  background:
+    radial-gradient(44% 44% at 50% 58%, var(--blue-100), transparent 100%),
+    radial-gradient(30% 38% at 94% 56%, var(--amber-50), transparent 100%);
+}
+.gauge-trade { font-size: var(--text-xs); font-weight: var(--weight-medium); color: var(--text-muted); text-align: center; }
+.gauge-wrap { position: relative; max-width: 320px; margin: var(--space-2) auto 0; }
+.arc-gauge { display: block; width: 100%; height: auto; overflow: visible; }
+.arc-gauge line { stroke: var(--gray-200); stroke-width: 6; stroke-linecap: round; }
+.arc-gauge line.covered { stroke: var(--brand); }
+.arc-gauge line.weak { stroke: var(--warning); }
+.gauge-center { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; }
+.gauge-num { display: flex; align-items: baseline; justify-content: center; gap: 2px; line-height: 1; font-variant-numeric: tabular-nums; }
+.gauge-num b { font-size: 3.5rem; font-weight: var(--weight-heavy); letter-spacing: -0.04em; }
+.gauge-num span { font-size: var(--text-lg); font-weight: var(--weight-bold); color: var(--text-muted); }
+.gauge-sub { margin-top: var(--space-2); font-size: var(--text-xs); color: var(--text-muted); }
+
+/* Assessor request (or next clip) as one white card with a warm corner. */
+.redo-card {
+  position: relative; margin-top: var(--space-8); padding: var(--space-5);
+  border-radius: var(--radius-lg); background-color: var(--surface-raised);
+  background-image: radial-gradient(55% 60% at 100% 100%, var(--amber-50), transparent 75%);
+  box-shadow: var(--shadow-sm);
+}
+.redo-card .avatar { width: 36px; height: 36px; }
+.redo-card .slot-quote { margin-top: var(--space-4); font-size: 1.1875rem; line-height: 1.35; }
+.redo-card .slot-task { margin-top: var(--space-3); gap: var(--space-1); }
+.redo-card .slot-task .t { font-size: 0.9375rem; font-weight: var(--weight-medium); color: var(--text-muted); }
+.redo-card .btn.lg { margin-top: var(--space-5); min-height: 48px; padding-inline: var(--space-5); font-size: 1rem; }
+.redo-card .upnext-row { margin-top: var(--space-4); }
+
+/* Two small tiles under the card: Up next / Portfolio and Ready to send. */
+.tile-row { position: relative; margin-top: var(--space-3); display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+.mini-tile {
+  padding: var(--space-5); display: flex; flex-direction: column; gap: 2px;
+  border-radius: var(--radius-lg); background: var(--surface-raised); box-shadow: var(--shadow-sm);
+  color: var(--text); text-decoration: none;
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.mini-tile:active { transform: scale(0.97); }
+.mini-tile .ic { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--blue-50); color: var(--brand-strong); margin-bottom: var(--space-5); }
+.mini-tile .label { font-size: 0.75rem; font-weight: var(--weight-medium); color: var(--text-muted); }
+.mini-tile .title { font-size: 1rem; font-weight: var(--weight-bold); line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* Main slot: the assessor's re-take request, or (when none) the next clip. No card, no tint. */
+.main-slot { margin-top: var(--space-10); }
+.redo-who { display: flex; align-items: center; gap: var(--space-3); }
+.avatar { position: relative; flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--gray-900); color: var(--text-on-brand); }
+.avatar .dot { position: absolute; top: -1px; right: -1px; width: 12px; height: 12px; border-radius: 50%; background: var(--warning); border: 2px solid var(--bg); }
+.redo-who .name { font-size: var(--text-sm); font-weight: var(--weight-bold); }
+.redo-who .sub { font-size: var(--text-xs); color: var(--text-muted); }
+.slot-quote { margin: var(--space-4) 0 0; font-size: 1.4375rem; font-weight: var(--weight-bold); line-height: 1.35; letter-spacing: -0.015em; text-wrap: pretty; }
+.slot-kicker { font-size: var(--text-xs); font-weight: var(--weight-medium); color: var(--text-muted); }
+.slot-task { margin-top: 18px; display: flex; flex-direction: column; gap: 3px; }
+.slot-task .t { font-size: 1rem; font-weight: var(--weight-bold); line-height: 1.35; }
+.slot-task .d { font-size: 0.875rem; color: var(--text-muted); line-height: 1.4; display: flex; gap: 6px; align-items: flex-start; }
+.slot-task .d svg { flex: none; margin-top: 2px; }
+.slot-task .code { font-size: 0.6875rem; font-weight: var(--weight-medium); letter-spacing: 0.03em; color: var(--text-muted); }
+.main-slot .btn.lg { margin-top: 22px; }
+.hairline { margin-top: var(--space-8); height: 1px; background: var(--border); }
+.upnext-row {
+  margin-top: var(--space-1); min-height: 72px; display: flex; align-items: center; gap: 14px;
+  color: var(--text); text-decoration: none; border-radius: var(--radius-md);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.upnext-row:active { transform: scale(0.985); }
+.upnext-row .ic { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--blue-50); color: var(--brand-strong); }
+.upnext-row .ic.redo { background: var(--warning-soft); color: var(--warning-text); }
+.upnext-row .body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.upnext-row .label { font-size: 0.75rem; font-weight: var(--weight-medium); color: var(--text-muted); }
+.upnext-row .title { font-size: 1rem; font-weight: var(--weight-bold); line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.upnext-row > svg:last-child { flex: none; color: var(--text-muted); }
 
 /* Grouped list: rows share one grey card, divided by hairlines (units, clips). */
 .group-list { list-style: none; margin: 0; padding: 0; border-radius: var(--radius-lg); background: var(--surface); overflow: hidden; }
@@ -311,6 +403,8 @@ button.group-row:active, a.group-row:active { background: var(--surface-pressed)
 .group-row .chev { transition: transform var(--dur-fast) var(--ease-out); }
 .group-panel { padding: 0 var(--space-4) var(--space-3) calc(var(--space-4) + 10px + var(--space-3)); }
 .group-panel .lines > li { min-height: 56px; font-size: var(--text-sm); }
+.group-row.more-row { min-height: 56px; }
+.group-row.more-row .title { font-size: var(--text-sm); color: var(--brand-strong); }
 .status-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--gray-300); }
 .status-dot.covered { background: var(--brand); }
 .status-dot.weak { background: var(--warning); }
@@ -548,24 +642,28 @@ a.row-item:active, button.row-item:active { transform: scale(0.985); background:
 
 /* ── Navigation ─────────────────────────────────────────── */
 /* Floating tab bar. */
+/* Bottom tab bar: flush with the bottom edge, full width, its height reserved by .with-tabbar
+   so it never sits on top of content. Active tab: ink icon and label with a small pill behind the icon. */
 .tabbar {
-  position: fixed; left: 50%; bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px)); z-index: var(--z-tabbar);
-  transform: translateX(-50%);
-  display: flex; gap: var(--space-1); padding: 6px;
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--z-tabbar);
+  display: flex; justify-content: center;
+  padding: 0 var(--space-2) env(safe-area-inset-bottom, 0px);
   background: var(--tabbar-bg); backdrop-filter: saturate(1.4) blur(16px); -webkit-backdrop-filter: saturate(1.4) blur(16px);
-  border-radius: var(--radius-pill); box-shadow: var(--shadow-md);
-  width: max-content; max-width: calc(100% - 2 * var(--gutter));
+  border-top: 1px solid var(--border);
 }
 .tabbar > a, .tabbar > button {
-  display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-  min-width: 76px; min-height: 52px; padding: 0 var(--space-4);
-  border: 0; border-radius: var(--radius-pill); background: transparent;
+  flex: 1; max-width: 160px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  height: var(--tabbar-h); padding: 0;
+  border: 0; background: transparent;
   color: var(--text-muted); font-size: var(--text-xs); font-weight: var(--weight-bold); text-decoration: none;
-  transition: transform var(--dur-press) var(--ease-out), background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) ease;
+  transition: transform var(--dur-press) var(--ease-out), color var(--dur-fast) ease;
 }
-.tabbar > [aria-current="page"], .tabbar > .active { background: var(--surface-raised); color: var(--text); box-shadow: var(--shadow-xs); }
+.tabbar > a svg, .tabbar > button svg { width: 56px; height: 30px; padding: 4px 16px; border-radius: var(--radius-pill); transition: background-color var(--dur-fast) ease; }
+.tabbar > [aria-current="page"], .tabbar > .active { color: var(--text); }
+.tabbar > [aria-current="page"] svg, .tabbar > .active svg { background: var(--surface-pressed); }
 .tabbar > a:active, .tabbar > button:active { transform: scale(0.96); }
-.tabbar.static { position: static; transform: none; margin: 0 auto; }
+.tabbar.static { position: static; border: 0; border-radius: var(--radius-lg); }
 
 /* ── Camera ─────────────────────────────────────────────── */
 .cam-stage {

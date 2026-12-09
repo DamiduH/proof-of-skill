@@ -5,6 +5,8 @@ import { t } from '../lib/checklist'
 import Icon from './Icon'
 import StatusPill from './StatusPill'
 
+const UNITS_SHOWN = 4
+
 const DOT_LABEL = { covered: 'All shown', weak: 'Some shown', missing: 'Not started' }
 
 // Units as one grouped list. Each row opens its filmable criteria, with a status or a Film button.
@@ -13,6 +15,9 @@ export default function CoverageMeter({ clips, lang = 'en' }) {
   const units = coverage(clips)
   const sum = totals(clips)
   const [open, setOpen] = useState(null)
+  const [showAll, setShowAll] = useState(false)
+  const hidden = units.length - UNITS_SHOWN
+  const visible = showAll || hidden <= 0 ? units : units.slice(0, UNITS_SHOWN)
 
   return (
     <section className="home-section" aria-labelledby="units-title">
@@ -21,7 +26,7 @@ export default function CoverageMeter({ clips, lang = 'en' }) {
         <span className="count">{units.length}</span>
       </div>
       <ul className="group-list" aria-describedby="units-sum">
-        {units.map((u) => {
+        {visible.map((u) => {
           const isOpen = open === u.id
           return (
             <li key={u.id}>
@@ -61,6 +66,14 @@ export default function CoverageMeter({ clips, lang = 'en' }) {
             </li>
           )
         })}
+        {hidden > 0 && (
+          <li>
+            <button type="button" className="group-row more-row" aria-expanded={showAll} onClick={() => { setShowAll(!showAll); if (showAll) setOpen((o) => (units.findIndex((u) => u.id === o) >= UNITS_SHOWN ? null : o)) }}>
+              <span className="body"><span className="title">{showAll ? 'Show fewer units' : `Show all ${units.length} units`}</span></span>
+              <span className="trail"><Icon name="chevron-down" size={20} className="chev" /></span>
+            </button>
+          </li>
+        )}
       </ul>
       <p id="units-sum" className="sr-only">{sum.covered} of {sum.total} criteria shown.</p>
     </section>

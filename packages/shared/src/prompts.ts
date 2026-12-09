@@ -2,6 +2,7 @@
 // prompts/clip-analysis-vN.md at the repo root. The app uses PROMPT_VERSION; eval/run.mjs can run any.
 import clipAnalysisV1 from './prompt-versions/clip-analysis-v1.ts'
 import clipAnalysisV2 from './prompt-versions/clip-analysis-v2.ts'
+import clipAnalysisV3 from './prompt-versions/clip-analysis-v3.ts'
 import { instructionFor, t } from './checklist-core.ts'
 import type { Checklist, Criterion, Lang } from './types.ts'
 
@@ -19,9 +20,10 @@ export interface ClipPromptArgs {
 export const CLIP_PROMPTS: Record<string, (args: ClipPromptArgs) => string> = {
   'clip-analysis-v1': clipAnalysisV1,
   'clip-analysis-v2': clipAnalysisV2,
+  'clip-analysis-v3': clipAnalysisV3,
 }
 
-export const PROMPT_VERSION = 'clip-analysis-v2'
+export const PROMPT_VERSION = 'clip-analysis-v3'
 
 /** The prompt text for one clip. The video part goes BEFORE this text in the request. */
 export function clipAnalysisPrompt(args: ClipPromptArgs, version: string = PROMPT_VERSION): string {

@@ -65,7 +65,7 @@ export default function Setup({ onSaved, preview = false }) {
   return (
     <div className="wash">
       <main className="page form-page">
-        <form onSubmit={save} noValidate>
+        <form className="cascade" onSubmit={save} noValidate>
           <div className="topnav">
             {/* Back to Sign in: nothing is saved yet, so signing out is the way back
                 (e.g. the worker picked the wrong Google account). */}

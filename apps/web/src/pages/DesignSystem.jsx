@@ -70,6 +70,7 @@ function Phone({ caption, children }) {
 export default function DesignSystem() {
   const [lang, setLang] = useState('si')
   const [tab, setTab] = useState('home')
+  const [replay, setReplay] = useState(0)
   const units = checklist.units.slice(0, 4)
   const unit = units[0]
   const crit = unit ? unitCriteria(unit.id) : []
@@ -413,7 +414,7 @@ export default function DesignSystem() {
         </div>
       </Section>
 
-      <Section title="Motion" lead="Fast and quiet. Press 120ms, small UI 180ms, sheets 400ms. Custom ease-out for anything entering. No animation on keyboard actions on the desk. Reduced motion sets every duration to 0.">
+      <Section title="Motion" lead="Fast and quiet. Press 120ms, small UI 180ms, sheets 400ms. Custom ease-out for anything entering. One entrance per screen. No animation on keyboard actions on the desk. Reduced motion keeps short fades and removes movement.">
         <div className="ds-panel">
           <table className="table">
             <tbody>
@@ -421,8 +422,19 @@ export default function DesignSystem() {
               <tr><td><code>--ease-in-out</code></td><td>cubic-bezier(0.77, 0, 0.175, 1)</td><td className="muted">things moving on screen</td></tr>
               <tr><td><code>--ease-drawer</code></td><td>cubic-bezier(0.32, 0.72, 0, 1)</td><td className="muted">bottom sheets</td></tr>
               <tr><td><code>--dur-press / fast / base / sheet</code></td><td>120 / 180 / 240 / 400 ms</td><td className="muted">never above 400ms</td></tr>
+              <tr><td><code>.cascade</code></td><td>children rise 8px, 360ms, in by ~200ms</td><td className="muted">a worker screen's content column, once</td></tr>
+              <tr><td><code>.group-panel</code>, <code>.banner[role=alert]</code></td><td>drop or rise 4–8px, 240ms</td><td className="muted">things that appear after a tap</td></tr>
+              <tr><td><code>.arc-gauge</code></td><td>shown ticks fill left to right, ~600ms</td><td className="muted">Home, on load only</td></tr>
             </tbody>
           </table>
+        </div>
+        <div className="ds-panel" style={{ marginTop: 'var(--space-4)' }}>
+          <button type="button" className="btn secondary sm" onClick={() => setReplay((n) => n + 1)}>Replay entrance</button>
+          <div key={replay} className="cascade stack-sm" style={{ marginTop: 'var(--space-4)' }}>
+            {['Gauge', 'Next clip', 'Tiles', 'Units', 'Clips'].map((x) => (
+              <div key={x} className="tile">{x}</div>
+            ))}
+          </div>
         </div>
       </Section>
       <div style={{ height: 'var(--space-16)' }} />

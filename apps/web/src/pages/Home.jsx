@@ -78,7 +78,7 @@ export default function Home({ profile, previewClips = null }) {
 
   return (
     <main className="wash">
-      <div className="page with-tabbar">
+      <div className="page with-tabbar cascade">
         <div className="home-top">
           <img className="brand-logo" src="/logo.png" alt="bluetick" width={100} height={22} />
           <div className="actions">

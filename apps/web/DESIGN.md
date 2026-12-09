@@ -60,8 +60,15 @@ for sheets and the hero.
 
 **Motion.** `--ease-out` for anything entering or pressed, 120ms press / 180ms small UI / 400ms sheets.
 Every `:hover` sits inside `@media (hover: hover) and (pointer: fine)`. Animate `transform` and `opacity`,
-not `width`/`height` (the shutter scales its dot). Reduced motion removes movement (no press scale, entrances
-fade only, skeleton shimmer and the record blink stop) but keeps short colour and opacity changes (150ms).
+not `width`/`height` (the shutter scales its dot). One entrance per screen: `.cascade` on the content column
+(Home, Setup, Record brief/checking/result) lifts its children 8px with short non-uniform delays, all in by
+~200ms; it uses `backwards` fill so nothing keeps a transform afterwards (sticky CTAs stay sticky). Things that
+appear after a tap move a few px from where they come from: a unit's criteria drop under their row, error
+banners rise, the spoken code grows from 96%, the camera fades up from black. The Home arc fills its shown
+ticks left to right once on load. Nothing animates on the assessor desk's keyboard actions. Reduced motion
+removes movement (no press scale, entrances fade only, the gauge fills at once, skeleton shimmer and the record
+blink stop) but keeps short colour and opacity changes (150ms); its overrides sit at the end of
+`components.css` so they win.
 Screens open scrolled to the top (`ScrollToTop` in `App.jsx`).
 
 ## Components
@@ -91,7 +98,7 @@ Screens open scrolled to the top (`ScrollToTop` in `App.jsx`).
 | `.cam-stage` > `.cam-video` `.cam-top` `.cam-center` `.cam-bottom` `.cam-prompt` `.cam-pill` | Full-screen camera. |
 | `.shutter` (+ `.recording`), `.spoken-code`, `.rec-badge` | Record button, the code to say, the timer. |
 | `.dev-upload` | The `?dev=1` test-clip picker. Only behind the dev switch. |
-| `.skeleton`, `.spinner`, `.empty`, `.enter` | Loading, empty, entrance. |
+| `.skeleton`, `.spinner`, `.empty`, `.enter`, `.cascade` | Loading, empty, entrance (`.cascade`: one staggered entrance for a screen's content). |
 | `.brandmark` > `.brand-logo` (`/logo.png`) | The logo at the top of Sign in and the desk sidebar. |
 | `.desk`, `.shell` > `.sidebar` + `.main`, `.nav-item`, `.stats`/`.stat`, `.table`, `.kbd` | Assessor desk. |
 | `.clip` > `.clip-grid` > `.clip-media`, `.review-list` > `.review-item` (`.is-active` `.is-approved` `.is-rejected`), `.review-evidence`, `.chip-pick` | Assessor clip review. |

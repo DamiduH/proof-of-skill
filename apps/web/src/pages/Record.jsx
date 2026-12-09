@@ -52,7 +52,7 @@ export default function Record({ profile, preview = null }) {
   if (!criterion) {
     return (
       <main className="wash rec-notice">
-        <div className="page">
+        <div className="page cascade">
           <div className="topnav">
             <Link className="icon-btn back" to="/" aria-label="Back to home"><Icon name="chevron-left" /></Link>
           </div>
@@ -80,7 +80,7 @@ export default function Record({ profile, preview = null }) {
     }
     return (
       <main className="wash rec-notice">
-        <div className="page">
+        <div className="page cascade">
           <div className="topnav">
             <Link className="icon-btn back" to="/" aria-label="Back to home"><Icon name="chevron-left" /></Link>
             <span className="rec-code">{criterion.id}</span>
@@ -269,7 +269,7 @@ export default function Record({ profile, preview = null }) {
 
       {(phase === 'idle' || phase === 'error') && (
         <main className="wash">
-          <div className="page rec-brief">
+          <div className="page rec-brief cascade">
             <div className="topnav">
               <Link className="icon-btn back" to="/" aria-label="Back to home"><Icon name="chevron-left" /></Link>
               <span className="rec-code">{criterion.id}</span>
@@ -331,7 +331,7 @@ export default function Record({ profile, preview = null }) {
 
       {phase === 'checking' && (
         <main className="wash rec-checking" aria-busy="true">
-          <div className="inner">
+          <div className="inner cascade">
             <span className="icon-orb" aria-hidden="true"><span className="spinner" /></span>
             <h1 className="rec-title" style={{ textAlign: 'center' }}>Checking your clip</h1>
             <ul className="check-list">
@@ -346,7 +346,7 @@ export default function Record({ profile, preview = null }) {
 
       {phase === 'result' && result && (
         <main className="wash">
-          <div className="page rec-result">
+          <div className="page rec-result cascade">
             <div className="topnav">
               <span className="rec-code">{criterion.id}</span>
               <Link className="icon-btn" to="/" aria-label="Close" style={{ marginLeft: 'auto' }}><Icon name="close" /></Link>

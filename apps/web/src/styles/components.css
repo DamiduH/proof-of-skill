@@ -1063,3 +1063,47 @@ button.stamp:active:not(:disabled), button.timestamp:active:not(:disabled) { tra
 @media (hover: hover) and (pointer: fine) { .as-integrity > summary:hover { background: var(--surface-raised); } }
 .as-integrity[open] > summary .more { visibility: hidden; }
 .as-integrity[open] > .banner { margin-top: var(--space-2); }
+
+/* ── Motion: entrances ──────────────────────────────────────
+   Quiet and short. One entrance per screen: .cascade on a screen's content column lifts its
+   direct children 8px into place, a few at a time (non-uniform delays, all in by ~200ms).
+   fill-mode is backwards, not both: once it has played nothing keeps a transform on the
+   children, so sticky and fixed children behave as if it never ran. Reduced motion: base.css. */
+.cascade > * { animation: pos-enter 360ms var(--ease-out) backwards; }
+.cascade > :nth-child(2) { animation-delay: 40ms; }
+.cascade > :nth-child(3) { animation-delay: 80ms; }
+.cascade > :nth-child(4) { animation-delay: 110ms; }
+.cascade > :nth-child(5) { animation-delay: 140ms; }
+.cascade > :nth-child(6) { animation-delay: 165ms; }
+.cascade > :nth-child(n + 7) { animation-delay: 185ms; }
+
+/* Arc gauge: the shown ticks fill left to right once, after the screen has landed. --f is the
+   tick's place along the arc (0..1), set by ArcGauge. Later updates just change colour. */
+.arc-gauge line { transition: stroke var(--dur-base) ease; }
+.arc-gauge line.covered, .arc-gauge line.weak {
+  animation: pos-tick 260ms var(--ease-out) backwards;
+  animation-delay: calc(160ms + var(--f, 0) * 420ms);
+}
+@keyframes pos-tick { from { stroke: var(--gray-200); } }
+
+/* Expanding a unit: the criteria drop 4px into place under their row (origin: the row above). */
+.group-panel { animation: pos-reveal var(--dur-base) var(--ease-out); }
+@keyframes pos-reveal { from { opacity: 0; transform: translateY(-4px); } }
+
+/* Errors that appear after an action rise in instead of popping. */
+.banner[role="alert"] { animation: pos-enter var(--dur-base) var(--ease-out) backwards; }
+
+/* Camera: fade up from black so the first video frame doesn't flash in. The spoken code grows
+   in from 96% where it sits (nothing appears from nothing). */
+.cam-stage { animation: pos-fade var(--dur-base) ease-out; }
+.spoken-code { animation: pos-pop var(--dur-base) var(--ease-out); }
+@keyframes pos-pop { from { opacity: 0; transform: scale(0.96); } }
+
+/* Reduced motion: entrances keep a short fade but lose their movement; the gauge fills at once.
+   Kept here, after the rules it overrides (base.css loads first and would lose). */
+@media (prefers-reduced-motion: reduce) {
+  .enter, .cascade > *, .banner[role="alert"], .group-panel, .spoken-code {
+    animation-name: pos-fade; animation-duration: var(--dur-base); animation-timing-function: ease;
+  }
+  .arc-gauge line.covered, .arc-gauge line.weak { animation: none; }
+}

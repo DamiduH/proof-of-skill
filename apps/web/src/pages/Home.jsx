@@ -153,7 +153,7 @@ export default function Home({ profile, previewClips = null }) {
           ) : (
             <>
               <p className="slot-kicker">All filmed</p>
-              <p className="slot-quote" style={{ marginTop: 'var(--space-2)' }}>Every filmable criterion has a clip.</p>
+              <p className="slot-quote" style={{ marginTop: 'var(--space-2)' }}>You have filmed every task.</p>
               <p className="slot-task"><span className="d">Send your clips to the assessor below.</span></p>
             </>
           )}

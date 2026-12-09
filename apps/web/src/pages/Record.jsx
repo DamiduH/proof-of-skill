@@ -389,7 +389,7 @@ export default function Record({ profile, preview = null }) {
               </button>
               <button type="button" className="btn dark cta" onClick={() => nav('/')}>
                 <Icon name="check" size={20} />
-                Done
+                Back to my tasks
               </button>
             </div>
           </div>

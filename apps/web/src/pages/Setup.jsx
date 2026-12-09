@@ -142,7 +142,7 @@ export default function Setup({ onSaved, preview = false }) {
                 </button>
               </div>
               <p id="years-hint" className="form-hint">
-                Level 4 needs 4 years of direct experience, or 2 years after Level 2 or 3, and you must be working as a cook now.
+                For Level 4 you must be working as a cook now, with 4 years of direct experience (or 2 years after Level 2 or 3).
               </p>
             </section>
 
@@ -152,7 +152,7 @@ export default function Setup({ onSaved, preview = false }) {
                 <span className="icon-tile neutral"><Icon name="camera" /></span>
                 <span className="body">
                   <span className="title">Photograph your letter</span>
-                  <span className="meta">A letter from your employer. We will check it for you.</span>
+                  <span className="meta">A letter from your employer. You can skip this for now.</span>
                 </span>
                 <span className="pill pill-neutral no-dot">Soon</span>
               </div>
@@ -169,7 +169,7 @@ export default function Setup({ onSaved, preview = false }) {
           <div className="sticky-cta">
             <button className="btn dark block cta" disabled={saving}>
               {saving && <span className="spinner" aria-hidden="true" />}
-              {saving ? 'Saving…' : 'Continue'}
+              {saving ? 'Saving…' : 'Save and see my tasks'}
               {!saving && <Icon name="chevron-right" size={22} />}
             </button>
           </div>

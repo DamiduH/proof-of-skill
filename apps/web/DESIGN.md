@@ -1,4 +1,4 @@
-# Proof of Skill design system
+# bluetick design system
 
 Blue, calm and certain. Live reference: open **`/design`** in the running app (no sign-in).
 
@@ -6,10 +6,14 @@ Blue, calm and certain. Live reference: open **`/design`** in the running app (n
 |---|---|
 | `src/styles/tokens.css` | Colour, type, space, radius, shadow, control size and motion tokens. Change the look here. |
 | `src/styles/base.css` | Reset, typography, mobile-native baseline (tap highlight, 16px inputs, safe areas). |
-| `src/styles/components.css` | The components below, as plain CSS classes. |
-| `src/styles/legacy.css` | Old class names restyled with the tokens. Shrinks as screens are rebuilt; delete at the end. |
+| `src/styles/components.css` | The components below, as plain CSS classes. The only component stylesheet. |
+| `src/pages/Export.css` | The A4 portfolio sheets and print rules. Kept apart on purpose (see Screens → Export). |
 | `src/components/Icon.jsx` | Line icons, 24px grid, 2px stroke, `currentColor`. |
+| `src/components/LoadingScreen.jsx`, `StatusPill.jsx` | Skeleton loading screen; status word for every clip and criterion state. |
 | `src/pages/DesignSystem.jsx` | The `/design` page. Add every new component here. |
+
+Fonts: Manrope comes from Google Fonts (`index.html`); Noto Sans Sinhala and Tamil come from
+`@fontsource` and are loaded on every screen (`src/main.jsx`).
 
 ## Who it is for
 
@@ -38,20 +42,27 @@ the video beside the criteria, the integrity facts in plain words, and keyboard 
 **Colour.** Brand `#007ffd` (`--brand`), deep `#0564c2` (`--brand-strong`), ink `#141414` (`--text`).
 `#007ffd` with white text is 3.9:1, so it is for fills, icons, large text and the gradient; small blue
 text on white uses `--brand-strong` (5.8:1). Components use semantic tokens only (`--surface`,
-`--text-muted`, `--success-soft`…), never raw hex.
+`--text-muted`, `--success-soft`…), never raw hex. Translucent colours have tokens too: `--cam-bg` and
+`--hud-bg` (camera), `--glass-bg` / `--glass-border` (buttons on the hero or camera), `--hero-muted`,
+`--hero-track`, `--tabbar-bg`.
 
 **Surfaces.** Worker screens: white canvas (`--bg`), grey filled tiles (`.tile`, `.row-item`, fields).
 Assessor desk: grey canvas, white `.card`s. The blue `--gradient-hero` appears once, at the top of Home.
+The camera is the one dark screen (`--cam-bg`).
 
-**Type.** Manrope (Google Fonts, loaded in `index.html`), with Noto Sans Sinhala / Tamil for those scripts.
-Headings 700–800 with −0.02em tracking. `:lang(si)` and `:lang(ta)` get line-height 1.7 and no tracking, so
-always set `lang` on text in the worker's language.
+**Type.** Manrope with Noto Sans Sinhala / Tamil for those scripts. Headings 700–800 with −0.02em tracking.
+`:lang(si)` and `:lang(ta)` get line-height 1.7 and no tracking. `App.jsx` sets `<html lang>` from the
+worker's profile language; still put `lang` on each piece of worker-language text, because the assessor
+desk and other users' text don't share that language.
 
 **Shape.** Pills for buttons and status; 16px radius for fields and rows; 24px for tiles and cards; 32px
 for sheets and the hero.
 
 **Motion.** `--ease-out` for anything entering or pressed, 120ms press / 180ms small UI / 400ms sheets.
-Every `:hover` sits inside `@media (hover: hover) and (pointer: fine)`. Reduced motion zeroes durations.
+Every `:hover` sits inside `@media (hover: hover) and (pointer: fine)`. Animate `transform` and `opacity`,
+not `width`/`height` (the shutter scales its dot). Reduced motion removes movement (no press scale, entrances
+fade only, skeleton shimmer and the record blink stop) but keeps short colour and opacity changes (150ms).
+Screens open scrolled to the top (`ScrollToTop` in `App.jsx`).
 
 ## Components
 
@@ -67,16 +78,25 @@ Every `:hover` sits inside `@media (hover: hover) and (pointer: fine)`. Reduced 
 | `.field` > `.label` `.input`/`.select`/`.textarea` `.hint` `.error` | Form fields. |
 | `.segmented` | 2–4 options (language, filters). Children use `aria-pressed` or `aria-selected`. |
 | `.rows` > `.row-item` (`.icon-tile` `.body` `.title` `.meta` `.trail`) | Tappable list rows. |
-| `.lines` | Plain divided list. |
+| `.row-item[aria-expanded]` + `.row-panel`, `.chev` | Expandable row (units → criteria). |
+| `.icon-tile` (+ `.brand` `.soft` `.success` `.warning` `.danger` `.neutral` `.sm` `.lg`) | Icon or letter in a rounded square. |
+| `.lines` (+ `.compact`) | Plain divided list; `.compact` for fact lists inside banners. |
 | `.setting` + `.value-pill` | Label with a current value to change. |
 | `.pill pill-{covered,weak,missing,approved,rejected,pending,submitted,…}` | Status. |
-| `.banner` (+ `.success` `.warning` `.danger`) | Inline messages; replaces `.warn-card`. |
-| `.meter`, `.ring` (`--p`), `.steps` | Progress. |
-| `.tabbar` | Floating bottom navigation (worker). |
-| `.shutter` (+ `.recording`), `.spoken-code`, `.rec-badge` | Camera screen. |
+| `.banner` (+ `.success` `.warning` `.danger`) | Inline messages: re-take requests, errors, integrity. |
+| `.meter` + `.meter-legend`, `.ring` (`--p`), `.steps` | Progress. |
+| `.screen` > `.bottom` | Full-height screen with the action pinned at the bottom (Sign in, Record start). |
+| `.glow` | Soft blue light behind Sign in. |
+| `.tabbar` (+ `.static` on `/design`) | Floating bottom navigation (worker Home); pair with `.with-tabbar` padding. |
+| `.cam-stage` > `.cam-video` `.cam-top` `.cam-center` `.cam-bottom` `.cam-prompt` `.cam-pill` | Full-screen camera. |
+| `.shutter` (+ `.recording`), `.spoken-code`, `.rec-badge` | Record button, the code to say, the timer. |
+| `.dev-upload` | The `?dev=1` test-clip picker. Only behind the dev switch. |
 | `.skeleton`, `.spinner`, `.empty`, `.enter` | Loading, empty, entrance. |
-| `.desk`, `.shell` > `.sidebar` + `.main`, `.nav-item`, `.stats`/`.stat`, `.table`, `.kbd`, `.timestamp` | Assessor desk. |
-| `.stack` `.stack-sm` `.stack-lg` `.cluster` `.spread` `.grow` | Layout helpers. |
+| `.brandmark` > `.brand-logo` (`/logo.png`) | The logo at the top of Sign in and the desk sidebar. |
+| `.desk`, `.shell` > `.sidebar` + `.main`, `.nav-item`, `.stats`/`.stat`, `.table`, `.kbd` | Assessor desk. |
+| `.clip` > `.clip-grid` > `.clip-media`, `.review-list` > `.review-item` (`.is-active` `.is-approved` `.is-rejected`), `.review-evidence`, `.chip-pick` | Assessor clip review. |
+| `.stamp` / `.timestamp` | Clickable video time (seeks the player). |
+| `.stack` `.stack-sm` `.stack-lg` `.cluster` `.spread` `.grow` `.num` | Layout helpers; `.num` for counts that change. |
 
 ## Rules for contributors
 
@@ -88,36 +108,48 @@ Every `:hover` sits inside `@media (hover: hover) and (pointer: fine)`. Reduced 
 - Trade and unit visuals (emoji or icon) should come from the checklist JSON (content role), not be
   hard-coded per trade.
 
-## Revamp plan
+## Screens
 
-Each step is one screen, can land on its own, and keeps logic and data untouched (only JSX structure and
-classes change). After each, delete the `legacy.css` rules it no longer uses and run `npm run check`.
+Every screen now uses the system; `legacy.css` is gone. What each one is built from:
 
-1. **Shell and language.** Set `document.documentElement.lang` from `profile.language`; add the worker
-   `.tabbar` (Home · Film · Portfolio) and use `.page.with-tabbar`; skeletons instead of "Loading…".
-2. **Sign in.** `.glow` background, big headline, the three-script tagline with `lang`, `.btn.dark.lg.block`
-   at the bottom. Assessors sign in on the same screen.
-3. **Setup.** Step dots (`.steps`); trade as a read-only `.row-item` with its icon; language as
-   `.segmented` with native script labels; years with `inputMode="decimal"`; employer letter as a
-   disabled `.action-tile` "coming soon".
-4. **Home.** `.hero` with `.ring` overall coverage and the trade; `.sheet-over` holding re-take
-   `.banner.warning`s first, then the next-clip `.action-tile`, then units as `.row-item`s with status pills;
-   "Send to assessor" as the one `.btn.lg.block`. Replace the 🎉/🗣 emoji in copy with `Icon`s.
-5. **Coverage / unit detail.** `CoverageMeter` becomes a unit list (`.rows`) that opens a unit screen or a
-   bottom sheet with criteria rows, each with a pill or a "Film" `.btn.sm`.
-6. **Record.** Full-screen dark camera: close and flip `.icon-btn`s on top, `.rec-badge` timer,
-   `.spoken-code` centred, instruction above a centred `.shutter`. Checking state as a full-screen
-   progress with the steps (uploading, checking hash, checking with Gemini). Result as `.banner`s for
-   quality chips and two buttons (Re-take, Done). The in-app-browser warning becomes a `.banner.warning`
-   with a copy-link button. The dev upload stays behind `?dev=1`.
-7. **Assessor desk.** `.desk` + `.shell`: candidate queue in the sidebar (search, Pending/All `.segmented`,
-   `.nav-item` with pending count), `.stats` row, units as `.card`s, each clip as video + `IntegrityBadge` on
-   the left and review items on the right. Keyboard: A approve, R reject, J/K next/previous (no animation).
-   Below 1024px the sidebar stacks above.
-8. **Integrity badge and analysis.** `IntegrityBadge` as a `.banner.success` / `.banner.danger` with a
-   `.lines` list of facts; quality chips as pills; timestamps as `.timestamp` buttons. Wording unchanged.
-9. **Export.** Screen chrome (toolbar, buttons) uses the system. The A4 sheets keep their own print styles;
-   decide with the team whether the PDF moves from green to the brand blue (it is an official document, so
-   a neutral black/grey with a blue accent is the safer choice).
-10. **Clean up.** Delete `legacy.css`, then check every screen on a real phone (Firebase Hosting preview)
-    and the desk at 1280px and 1920px.
+- **Sign in** (`SignIn.jsx`). `.screen` on `.glow`: brandmark, headline, the tagline in Sinhala and Tamil
+  with `lang`, and `.btn.dark.lg.block` pinned at the bottom. Workers and assessors use the same screen.
+- **Setup** (`Setup.jsx`). Back `.icon-btn` (signs out, returns to Sign in), `.steps`, trade as a read-only
+  `.row-item`, language as `.segmented` with native-script labels, years with `inputMode="decimal"`, the
+  employer letter as a disabled row marked "Soon", Continue as `.btn.lg.block`.
+- **Home** (`Home.jsx`, `CoverageMeter.jsx`). `.hero` with the trade, an Assessor button for assessors,
+  sign out and a `.ring`; `.sheet-over` with re-take `.banner.warning`s first, then the next-clip
+  `.action-tile`, then units as expandable rows with a `.meter`, then clips and "Send to assessor". The
+  `.tabbar` (Home · Film · Portfolio) appears on Home only.
+- **Record** (`Record.jsx`). Start screen as `.screen` (instruction, why, "say the code" banner, Open camera).
+  Camera as `.cam-stage`: close and flip on top, `.rec-badge` timer, `.spoken-code` while recording,
+  `.shutter` at the bottom. Then a checking screen and a result page (banners, `AnalysisView`, Re-take / Done).
+  The in-app-browser warning is a `.banner.warning` with a copy-link button. Test uploads only with `?dev=1`.
+- **Assessor** (`Assessor.jsx`). `.desk` + `.shell`: sidebar with search, Pending/All `.segmented` and
+  candidates as `.nav-item`s with a pending count; main area with `.stats`, units as `.card`s, each clip as
+  video + `IntegrityBadge` beside `AnalysisView` and the `.review-item`s. Keyboard: J/K move, A approve,
+  R reject, with no animation and ignored while typing. Below 1024px the sidebar stacks above.
+- **Integrity and analysis** (`IntegrityBadge.jsx`, `AnalysisView.jsx`). Uploads are a `.banner.danger`
+  "Uploaded: not verified". In-app clips are a banner listing each fact. Each check shows a green tick or
+  a red alert; failed checks are bold red, and any failure turns the whole banner amber with "some checks
+  failed" in the title. The wording is fixed by `AGENTS.md`.
+- **Export** (`Export.jsx`). The toolbar and buttons use the system. The A4 sheets keep their own styles in
+  `Export.css` and are still green.
+- **`/design`** (`DesignSystem.jsx`). Live reference; no sign-in.
+
+## Still to do
+
+- **Real devices.** Check the camera, tap feel, safe areas and the keyboard on a cheap Android phone and an
+  iPhone (Firebase Hosting preview channel). Check the assessor desk with real clips at 1280px and 1920px.
+- **PDF colour.** Decide whether the A4 sheets move from green to the brand. It is an official document,
+  so neutral black/grey with a blue accent is the safer choice.
+- **Interface language.** Buttons and headings are English; only checklist content and re-take messages
+  are translated. Sinhala and Tamil interface strings need the content role. Until then, `<html lang>` set
+  to the worker's language means screen readers read English labels with a Sinhala or Tamil voice: either
+  translate the strings or go back to setting `lang` only on translated text.
+- **Tab bar.** It shows on Home only, and when everything is covered the Film tab opens the first criterion
+  again. Either add it to Portfolio or replace it once there are more worker screens.
+- **Checking screen.** Its step dots are fixed, not real progress. Drive them from the upload / hash /
+  Gemini stages in `checkAndSave`, or replace them with a spinner only.
+- **Trade visuals.** Trade and unit icons should come from the checklist JSON (content role), not be
+  hard-coded per trade, before electrician, mason and carpenter checklists arrive.

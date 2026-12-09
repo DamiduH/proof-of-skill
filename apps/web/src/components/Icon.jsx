@@ -3,6 +3,7 @@
 // Add an icon by adding one entry to PATHS; keep the same grid and stroke.
 const PATHS = {
   plus: <path d="M12 5v14M5 12h14" />,
+  minus: <path d="M5 12h14" />,
   close: <path d="M6 6l12 12M18 6L6 18" />,
   check: <path d="M5 12.5l4.5 4.5L19 7" />,
   'chevron-right': <path d="M9.5 6l6 6-6 6" />,

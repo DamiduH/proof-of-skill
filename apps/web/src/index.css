@@ -1,4 +1,4 @@
-/* Proof of Skill styles. Order matters: tokens → base → components.
+/* bluetick styles. Order matters: tokens → base → components.
    Design rules: apps/web/DESIGN.md. Live reference: /design in the running app. */
 @import './styles/tokens.css';
 @import './styles/base.css';

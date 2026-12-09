@@ -81,7 +81,7 @@ export default function DesignSystem() {
     <div className="ds">
       <header className="ds-head">
         <div className="ds-head-inner stack">
-          <div className="brandmark"><span className="mark"><Icon name="check" size={18} strokeWidth={3} /></span>Proof of Skill</div>
+          <div className="brandmark"><img className="brand-logo" src="/logo.png" alt="bluetick" width={118} height={26} /></div>
           <h1 style={{ fontSize: 'var(--text-3xl)', maxWidth: '18ch' }}>Design system</h1>
           <p className="lead" style={{ maxWidth: '60ch' }}>
             Blue, calm and certain. Built for electricians, masons, carpenters and cooks filming on their phones, and for
@@ -356,7 +356,7 @@ export default function DesignSystem() {
         <div className="ds-desk desk">
           <div className="shell">
             <aside className="sidebar">
-              <div className="brandmark"><span className="mark"><Icon name="check" size={18} strokeWidth={3} /></span>Proof of Skill</div>
+              <div className="brandmark"><img className="brand-logo" src="/logo.png" alt="bluetick" width={118} height={26} /></div>
               <label className="field"><span className="sr-only">Search candidates</span><input className="input" placeholder="Search candidates" /></label>
               <div className="segmented sm" role="group" aria-label="Filter"><button aria-pressed="true">Pending</button><button>All</button></div>
               <nav className="stack-sm" aria-label="Candidates">

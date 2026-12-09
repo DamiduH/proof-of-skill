@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth, signOut } from '../lib/auth'
 import { myClips, submitAll } from '../lib/clips'
-import { nextCriterion, totals } from '../lib/coverage'
+import { criterionStatus, nextCriterion, totals } from '../lib/coverage'
 import { checklist, filmable, findCriterion, instructionFor, t } from '../lib/checklist'
 import { itemDecision, openRetakes, RETAKE_UI, retakeHeading, reviewItems, rollup } from '../lib/review'
 import CoverageMeter from '../components/CoverageMeter'
@@ -10,15 +10,16 @@ import Icon from '../components/Icon'
 import LoadingScreen from '../components/LoadingScreen'
 import StatusPill from '../components/StatusPill'
 
-export default function Home({ profile }) {
+// `previewClips` (dev-only /preview/home): sample clips, nothing loaded or sent.
+export default function Home({ profile, previewClips = null }) {
   const { user, claims } = useAuth()
-  const [clips, setClips] = useState(null)
+  const [clips, setClips] = useState(previewClips)
   const [error, setError] = useState('')
   const [sending, setSending] = useState(false)
   const [showAllClips, setShowAllClips] = useState(false)
   const lang = profile.language || 'en'
 
-  const load = () => myClips(user.uid).then(setClips).catch((e) => setError(e.message))
+  const load = () => (previewClips ? Promise.resolve() : myClips(user.uid).then(setClips).catch((e) => setError(e.message)))
   useEffect(() => { load() }, [user.uid]) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!clips) {
@@ -34,9 +35,16 @@ export default function Home({ profile }) {
     )
   }
 
-  const next = nextCriterion(clips)
-  const instr = next && instructionFor(next, lang)
   const retakes = openRetakes(clips)
+  // A re-take request already asks for that criterion, so Next clip skips it (no duplicate card).
+  const retakeIds = new Set(retakes.map((r) => r.criterionId))
+  const firstNext = nextCriterion(clips)
+  const next = firstNext && retakeIds.has(firstNext.id)
+    ? filmable.find((c) => !retakeIds.has(c.id) && criterionStatus(c.id, clips) === 'missing')
+      || filmable.find((c) => !retakeIds.has(c.id) && criterionStatus(c.id, clips) === 'weak')
+      || null
+    : firstNext
+  const instr = next && instructionFor(next, lang)
   const hasApproved = clips.some((c) => reviewItems(c).some((i) => itemDecision(c, i.criterionId)?.status === 'approved'))
   const drafts = clips.filter((c) => c.status === 'draft').length
   const sum = totals(clips)
@@ -45,6 +53,7 @@ export default function Home({ profile }) {
   const visibleClips = showAllClips ? clips : clips.slice(0, 10)
 
   function send() {
+    if (previewClips) return
     setSending(true)
     submitAll(clips)
       .then(load)
@@ -52,142 +61,139 @@ export default function Home({ profile }) {
       .finally(() => setSending(false))
   }
 
+  const todoLeft = [sum.weak && `${sum.weak} to film again`, sum.missing && `${sum.missing} still to film`].filter(Boolean).join(' · ')
+
   return (
-    <main>
-      <header className="hero">
-        <div className="inner">
-          <div className="spread">
-            <span className="small grow" style={{ fontWeight: 'var(--weight-bold)' }} lang={lang}>
-              {t(checklist.trade.name, lang)} — NVQ {checklist.trade.nvq_level}
-            </span>
-            <div className="cluster" style={{ flexWrap: 'nowrap', flex: 'none' }}>
-              {claims.app_role === 'assessor' && <Link className="btn glass sm" to="/assessor">Assessor</Link>}
-              <button className="icon-btn" onClick={signOut} aria-label="Sign out"><Icon name="logout" size={20} /></button>
-            </div>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-5)', marginTop: 'var(--space-6)' }}>
-            <div className="ring" style={{ '--p': pct, '--size': '104px', '--thick': '10px' }} role="img" aria-label={`${pct}% covered`}>
-              <div><b style={{ fontSize: 'var(--text-xl)' }}>{pct}%</b></div>
-            </div>
-            <div className="stack-sm">
-              <h1 style={{ fontSize: 'var(--text-xl)' }}>{sum.covered} of {sum.total} shown</h1>
-              <p className="muted small">
-                {sum.weak ? `${sum.weak} to film again, ` : ''}{sum.missing} still to film
-              </p>
-            </div>
+    <main className="wash">
+      <div className="page with-tabbar">
+        <div className="home-top">
+          <img className="brand-logo" src="/logo.png" alt="bluetick" width={100} height={22} />
+          <div className="actions">
+            {claims.app_role === 'assessor' && <Link className="btn secondary sm" to="/assessor">Assessor</Link>}
+            <button className="icon-btn" onClick={signOut} aria-label="Sign out"><Icon name="logout" size={20} /></button>
           </div>
         </div>
-      </header>
 
-      <div className="sheet-over with-tabbar">
-        <div className="inner stack">
-          {retakes.map((r) => (
-            <section key={r.criterionId} className="banner warning">
-              <Icon name="retake" />
-              <div className="body">
-                <span className="eyebrow" style={{ color: 'var(--warning-text)' }} lang={lang}>
-                  {t(RETAKE_UI.title, lang)} ({r.criterionId})
-                </span>
-                <strong lang={lang}>{retakeHeading(r.criterion, lang)}</strong>
-                <div className="small">
-                  <span className="muted" lang={lang}>{t(RETAKE_UI.from, lang)}: </span>
+        <header className="home-head">
+          <p className="section-label" lang={lang}>{t(checklist.trade.name, lang)} · NVQ {checklist.trade.nvq_level}</p>
+          <h1 className="page-title num">{sum.covered} of {sum.total} <span className="accent">shown</span></h1>
+          <div className="meter" role="img" aria-label={`${sum.covered} covered, ${sum.weak} weak, ${sum.missing} missing`}>
+            <div className="meter-covered" style={{ width: `${pct}%` }} />
+            <div className="meter-weak" style={{ width: `${sum.total ? (sum.weak / sum.total) * 100 : 0}%` }} />
+          </div>
+          {todoLeft && <p className="form-hint num">{todoLeft}</p>}
+        </header>
+
+        <section className="home-section" aria-labelledby="todo-title">
+          <div className="head"><h2 id="todo-title" className="section-label">To do</h2></div>
+          <div className="todo">
+            {retakes.map((r) => (
+              <article key={r.criterionId} className="todo-card retake">
+                <span className="kicker" lang={lang}>{t(RETAKE_UI.title, lang)} · {r.criterionId}</span>
+                <span className="title" lang={lang}>{retakeHeading(r.criterion, lang)}</span>
+                <p className="text">
+                  <strong lang={lang}>{t(RETAKE_UI.from, lang)}: </strong>
                   <span lang={r.decision.workerLanguage || lang}>{r.decision.workerMessage || r.decision.reason}</span>
-                </div>
-                <Link className="btn" style={{ alignSelf: 'flex-start' }} to={`/record?c=${encodeURIComponent(r.criterionId)}`} lang={lang}>
-                  <Icon name="video" size={20} />{t(RETAKE_UI.button, lang)}
+                </p>
+                <Link className="btn dark" to={`/record?c=${encodeURIComponent(r.criterionId)}`} lang={lang}>
+                  <Icon name="retake" size={20} />{t(RETAKE_UI.button, lang)}
                 </Link>
-              </div>
-            </section>
-          ))}
+              </article>
+            ))}
 
-          {next ? (
-            <Link className="action-tile" to={`/record?c=${encodeURIComponent(next.id)}`}>
-              <span className="fab"><Icon name="video" size={34} /></span>
-              <span className="pill pill-info no-dot">Next clip, about {next.seconds} seconds</span>
-              <span className="title" lang={lang}>{instr.show}</span>
-              {instr.why && (
-                <span className="sub why-line" lang={lang}>
-                  <Icon name="mic" size={20} />
-                  <span>{instr.why}</span>
-                </span>
-              )}
-              <span className="btn lg" style={{ marginTop: 'var(--space-2)' }}>Film this</span>
-            </Link>
-          ) : (
-            <div className="banner success">
-              <Icon name="check" />
-              <div className="body"><strong>All filmable criteria covered</strong><span className="small">Send your clips to the assessor below.</span></div>
-            </div>
-          )}
-        </div>
-
-        <div className="inner">
-          <CoverageMeter clips={clips} lang={lang} />
-
-          <section aria-labelledby="clips-title">
-            <div className="spread" style={{ margin: 'var(--space-8) 0 var(--space-3)' }}>
-              <h2 id="clips-title" style={{ fontSize: 'var(--text-lg)' }}>Your clips</h2>
-              <span className="small muted num">{clips.length}</span>
-            </div>
-            {clips.length ? (
-              <ul className="rows">
-                {visibleClips.map((c) => {
-                  const crit = findCriterion(c.criterionId)
-                  const st = c.decision ? rollup(c) : c.status
-                  return (
-                    <li key={c.docId} className="row-item">
-                      <span className="icon-tile"><Icon name="video" /></span>
-                      <span className="body">
-                        <span className="title small" lang={lang}>{t(crit?.label, lang) || crit?.text || c.criterionId}</span>
-                        <span className="meta">{c.criterionId}</span>
-                      </span>
-                      <span className="trail"><StatusPill status={st} /></span>
-                    </li>
-                  )
-                })}
-              </ul>
+            {next ? (
+              <article className="todo-card">
+                <span className="kicker">Next clip · about {next.seconds} seconds</span>
+                <span className="title" lang={lang}>{instr.show}</span>
+                {instr.why && (
+                  <p className="text why" lang={lang}>
+                    <Icon name="mic" size={18} />
+                    <span>{instr.why}</span>
+                  </p>
+                )}
+                <Link className="btn dark block cta" to={`/record?c=${encodeURIComponent(next.id)}`}>
+                  <Icon name="video" size={22} />Film this
+                </Link>
+              </article>
             ) : (
-              <div className="tile empty">
-                <Icon name="video" size={28} />
-                <p className="small">Your clips will appear here after you film.</p>
-              </div>
+              <article className="todo-card">
+                <span className="kicker">All filmed</span>
+                <span className="title">Every filmable criterion has a clip.</span>
+                <p className="text">Send your clips to the assessor below.</p>
+              </article>
             )}
+          </div>
+        </section>
 
-            {clips.length > 10 && !showAllClips && (
-              <button type="button" className="btn secondary block" style={{ marginTop: 'var(--space-3)' }} onClick={() => setShowAllClips(true)}>
-                Show all {clips.length} clips
-              </button>
-            )}
+        <CoverageMeter clips={clips} lang={lang} />
 
-            <div className="stack-sm" style={{ marginTop: 'var(--space-5)' }}>
-              <button className="btn lg block" disabled={!drafts || sending} onClick={send}>
-                {sending ? <span className="spinner" aria-hidden="true" /> : <Icon name="send" size={20} />}
-                {sending ? 'Sending…' : drafts ? `Send ${drafts} clip${drafts === 1 ? '' : 's'} to assessor` : 'No new clips to send'}
-              </button>
-              <p className="xsmall muted" style={{ textAlign: 'center' }}>
-                Demo: this places your portfolio in our assessor queue. Real submission goes to VTA or NAITA.
-              </p>
+        <section className="home-section" aria-labelledby="clips-title">
+          <div className="head">
+            <h2 id="clips-title" className="section-label">Your clips</h2>
+            <span className="count">{clips.length}</span>
+          </div>
+          {clips.length ? (
+            <ul className="group-list">
+              {visibleClips.map((c) => {
+                const crit = findCriterion(c.criterionId)
+                const st = c.decision ? rollup(c) : c.status
+                return (
+                  <li key={c.docId} className="group-row">
+                    <span className="body">
+                      <span className="title" lang={lang}>{t(crit?.label, lang) || crit?.text || c.criterionId}</span>
+                      <span className="meta">{c.criterionId}</span>
+                    </span>
+                    <span className="trail"><StatusPill status={st} /></span>
+                  </li>
+                )
+              })}
+            </ul>
+          ) : (
+            <div className="todo-card">
+              <span className="text">Your clips will appear here after you film.</span>
             </div>
+          )}
+
+          {clips.length > 10 && !showAllClips && (
+            <button type="button" className="btn ghost block" style={{ marginTop: 'var(--space-2)' }} onClick={() => setShowAllClips(true)}>
+              Show all {clips.length} clips
+            </button>
+          )}
+
+          <div style={{ marginTop: 'var(--space-4)' }}>
+            <button className={`btn block cta ${next ? 'secondary' : 'dark'}`} disabled={!drafts || sending} onClick={send}>
+              {sending ? <span className="spinner" aria-hidden="true" /> : <Icon name="send" size={20} />}
+              {sending ? 'Sending…' : drafts ? `Send ${drafts} clip${drafts === 1 ? '' : 's'} to assessor` : 'No new clips to send'}
+            </button>
+            <p className="form-hint" style={{ textAlign: 'center' }}>
+              Demo: this places your portfolio in our assessor queue. Real submission goes to VTA or NAITA.
+            </p>
+          </div>
+        </section>
+
+        {hasApproved && (
+          <section className="home-section">
+            <ul className="group-list">
+              <li>
+                <Link className="group-row" to={`/export/${user.uid}`}>
+                  <Icon name="doc" size={22} />
+                  <span className="body">
+                    <span className="title">My portfolio</span>
+                    <span className="meta">Download your approved evidence (PDF)</span>
+                  </span>
+                  <span className="trail"><Icon name="chevron-right" size={20} /></span>
+                </Link>
+              </li>
+            </ul>
           </section>
+        )}
 
-          {hasApproved && (
-            <Link className="row-item" to={`/export/${user.uid}`} style={{ marginTop: 'var(--space-6)' }}>
-              <span className="icon-tile brand"><Icon name="doc" /></span>
-              <span className="body">
-                <span className="title">My portfolio</span>
-                <span className="meta">Download your approved evidence (PDF)</span>
-              </span>
-              <span className="trail"><Icon name="chevron-right" size={20} /></span>
-            </Link>
-          )}
-
-          {error && (
-            <div className="banner danger" role="alert" style={{ marginTop: 'var(--space-4)' }}>
-              <Icon name="alert" size={20} />
-              <div className="body small">{error}</div>
-            </div>
-          )}
-        </div>
+        {error && (
+          <div className="banner danger" role="alert" style={{ marginTop: 'var(--space-4)' }}>
+            <Icon name="alert" size={20} />
+            <div className="body small">{error}</div>
+          </div>
+        )}
       </div>
 
       <nav className="tabbar" aria-label="Main">

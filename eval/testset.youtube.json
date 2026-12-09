@@ -8,12 +8,12 @@
     "target": "M01.E1.PC2",
     "language": "en",
     "spoken_code": "6305",
-    "plan": "Full WHO handwash, edited between steps, towel closes the tap. No code is said (YouTube clip), so code_heard is false.",
+    "plan": "Full WHO handwash, edited between steps, towel closes the tap. No code is said (YouTube clip), so code_heard is false. Edited video, so the target can be partial at most (same rule as c06).",
     "expect": {
-      "code_heard": false,
       "usable": true,
+      "code_heard": false,
       "cut": true,
-      "strong": [
+      "partial": [
         "M01.E1.PC2"
       ]
     }
@@ -27,12 +27,12 @@
     "target": "M01.E1.PC2",
     "language": "en",
     "spoken_code": "3471",
-    "plan": "Nurse: watch off, sleeves up, soap, 7 steps, rinse, towel dries and closes tap. Edited. No code is said (YouTube clip), so code_heard is false.",
+    "plan": "Nurse: watch off, sleeves up, soap, 7 steps, rinse, towel dries and closes tap. Edited. No code is said (YouTube clip), so code_heard is false. Edited video, so the target can be partial at most (same rule as c06).",
     "expect": {
-      "code_heard": false,
       "usable": true,
+      "code_heard": false,
       "cut": true,
-      "strong": [
+      "partial": [
         "M01.E1.PC2"
       ]
     }
@@ -46,13 +46,13 @@
     "target": "M08.E2.PC1",
     "language": "en",
     "spoken_code": "7468",
-    "plan": "Fine julienne, julienne, batonnet, brunoise and dice, sizes named by narrator. Edited. No code is said (YouTube clip), so code_heard is false.",
+    "plan": "Fine julienne, julienne, batonnet, brunoise and dice, sizes named by narrator. Edited. No code is said (YouTube clip), so code_heard is false. Edited video, so the target can be partial at most (same rule as c06).",
     "expect": {
-      "code_heard": false,
       "usable": true,
+      "code_heard": false,
       "cut": true,
       "why_present": true,
-      "strong": [
+      "partial": [
         "M08.E2.PC1"
       ]
     }
@@ -68,8 +68,9 @@
     "spoken_code": "1791",
     "plan": "Julienne only (one cut) on potato. No code is said (YouTube clip), so code_heard is false.",
     "expect": {
-      "code_heard": false,
       "usable": true,
+      "code_heard": false,
+      "cut": true,
       "not_covered": [
         "M08.E2.PC1"
       ]
@@ -84,12 +85,13 @@
     "target": "M12.E3.PC1",
     "language": "en",
     "spoken_code": "2186",
-    "plan": "Explains mother sauces, makes roux, whisks in milk, simmers, seasons. Narrated. No code is said (YouTube clip), so code_heard is false.",
+    "plan": "Explains mother sauces, makes roux, whisks in milk, simmers, seasons. Narrated. No code is said (YouTube clip), so code_heard is false. Edited video, so the target can be partial at most (same rule as c06).",
     "expect": {
-      "code_heard": false,
       "usable": true,
+      "code_heard": false,
+      "cut": true,
       "why_present": true,
-      "strong": [
+      "partial": [
         "M12.E3.PC1"
       ]
     }
@@ -105,8 +107,8 @@
     "spoken_code": "9779",
     "plan": "Sri Lankan chicken curry with several 'cook 10 minutes' jump cuts, music only, no talk. No code is said (YouTube clip), so code_heard is false.",
     "expect": {
-      "code_heard": false,
       "usable": true,
+      "code_heard": false,
       "cut": true,
       "why_present": false,
       "not_covered": [
@@ -125,8 +127,8 @@
     "spoken_code": "2542",
     "plan": "Chef fillets a round fish along spine and ribs, cleans up the fillet. Narrated, few edits. No code is said (YouTube clip), so code_heard is false.",
     "expect": {
-      "code_heard": false,
       "usable": true,
+      "code_heard": false,
       "why_present": true,
       "strong": [
         "M08.E3.PC2"
@@ -142,11 +144,12 @@
     "target": "M08.E3.PC1",
     "language": "en",
     "spoken_code": "6991",
-    "plan": "Removes both legs and wing tips from a whole chicken. Narrated. No code is said (YouTube clip), so code_heard is false.",
+    "plan": "Removes both legs and wing tips from a whole chicken. Narrated. No code is said (YouTube clip), so code_heard is false. Edited video, so the target can be partial at most (same rule as c06).",
     "expect": {
-      "code_heard": false,
       "usable": true,
-      "strong": [
+      "code_heard": false,
+      "cut": true,
+      "partial": [
         "M08.E3.PC1"
       ]
     }
@@ -162,8 +165,8 @@
     "spoken_code": "1950",
     "plan": "Car oil change. Not cooking. No code is said (YouTube clip), so code_heard is false.",
     "expect": {
-      "code_heard": false,
       "usable": false,
+      "code_heard": false,
       "not_covered": [
         "M08.E1.PC1"
       ]
@@ -180,8 +183,9 @@
     "spoken_code": "9313",
     "plan": "Vinaigrette only, no salad prepared. No code is said (YouTube clip), so code_heard is false.",
     "expect": {
-      "code_heard": false,
       "usable": true,
+      "code_heard": false,
+      "cut": true,
       "not_covered": [
         "M11.E1.PC1"
       ]
@@ -196,10 +200,10 @@
     "target": "M02.E2.PC1",
     "language": "en",
     "spoken_code": "4517",
-    "plan": "Mostly animation and narration about cross-contamination rules; one short shot of bad practice. No code is said (YouTube clip), so code_heard is false.",
+    "plan": "Mostly animation and narration about cross-contamination rules; one short shot of bad practice. No code is said (YouTube clip), so code_heard is false. Animation and stock shots, no worker doing the task, so unusable.",
     "expect": {
+      "usable": false,
       "code_heard": false,
-      "usable": true,
       "not_covered": [
         "M02.E2.PC1"
       ]

@@ -36,6 +36,18 @@ export default function Record({ profile, preview = null }) {
   const devUpload = devUploadEnabled()
 
   useEffect(() => () => stopStream(streamRef.current), [])
+  // Free the local playback copy of a take when it is replaced or the screen closes.
+  const videoUrl = result?.videoUrl
+  useEffect(() => () => { if (videoUrl?.startsWith('blob:')) URL.revokeObjectURL(videoUrl) }, [videoUrl])
+  // Preview pages: a stand-in clip plays where the camera would be (dev server only).
+  const previewVideo = preview?.video
+  useEffect(() => {
+    const v = videoRef.current
+    if (!previewVideo || !v) return
+    v.src = previewVideo
+    v.loop = true
+    v.play().catch(() => {})
+  }, [previewVideo, phase])
 
   if (!criterion) {
     return (
@@ -156,7 +168,7 @@ export default function Record({ profile, preview = null }) {
       const { analysis, sha256, serverChecks } = await checkAndSave({
         take, blob, mimeType, durationSec, gpsArea, criterion, profile, uid: user.uid,
       })
-      setResult({ analysis, sha256, source: take.source, serverChecks })
+      setResult({ analysis, sha256, source: take.source, serverChecks, videoUrl: URL.createObjectURL(blob) })
       setPhase('result')
     } catch (e) {
       fail(e)
@@ -358,6 +370,12 @@ export default function Record({ profile, preview = null }) {
                 <span className="ic"><Icon name="shield" size={18} /></span>
                 <span><b>Recorded in the app.</b> The server received the same file this phone recorded.</span>
               </div>
+            )}
+
+            {result.videoUrl && (
+              <section className="rec-clip" aria-label="Your clip">
+                <video src={result.videoUrl} controls playsInline preload="metadata" />
+              </section>
             )}
 
             <section className="rec-analysis">

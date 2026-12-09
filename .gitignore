@@ -64,3 +64,6 @@ skills-lock.json
 .agents/skills/prototype/
 .agents/skills/remove-animations/
 .agents/skills/review-animations/
+
+# Local stand-in clip for the dev /preview pages (served by vite.config.js, never committed)
+dummy vid.mp4

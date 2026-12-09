@@ -8,6 +8,7 @@ import Home from './pages/Home'
 import Record from './pages/Record'
 import LoadingScreen from './components/LoadingScreen'
 const Assessor = lazy(() => import('./pages/Assessor'))
+const AssessorCandidate = lazy(() => import('./pages/AssessorCandidate'))
 const Export = lazy(() => import('./pages/Export'))
 const DesignSystem = lazy(() => import('./pages/DesignSystem'))
 // Dev-only screen previews; the build drops this import.
@@ -50,6 +51,7 @@ function Routed() {
       <Routes>
         <Route path="/setup" element={<Setup onSaved={setProfile} />} />
         <Route path="/assessor" element={<Assessor />} />
+        <Route path="/assessor/:uid" element={<AssessorCandidate />} />
         <Route path="/export/:uid" element={<Export />} />
         <Route path="/record" element={needsSetup ? <Navigate to="/setup" /> : <Record profile={profile} />} />
         <Route path="/" element={needsSetup ? <Navigate to="/setup" /> : <Home profile={profile} />} />

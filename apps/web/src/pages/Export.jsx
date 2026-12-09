@@ -13,33 +13,40 @@ import './Export.css'
 // (cover with candidate details, one evidence table per unit, assessor sign-off).
 // Rendered as HTML so Sinhala and Tamil are shaped by the browser, then captured
 // page by page into a PDF. A unit exports as soon as it has approved evidence.
-export default function Export() {
-  const { uid } = useParams()
+// `preview` (dev-only /preview/portfolio*): { uid, clips, profile } instead of loading from Firestore.
+export default function Export({ preview = null }) {
+  const params0 = useParams()
+  const uid = preview?.uid || params0.uid
   const [params, setParams] = useSearchParams()
   const { user, claims } = useAuth()
-  const [clips, setClips] = useState(null)
-  const [profile, setProfile] = useState(null)
+  const [clips, setClips] = useState(preview?.clips || null)
+  const [profile, setProfile] = useState(preview?.profile || null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [today] = useState(() => new Date())
   const sheetsRef = useRef(null)
-  const isAssessor = claims.app_role === 'assessor'
+  const isAssessor = Boolean(preview?.assessor) || claims.app_role === 'assessor'
   const onlyUnit = params.get('unit') || ''
 
   useEffect(() => {
+    if (preview) return
     submittedClipsFor(uid).then(setClips).catch((e) => setError(e.message))
     getProfile(uid).then(setProfile).catch(() => {})
-  }, [uid])
+  }, [uid]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const back = preview?.back || (isAssessor ? '/assessor' : '/')
 
   if (error) {
     return (
-      <main className="page stack">
-        <div className="topbar">
-          <Link className="icon-btn back" to={isAssessor ? '/assessor' : '/'} aria-label="Back"><Icon name="chevron-left" /></Link>
-        </div>
-        <div className="banner danger" role="alert">
-          <Icon name="alert" size={20} />
-          <div className="body small">{error}</div>
+      <main className="wash">
+        <div className="page">
+          <div className="topnav">
+            <Link className="icon-btn back" to={back} aria-label="Back"><Icon name="chevron-left" /></Link>
+          </div>
+          <div className="banner danger" role="alert" style={{ marginTop: 'var(--space-6)' }}>
+            <Icon name="alert" size={20} />
+            <div className="body small">{error}</div>
+          </div>
         </div>
       </main>
     )
@@ -75,50 +82,75 @@ export default function Export() {
     }
   }
 
+  const acceptedCount = units.reduce((n, u) => n + u.rows.length, 0)
+  const totalCount = units.reduce((n, u) => n + u.all.length, 0)
+
   return (
-    <main className="page wide export stack">
-      <div className="no-print stack">
-        <div className="topbar" style={{ marginBottom: 0 }}>
-          <div className="cluster" style={{ gap: 'var(--space-3)' }}>
-            <Link className="icon-btn back" to={isAssessor ? '/assessor' : '/'} aria-label="Back">
-              <Icon name="chevron-left" />
-            </Link>
-            <h1>Evidence portfolio</h1>
+    <main className="wash export">
+      <div className="page wide">
+        <div className="no-print">
+          <div className="topnav">
+            <Link className="icon-btn back" to={back} aria-label="Back"><Icon name="chevron-left" /></Link>
           </div>
-        </div>
-        {!units.length ? (
-          <div className="tile empty">
-            <Icon name="doc" size={28} />
-            <p className="small">No approved evidence yet. Units appear here once the assessor approves at least one item.</p>
-          </div>
-        ) : (
-          <div className="card spread wrap">
-            <label className="cluster" style={{ gap: 'var(--space-3)' }}>
-              <span className="small" style={{ fontWeight: 'var(--weight-bold)' }}>Units</span>
-              <select
-                className="select"
-                style={{ width: 'auto', minHeight: 'var(--control-md)' }}
-                value={onlyUnit}
-                onChange={(e) => setParams(e.target.value ? { unit: e.target.value } : {})}
-              >
-                <option value="">All approved units ({units.length})</option>
-                {units.map((u) => (
-                  <option key={u.unit.id} value={u.unit.id}>{u.unit.id} — {t(u.unit.title, 'en')}</option>
-                ))}
-              </select>
-            </label>
-            <div className="cluster">
-              <button type="button" className="btn" disabled={busy || !shown.length} onClick={download}>
-                {busy ? <span className="spinner" aria-hidden="true" /> : <Icon name="download" size={18} />}
-                {busy ? 'Making PDF…' : 'Download PDF'}
-              </button>
-              <button type="button" className="btn secondary" disabled={!shown.length} onClick={() => window.print()}>
-                Print
-              </button>
+
+          <header className="pf-head">
+            <p className="slot-kicker">{t(checklist.trade.name, 'en')} · NVQ {checklist.trade.nvq_level}</p>
+            <h1 className="page-title">Evidence <span className="accent">portfolio</span></h1>
+            <p className="page-lead">
+              {isAssessor ? 'Accepted evidence for this candidate, laid out for RPL.' : 'Clips your assessor accepted, laid out for your RPL assessment.'}
+            </p>
+          </header>
+
+          {!units.length ? (
+            <div className="pf-empty">
+              <span className="icon-orb" aria-hidden="true"><Icon name="doc" size={28} /></span>
+              <h2 className="rec-title">No accepted evidence yet</h2>
+              <p className="page-lead">Units appear here once the assessor accepts at least one clip.</p>
+              <Link className="btn dark cta" to={back}>{isAssessor ? 'Back to the desk' : 'Back to home'}</Link>
             </div>
-          </div>
-        )}
-      </div>
+          ) : (
+            <>
+              <div className="pf-stats">
+                <div><b>{acceptedCount}</b><span>criteria accepted</span></div>
+                <div><b>{units.length}</b><span>{units.length === 1 ? 'unit' : 'units'} with evidence</span></div>
+                <div><b>{totalCount - acceptedCount}</b><span>still to show</span></div>
+              </div>
+
+              <div className="pf-controls">
+                <label className="pf-field">
+                  <span className="section-label">Include</span>
+                  <select
+                    className="select"
+                    value={onlyUnit}
+                    onChange={(e) => setParams(e.target.value ? { unit: e.target.value } : {})}
+                  >
+                    <option value="">All accepted units ({units.length})</option>
+                    {units.map((u) => (
+                      <option key={u.unit.id} value={u.unit.id}>{u.unit.id} · {t(u.unit.title, 'en')}</option>
+                    ))}
+                  </select>
+                </label>
+                <div className="pf-actions">
+                  <button type="button" className="btn dark cta" disabled={busy || !shown.length} onClick={download}>
+                    {busy ? <span className="spinner" aria-hidden="true" /> : <Icon name="download" size={20} />}
+                    {busy ? 'Making PDF…' : 'Download PDF'}
+                  </button>
+                  <button type="button" className="btn secondary cta" disabled={!shown.length} onClick={() => window.print()}>
+                    Print
+                  </button>
+                </div>
+                <p className="form-hint">Pre-assessment evidence, not an NVQ certificate. The practical test and interview still apply.</p>
+              </div>
+
+              <div className="home-section pf-preview-head">
+                <div className="head">
+                  <h2 className="section-label">Preview</h2>
+                  <span className="count">{shown.length + 1} pages</span>
+                </div>
+              </div>
+            </>
+          )}
+        </div>
 
       {shown.length > 0 && (
         <div className="sheets" ref={sheetsRef}>
@@ -135,6 +167,7 @@ export default function Export() {
           ))}
         </div>
       )}
+      </div>
     </main>
   )
 }

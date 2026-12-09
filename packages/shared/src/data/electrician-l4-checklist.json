@@ -28,9 +28,14 @@
       {
         "title": "TVEC RPL guide",
         "url": "https://www.tvec.gov.lk/wp-content/uploads/2024/01/RPL_English.pdf"
+      },
+      {
+        "title": "PUCSL Electrician Licensing Scheme, final draft (Feb 2018): licence classes LEJ/LES/LEM tied to NVQ Level 3/4",
+        "url": "https://www.pucsl.gov.lk/wp-content/uploads/2018/06/Electrician-Licensing_Consultation-Comments-MR-TS-KR-15-Feb-2018.pdf"
       }
     ],
-    "what_works_today_note": "The Electrician checklist is a team draft based on TVEC's public NVQ Level 4 Electrician knowledge papers; it has not been checked against the official National Competency Standard."
+    "what_works_today_note": "The Electrician checklist is a team draft based on TVEC's public NVQ Level 4 Electrician knowledge papers; it has not been checked against the official National Competency Standard.",
+    "licensing_note": "PUCSL's licensing scheme makes NVQ the entry requirement: about NVQ Level 3 for a Junior Electrician licence (single-phase 30 A) and about NVQ Level 4 plus two years' practice for Senior (three-phase 60 A) and Master licences. An NVQ through RPL is the route for experienced electricians without certificates."
   },
   "translation_status": "Sinhala and Tamil text drafted; needs a native-speaker check. Technical words (RCD, MCB, DOL) are kept in English as electricians use them.",
   "coverage_rule": {
@@ -702,7 +707,7 @@
           "criteria": [
             {
               "id": "EL12.E1.PC1",
-              "text_en": "Explains the wiring regulations that apply (IEE/BS 7671 based practice used in Sri Lanka, CEB/LECO service connection rules) and the electrician licensing scheme.",
+              "text_en": "Explains the wiring regulations that apply (IEE/BS 7671 based practice used in Sri Lanka, CEB/LECO service connection rules) and the PUCSL electrician licence classes (Junior, Senior, Master) and what each may install.",
               "label": {
                 "si": "රෙගුලාසි සහ බලපත්‍ර",
                 "ta": "விதிமுறைகளும் உரிமமும்"

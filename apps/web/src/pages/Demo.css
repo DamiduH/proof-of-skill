@@ -51,3 +51,6 @@
 .ring-text strong { font-size: 2.2rem; line-height: 1; font-variant-numeric: tabular-nums; }
 .ring-text small { color: var(--muted); }
 @media (max-width: 560px) { .result-head { flex-direction: column; align-items: flex-start; } .clip-card { flex-direction: column; align-items: flex-start; } .clip-card video { max-width: 100%; width: 100%; } }
+
+.drop.drop-small { min-height: 120px; margin-top: 14px; padding: 12px; text-align: center; }
+.drop.drop-small .drop-icon { font-size: 1.6rem; }

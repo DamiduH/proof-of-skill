@@ -1,20 +1,63 @@
 import { useState } from 'react'
 import { signIn } from '../lib/auth'
 import { firebaseConfigured } from '../lib/firebase'
+import Icon from '../components/Icon'
+import GoogleMark from '../components/GoogleMark'
+import FilmingIllustration from '../components/FilmingIllustration'
 
 export default function SignIn() {
   const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  function start() {
+    setError('')
+    setBusy(true)
+    signIn()
+      .catch((e) => setError(e.message))
+      .finally(() => setBusy(false))
+  }
+
   return (
-    <main className="page center">
-      <h1>Proof of Skill</h1>
-      <p className="lead">Film your work. Build your NVQ evidence portfolio.</p>
-      <p className="muted">ඔබේ වැඩ පෙන්වන්න · உங்கள் வேலையைக் காட்டுங்கள்</p>
-      {!firebaseConfigured && <p className="warn">Firebase is not configured. Copy apps/web/.env.example to apps/web/.env.local and fill it in.</p>}
-      <button className="btn" onClick={() => signIn().catch((e) => setError(e.message))}>
-        Sign in with Google
-      </button>
-      {error && <p className="warn">{error}</p>}
-      <p className="muted small">Pre-assessment only. The NVQ assessor makes the decision.</p>
-    </main>
+    <div className="glow">
+      <main className="screen intro">
+        <img className="brand-logo rise" src="/logo.png" alt="bluetick" width={127} height={28} />
+
+        <div className="intro-head rise">
+          <h1 className="intro-title">
+            Your Skill
+            <span className="accent">On record</span>
+          </h1>
+          <p className="intro-sub">Film your work. Build your NVQ evidence portfolio.</p>
+          <p className="intro-langs">
+            <span lang="si">ඔබේ වැඩ පෙන්වන්න</span>
+            <span lang="ta">உங்கள் வேலையைக் காட்டுங்கள்</span>
+          </p>
+        </div>
+
+        <div className="intro-visual rise">
+          <FilmingIllustration />
+        </div>
+
+        <div className="bottom stack-sm rise">
+          {!firebaseConfigured && (
+            <div className="banner danger" role="alert">
+              <Icon name="alert" size={20} />
+              <div className="body small">Firebase is not configured. Copy apps/web/.env.example to apps/web/.env.local and fill it in.</div>
+            </div>
+          )}
+          {error && (
+            <div className="banner danger" role="alert">
+              <Icon name="alert" size={20} />
+              <div className="body small">{error}</div>
+            </div>
+          )}
+          <button className="btn dark block cta" onClick={start} disabled={busy}>
+            {busy ? <span className="spinner" aria-hidden="true" /> : <GoogleMark />}
+            {busy ? 'Opening Google…' : 'Continue with Google'}
+          </button>
+          <p className="fine">Pre-assessment only. The NVQ assessor makes the decision.</p>
+        </div>
+      </main>
+    </div>
   )
 }

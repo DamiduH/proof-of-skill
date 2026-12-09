@@ -1,71 +1,194 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useAuth } from '../lib/auth'
+import { signOut, useAuth } from '../lib/auth'
 import { saveProfile } from '../lib/clips'
 import { checklistFor, t, TRADES } from '../lib/checklist'
+import Icon from '../components/Icon'
+import TradeMark from '../components/TradeMark'
+
+const LANGUAGES = [
+  ['si', 'සිංහල', 'Sinhala'],
+  ['ta', 'தமிழ்', 'Tamil'],
+  ['en', 'English', 'English'],
+]
+
+const MAX_YEARS = 60
 
 // Step 0. The worker picks a trade (Cook or Electrician, NVQ L4); employer letter is captured but the Gemini
 // eligibility check is TODO (Antigravity): photo -> Gemini -> {employer, role, years, eligible}.
-export default function Setup({ onSaved }) {
+// `preview` (dev-only /preview/setup): validation runs, nothing is saved.
+export default function Setup({ onSaved, preview = false }) {
   const { user } = useAuth()
   const nav = useNavigate()
   const [language, setLanguage] = useState('si')
   const [trade, setTrade] = useState(TRADES[0].id)
   const checklist = checklistFor(trade)
   const role = t(checklist.trade.name, 'en').split(' (')[0].toLowerCase()
+  const aRole = `${/^[aeiou]/.test(role) ? 'an' : 'a'} ${role}`
   const [years, setYears] = useState('')
   const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+  const yearsRef = useRef(null)
+
+  const yearsNum = Number(years) || 0
+  const yearsMissing = Boolean(error) && !years.trim()
+
+  function bump(delta) {
+    const next = Math.min(MAX_YEARS, Math.max(0, Math.floor(yearsNum) + delta))
+    setYears(String(next))
+    if (error) setError('')
+  }
 
   async function save(e) {
     e.preventDefault()
+    if (!years.trim()) {
+      setError(`Enter how many years you have worked as ${aRole}.`)
+      yearsRef.current?.focus()
+      return
+    }
+    if (preview) return
     setSaving(true)
-    const profile = await saveProfile(user.uid, {
-      name: user.displayName || '',
-      trade: checklist.trade.id,
-      level: checklist.trade.nvq_level,
-      language,
-      yearsExperience: Number(years) || 0,
-      eligibility: { status: 'unchecked', method: 'employer-letter' },
-    })
-    onSaved?.(profile)
-    nav('/')
+    setError('')
+    try {
+      const profile = await saveProfile(user.uid, {
+        name: user.displayName || '',
+        trade: checklist.trade.id,
+        level: checklist.trade.nvq_level,
+        language,
+        yearsExperience: yearsNum,
+        eligibility: { status: 'unchecked', method: 'employer-letter' },
+      })
+      onSaved?.(profile)
+      nav('/')
+    } catch (err) {
+      setError(err.message || String(err))
+      setSaving(false)
+    }
   }
 
   return (
-    <main className="page">
-      <h1>Set up</h1>
-      <form className="card form" onSubmit={save}>
-        <label>
-          Trade
-          <select value={trade} onChange={(e) => setTrade(e.target.value)}>
-            {TRADES.map((tr) => (
-              <option key={tr.id} value={tr.id}>{`${t(tr.name, language)} · NVQ Level ${tr.nvq_level}`}</option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Language
-          <select value={language} onChange={(e) => setLanguage(e.target.value)}>
-            <option value="si">සිංහල</option>
-            <option value="ta">தமிழ்</option>
-            <option value="en">English</option>
-          </select>
-        </label>
-        <label>
-          Years working as {/^[aeiou]/.test(role) ? 'an' : 'a'} {role}
-          <input type="number" min="0" step="0.5" value={years} onChange={(e) => setYears(e.target.value)} required />
-        </label>
-        <p className="muted small">
-          Level 4 needs 4 years of direct experience, or 2 years after Level 2 or 3, and you must be working as {/^[aeiou]/.test(role) ? 'an' : 'a'} {role} now.
-        </p>
-        <fieldset disabled>
-          <legend>Employer letter (coming soon)</legend>
-          <p className="muted small">You will photograph a letter from your employer and we check it.</p>
-        </fieldset>
-        <button className="btn" disabled={saving}>
-          {saving ? 'Saving…' : 'Continue'}
-        </button>
-      </form>
-    </main>
+    <div className="wash">
+      <main className="page form-page">
+        <form className="cascade" onSubmit={save} noValidate>
+          <div className="topnav">
+            {/* Back to Sign in: nothing is saved yet, so signing out is the way back
+                (e.g. the worker picked the wrong Google account). */}
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={() => { nav('/', { replace: true }); signOut() }}
+              aria-label="Back to sign in"
+            >
+              <Icon name="chevron-left" />
+            </button>
+          </div>
+
+          <header style={{ marginTop: 'var(--space-8)' }}>
+            <h1 className="page-title">
+              About <span className="accent">your work</span>
+            </h1>
+            <p className="page-lead">This takes a minute. You can film your first clip right after.</p>
+          </header>
+
+          <div className="stack-lg" style={{ marginTop: 'var(--space-10)' }}>
+            <section>
+              <span className="section-label" id="lang-label">Language</span>
+              <div className="choices" role="group" aria-labelledby="lang-label">
+                {LANGUAGES.map(([code, native, english]) => (
+                  <button key={code} type="button" className="choice" aria-pressed={language === code} onClick={() => setLanguage(code)}>
+                    <span className="native" lang={code}>{native}</span>
+                    {code !== 'en' && <span className="en">{english}</span>}
+                  </button>
+                ))}
+              </div>
+            </section>
+
+            <section>
+              <span className="section-label">Your trade</span>
+              <div className="stack-sm" role="group" aria-label="Your trade">
+                {TRADES.map((tr) => (
+                  <button
+                    key={tr.id}
+                    type="button"
+                    className="trade-card trade-pick"
+                    aria-pressed={trade === tr.id}
+                    onClick={() => setTrade(tr.id)}
+                  >
+                    <TradeMark trade={tr.id} />
+                    <span className="grow">
+                      <span className="name" lang={language}>{t(tr.name, language)}</span>
+                      <span className="meta">NVQ Level {tr.nvq_level}</span>
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </section>
+
+
+            <section>
+              <label className="section-label" htmlFor="years">Years as {aRole}</label>
+              <div className="stepper" aria-invalid={yearsMissing}>
+                <button type="button" onClick={() => bump(-1)} disabled={yearsNum <= 0} aria-label="One year less">
+                  <Icon name="minus" size={26} />
+                </button>
+                <div className="value">
+                  <input
+                    id="years"
+                    ref={yearsRef}
+                    name="yearsExperience"
+                    type="number"
+                    inputMode="decimal"
+                    autoComplete="off"
+                    min="0"
+                    max={MAX_YEARS}
+                    step="0.5"
+                    placeholder="0"
+                    value={years}
+                    aria-invalid={yearsMissing}
+                    aria-describedby="years-hint"
+                    onChange={(e) => { setYears(e.target.value); if (error) setError('') }}
+                    required
+                  />
+                  <span className="unit" aria-hidden="true">{yearsNum === 1 ? 'year' : 'years'}</span>
+                </div>
+                <button type="button" onClick={() => bump(1)} disabled={yearsNum >= MAX_YEARS} aria-label="One year more">
+                  <Icon name="plus" size={26} />
+                </button>
+              </div>
+              <p id="years-hint" className="form-hint">
+                For Level 4 you must be working as {aRole} now, with 4 years of direct experience (or 2 years after Level 2 or 3).
+              </p>
+            </section>
+
+            <section>
+              <span className="section-label">Employer letter</span>
+              <div className="row-item is-disabled">
+                <span className="icon-tile neutral"><Icon name="camera" /></span>
+                <span className="body">
+                  <span className="title">Photograph your letter</span>
+                  <span className="meta">A letter from your employer. You can skip this for now.</span>
+                </span>
+                <span className="pill pill-neutral no-dot">Soon</span>
+              </div>
+            </section>
+
+            {error && (
+              <div className="banner danger" role="alert" aria-live="polite">
+                <Icon name="alert" size={20} />
+                <div className="body small">{error}</div>
+              </div>
+            )}
+          </div>
+
+          <div className="sticky-cta">
+            <button className="btn dark block cta" disabled={saving}>
+              {saving && <span className="spinner" aria-hidden="true" />}
+              {saving ? 'Saving…' : 'Save and see my tasks'}
+              {!saving && <Icon name="chevron-right" size={22} />}
+            </button>
+          </div>
+        </form>
+      </main>
+    </div>
   )
 }

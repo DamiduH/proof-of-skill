@@ -6,6 +6,7 @@ import { nextCriterion } from '../lib/coverage'
 import { findCriterion, instructionFor, setActiveTrade, t } from '../lib/checklist'
 import { itemDecision, openRetakes, RETAKE_UI, retakeHeading, reviewItems, rollup } from '../lib/review'
 import CoverageMeter from '../components/CoverageMeter'
+import { devUploadEnabled } from '../lib/integrity'
 
 export default function Home({ profile }) {
   const { user, claims } = useAuth()
@@ -30,6 +31,7 @@ export default function Home({ profile }) {
       <header className="row">
         <h1>Proof of Skill</h1>
         <div className="row gap">
+          {devUploadEnabled() && <Link to="/demo">Demo</Link>}
           {claims.app_role === 'assessor' && <Link to="/assessor">Assessor</Link>}
           <button className="link" onClick={signOut}>Sign out</button>
         </div>

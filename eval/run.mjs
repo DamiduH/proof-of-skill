@@ -232,7 +232,7 @@ function validate(l, i) {
   if (l.language && !['si', 'ta', 'en'].includes(l.language)) out.push(`${where}: language must be si, ta or en`)
   const e = l.expect || {}
   if (!Object.keys(e).length) out.push(`${where}: expect is empty`)
-  for (const id of [...(e.strong || []), ...(e.partial || []), ...(e.not_covered || []), ...Object.keys(e.when || {})])
+  for (const id of [...(e.strong || []), ...(e.partial || []), ...(e.not_covered || []), ...(e.recognised || []), ...(e.not_recognised || []), ...Object.keys(e.when || {})])
     if (!byId.has(id)) out.push(`${where}: ${id} is not a criterion id`)
   for (const [id, span] of Object.entries(e.when || {}))
     if (!Array.isArray(span) || span.length !== 2) out.push(`${where}: when.${id} must be ["mm:ss", "mm:ss"]`)

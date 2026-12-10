@@ -4,7 +4,7 @@ import { useAuth } from '../lib/auth'
 import { findCriterion, instructionFor } from '../lib/checklist'
 import { checkAndSave, startTake, takeUsable } from '../lib/evidence'
 import { MAX_INLINE_BYTES, MAX_SECONDS, openCamera, startRecording, stopStream } from '../lib/recorder'
-import { cameraSupported, getCoarseLocation, inAppBrowser } from '../lib/integrity'
+import { cameraSupported, devUploadEnabled, getCoarseLocation, inAppBrowser } from '../lib/integrity'
 import AnalysisView from '../components/AnalysisView'
 import Icon from '../components/Icon'
 
@@ -33,7 +33,6 @@ export default function Record({ profile, preview = null }) {
   const [facing, setFacing] = useState('environment')
   const [takeReady, setTakeReady] = useState(!!preview)
   const [copied, setCopied] = useState(false)
-  const [drag, setDrag] = useState(false)
 
   useEffect(() => () => stopStream(streamRef.current), [])
   // Free the local playback copy of a take when it is replaced or the screen closes.
@@ -187,7 +186,8 @@ export default function Record({ profile, preview = null }) {
     openPreview(m)
   }
 
-  // Upload a saved video instead of filming. Always marked "Uploaded: not verified".
+  // Hidden developer switch (?dev=1): upload a saved test clip. Always marked "Uploaded: not verified".
+  const devUpload = devUploadEnabled()
   async function onUpload(file) {
     if (!file) return
     if (!file.type.startsWith('video/')) return fail(new Error('That is not a video file.'))
@@ -313,16 +313,12 @@ export default function Record({ profile, preview = null }) {
                 <div className="body small">{error}</div>
               </div>
             )}
-            <label
-              className={`upload-drop ${drag ? 'over' : ''}`}
-              onDragOver={(e) => { e.preventDefault(); setDrag(true) }}
-              onDragLeave={() => setDrag(false)}
-              onDrop={(e) => { e.preventDefault(); setDrag(false); onUpload(e.dataTransfer.files?.[0]) }}
-            >
-              <strong>Upload a video instead</strong>
-              <span className="small">Drop a file here or tap to choose. Uploaded videos are marked “not verified”.</span>
-              <input type="file" accept="video/*" hidden onChange={(e) => onUpload(e.target.files?.[0])} />
-            </label>
+            {devUpload && (
+              <label className="dev-upload">
+                DEV: upload test clip (not verified)
+                <input type="file" accept="video/*" onChange={(e) => onUpload(e.target.files?.[0])} />
+              </label>
+            )}
 
             <div className="sticky-cta">
               <button type="button" className="btn dark block cta" onClick={() => openPreview()}>

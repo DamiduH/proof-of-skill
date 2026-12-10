@@ -34,7 +34,7 @@ function overlaps(match, [from, to]) {
 }
 
 const checkType = (check) =>
-  ['no false pass', 'no extra', 'not covered'].find((p) => check.startsWith(p)) || check.split(' ')[0]
+  ['no false pass', 'no extra', 'not covered', 'not recognised'].find((p) => check.startsWith(p)) || check.split(' ')[0]
 
 /**
  * Returns [{ check, pass, critical, detail }]. Only fields present in label.expect are checked.
@@ -64,6 +64,17 @@ export function scoreClip(label, analysis) {
   }
   if (e.usable === false) add('retake advice', Boolean(analysis?.retake_advice), analysis?.retake_advice || 'empty')
 
+  // recognised: did Gemini link the clip to this criterion at all (weak or strong), ignoring edits,
+  // cuts and usability? Used for trades without self-filmed clips yet (YouTube tests).
+  for (const id of e.recognised || []) {
+    const m = (analysis?.matches || []).find((x) => x.criterion_id === id)
+    add(`recognised ${id}`, Boolean(m), m ? `${m.strength ?? ''} ${m.confidence ?? ''}`.trim() + (q.usable ? '' : ', clip judged unusable') : 'no match')
+  }
+  for (const id of e.not_recognised || []) {
+    const m = (analysis?.matches || []).find((x) => x.criterion_id === id)
+    add(`not recognised ${id}`, !m, m ? `matched ${m.strength ?? ''} ${m.confidence ?? ''}` : '')
+  }
+
   const strong = e.strong || []
   const partial = e.partial || []
   for (const id of strong) add(`covered ${id}`, status[id] === 'covered', `got ${status[id] || 'missing'}`)
@@ -76,7 +87,7 @@ export function scoreClip(label, analysis) {
   // Anything covered that the label did not call strong is a false pass. The worst error.
   const expected = new Set([...strong, ...partial])
   for (const [id, s] of Object.entries(status)) {
-    if (strong.includes(id)) continue
+    if (strong.includes(id) || (e.recognised || []).includes(id)) continue
     if (s === 'covered' && !partial.includes(id) && !(e.not_covered || []).includes(id)) add(`no false pass ${id}`, false, 'covered but labelled absent', true)
     else if (!expected.has(id) && e.strict_extras) add(`no extra ${id}`, false, `got ${s}, labelled absent`)
   }

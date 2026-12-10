@@ -1201,3 +1201,20 @@ button.stamp:active:not(:disabled), button.timestamp:active:not(:disabled) { tra
   }
   .arc-gauge line.covered, .arc-gauge line.weak { animation: none; }
 }
+
+/* Trade picker on Setup: trade cards as toggle buttons (same pressed look as .choice). */
+.trade-pick { width: 100%; border: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.trade-pick[aria-pressed="true"] { background: var(--gray-900); color: var(--text-on-brand); }
+.trade-pick[aria-pressed="true"] .trade-mark { color: var(--text-on-brand); }
+.trade-pick[aria-pressed="true"] .meta { color: var(--hero-muted); }
+@media (hover: hover) and (pointer: fine) { .trade-pick:not([aria-pressed="true"]):hover { background: var(--surface-hover); } }
+
+/* Record: upload a saved video (any user; result is labelled "Uploaded: not verified"). */
+.upload-drop {
+  display: flex; flex-direction: column; align-items: center; gap: var(--space-1); text-align: center;
+  margin-top: var(--space-4); padding: var(--space-5) var(--space-4);
+  border: 1.5px dashed var(--border-strong, var(--text-muted)); border-radius: var(--radius-lg);
+  color: var(--text-muted); cursor: pointer; transition: background .15s, border-color .15s;
+}
+.upload-drop strong { color: var(--text); }
+.upload-drop.over, .upload-drop:hover { background: var(--surface-hover); border-color: var(--text); }

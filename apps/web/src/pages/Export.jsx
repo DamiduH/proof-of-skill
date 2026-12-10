@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
 import { getProfile, submittedClipsFor } from '../lib/clips'
-import { checklist, t, unitCriteria } from '../lib/checklist'
+import { checklistFor, t, unitCriteria } from '../lib/checklist'
 import { LANGUAGE_NAMES } from '../lib/gemini'
 import { approvedByCriterion } from '../lib/review'
 import { downloadSheetsAsPdf } from '../lib/portfolioPdf'
@@ -20,7 +20,7 @@ export default function Export({ preview = null }) {
   const [params, setParams] = useSearchParams()
   const { user, claims } = useAuth()
   const [clips, setClips] = useState(preview?.clips || null)
-  const [profile, setProfile] = useState(preview?.profile || null)
+  const [profile, setProfile] = useState(preview ? preview.profile || null : undefined)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [today] = useState(() => new Date())
@@ -31,7 +31,7 @@ export default function Export({ preview = null }) {
   useEffect(() => {
     if (preview) return
     submittedClipsFor(uid).then(setClips).catch((e) => setError(e.message))
-    getProfile(uid).then(setProfile).catch(() => {})
+    getProfile(uid).then(setProfile).catch(() => setProfile(null))
   }, [uid]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const back = preview?.back || (isAssessor ? '/assessor' : '/')
@@ -52,7 +52,7 @@ export default function Export({ preview = null }) {
     )
   }
 
-  if (!clips) {
+  if (!clips || profile === undefined) {
     return (
       <main className="page wide stack" aria-busy="true" aria-label="Loading evidence portfolio">
         <div className="skeleton" style={{ height: 48, width: 240 }} />
@@ -62,6 +62,7 @@ export default function Export({ preview = null }) {
     )
   }
 
+  const checklist = checklistFor(profile?.trade) // the candidate's own trade
   const units = checklist.units
     .map((u) => ({ unit: u, rows: approvedByCriterion(clips, u.id), all: unitCriteria(u.id) }))
     .filter((u) => u.rows.length)
@@ -186,6 +187,7 @@ const fmtDate = (d) => (d ? d.toLocaleDateString('en-GB', { day: '2-digit', mont
 const tsDate = (ts) => (ts?.toDate ? ts.toDate() : null)
 
 function Cover({ profile, uid, units, portfolioId, today, lang }) {
+  const checklist = checklistFor(profile?.trade)
   const accepted = units.reduce((n, u) => n + u.rows.length, 0)
   const total = units.reduce((n, u) => n + u.all.length, 0)
   return (

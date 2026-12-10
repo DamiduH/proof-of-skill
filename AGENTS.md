@@ -17,7 +17,7 @@ npm workspaces monorepo. Read README.md → Architecture first.
 - Prompt changes: add a file in `packages/shared/src/prompt-versions/`, score it with `npm run eval`, adopt it only with a better score and 0 false passes.
 - The checklist JSON (`packages/shared/src/data/cook-l4-checklist.json`) is owned by the content role. Read it through `@pos/shared` / `apps/web/src/lib/checklist.js`; don't hard-code criteria. `packages/shared/test` checks its ids and translations.
 - New API routes get a test in `apps/api/test` using the fakes in `test/fakes.ts`.
-- Never weaken integrity: no gallery picker outside the dev switch, uploads always "Uploaded: not verified", hash wording "unchanged since recorded in the app", coarse location only, `serverVerified`/`serverChecks` written by the API only (Firestore rules enforce it).
+- Never weaken integrity: uploads (Record screen) always "Uploaded: not verified", hash wording "unchanged since recorded in the app", coarse location only, `serverVerified`/`serverChecks` written by the API only (Firestore rules enforce it).
 - UI follows the design system in `apps/web/DESIGN.md` (tokens in `apps/web/src/styles/tokens.css`, live reference at `/design`). Use its tokens and classes; no raw hex colours, no UI library. Worker screens are phone-first; assessor screens use `.desk` and are built for a PC.
 - `npm run check` (lint, typecheck, tests, build) must pass before merging.
 

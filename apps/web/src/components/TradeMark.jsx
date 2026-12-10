@@ -16,6 +16,18 @@ const MARKS = {
       <path d="M44 27.5 L46.2 24" />
     </>
   ),
+  electrician: (
+    <>
+      <path d="M36 4 L22.5 25.5 L32 25.8" />
+      <path d="M33.5 27 L27.5 44" />
+      <path d="M29.5 41.5 L43.5 19.8 L35 19.5" />
+      <path d="M36.8 17.6 L38.2 6" />
+      <path d="M12 14 L17 18" />
+      <path d="M10 26 L16.5 26" />
+      <path d="M52 14 L47 18" />
+      <path d="M54 26 L48 26" />
+    </>
+  ),
 }
 
 export default function TradeMark({ trade, size = 48 }) {

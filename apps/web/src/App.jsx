@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { AuthProvider, useAuth } from './lib/auth'
 import { getProfile } from './lib/clips'
+import { setActiveTrade } from './lib/checklist'
 import SignIn from './pages/SignIn'
 import Setup from './pages/Setup'
 import Home from './pages/Home'
@@ -10,6 +11,7 @@ import LoadingScreen from './components/LoadingScreen'
 const Assessor = lazy(() => import('./pages/Assessor'))
 const AssessorCandidate = lazy(() => import('./pages/AssessorCandidate'))
 const Export = lazy(() => import('./pages/Export'))
+const Demo = lazy(() => import('./pages/Demo'))
 const DesignSystem = lazy(() => import('./pages/DesignSystem'))
 // Dev-only screen previews; the build drops this import.
 const Preview = import.meta.env.DEV ? lazy(() => import('./pages/Preview')) : null
@@ -46,6 +48,7 @@ function Routed() {
 
   const setProfile = (p) => setLoaded({ uid: user.uid, profile: p })
   const needsSetup = !profile
+  setActiveTrade(profile?.trade)
   return (
     <Suspense fallback={<LoadingScreen />}>
       <Routes>
@@ -53,6 +56,7 @@ function Routed() {
         <Route path="/assessor" element={<Assessor />} />
         <Route path="/assessor/:uid" element={<AssessorCandidate />} />
         <Route path="/export/:uid" element={<Export />} />
+        <Route path="/demo" element={needsSetup ? <Navigate to="/setup" /> : <Demo profile={profile} />} />
         <Route path="/record" element={needsSetup ? <Navigate to="/setup" /> : <Record profile={profile} />} />
         <Route path="/" element={needsSetup ? <Navigate to="/setup" /> : <Home profile={profile} />} />
         <Route path="*" element={<Navigate to="/" />} />

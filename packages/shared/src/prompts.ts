@@ -2,10 +2,13 @@
 // prompts/clip-analysis-vN.md at the repo root. The app uses PROMPT_VERSION; eval/run.mjs can run any.
 import clipAnalysisV1 from './prompt-versions/clip-analysis-v1.ts'
 import clipAnalysisV2 from './prompt-versions/clip-analysis-v2.ts'
+import clipAnalysisV3 from './prompt-versions/clip-analysis-v3.ts'
 import { instructionFor, t } from './checklist-core.ts'
+import { checklistFor } from './checklist.ts'
 import type { Checklist, Criterion, Lang } from './types.ts'
 
 export interface ClipPromptArgs {
+  tradeId?: string
   tradeName: string
   level: number
   show: string
@@ -19,9 +22,10 @@ export interface ClipPromptArgs {
 export const CLIP_PROMPTS: Record<string, (args: ClipPromptArgs) => string> = {
   'clip-analysis-v1': clipAnalysisV1,
   'clip-analysis-v2': clipAnalysisV2,
+  'clip-analysis-v3': clipAnalysisV3,
 }
 
-export const PROMPT_VERSION = 'clip-analysis-v2'
+export const PROMPT_VERSION = 'clip-analysis-v3'
 
 /** The prompt text for one clip. The video part goes BEFORE this text in the request. */
 export function clipAnalysisPrompt(args: ClipPromptArgs, version: string = PROMPT_VERSION): string {
@@ -51,9 +55,12 @@ export function clipPromptArgs({
   language?: string | null
 }): ClipPromptArgs {
   const { show, why } = instructionFor(criterion, 'en')
+  // The criterion's own trade wins, so callers that pass the default checklist still get the right one.
+  const own = criterion.tradeId ? checklistFor(criterion.tradeId) : checklist
   return {
-    tradeName: t(checklist.trade.name, 'en'),
-    level: checklist.trade.nvq_level,
+    tradeId: own.trade.id,
+    tradeName: t(own.trade.name, 'en'),
+    level: own.trade.nvq_level,
     show,
     why,
     spokenCode,

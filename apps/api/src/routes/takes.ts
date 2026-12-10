@@ -67,7 +67,7 @@ takeRoutes.post('/', async (c) => {
     criterionId: criterion.id,
     unitId: criterion.unitId,
     source: body.source,
-    // Uploaded videos get no code: they are never treated as verified.
+    // Uploaded videos (dev switch only) get no code: they are never treated as verified.
     spokenCode: body.source === 'in-app' ? makeSpokenCode() : 'n/a',
     issuedAt,
     expiresAt: new Date(issuedAt.getTime() + CODE_TTL_SECONDS * 1000),

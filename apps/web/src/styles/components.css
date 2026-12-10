@@ -159,6 +159,23 @@
 
 /* Glow: the soft blue light at the bottom of the sign-in screen. */
 .glow { background: var(--gradient-glow), var(--bg); }
+/* Sign in on phones: the background gradient drifts slowly. A fixed layer moved with transform,
+   so it costs no repaints. Laptops use the panel's own drift instead. */
+@media (max-width: 1023px) {
+  .glow:has(> .intro) { position: relative; isolation: isolate; overflow: clip; background: var(--bg); }
+  .glow:has(> .intro)::before {
+    content: ""; position: fixed; inset: -15%; z-index: -1; pointer-events: none;
+    background: var(--gradient-glow); will-change: transform;
+    animation: pos-drift 22s ease-in-out infinite alternate;
+  }
+}
+@keyframes pos-drift {
+  0% { transform: translate3d(-3%, -2%, 0) rotate(-3deg) scale(1); }
+  100% { transform: translate3d(3%, 2%, 0) rotate(3deg) scale(1.06); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .glow:has(> .intro)::before, .intro-visual::before, .setup-aside::before { animation: none; }
+}
 
 /* Full-height screen with content top and actions pinned to the bottom (sign in, empty states). */
 .screen {
@@ -189,11 +206,55 @@
   -webkit-mask-image: linear-gradient(to bottom, black 62%, transparent 100%);
   mask-image: linear-gradient(to bottom, black 62%, transparent 100%);
 }
-.intro-visual .illo { width: clamp(200px, 60vw, 260px); height: auto; flex: none; }
+.intro-visual .illo-frame { width: clamp(200px, 60vw, 260px); }
+/* The phone: body (SVG), a muted video on its screen, then the camera UI (SVG) on top. */
+.illo-frame { position: relative; display: block; flex: none; aspect-ratio: 280 / 520; }
+.illo-frame > .illo { position: absolute; inset: 0; width: 100%; height: 100%; }
+.illo-video {
+  position: absolute; left: 4.2857%; top: 2.3077%; width: 91.4286%; height: 95.3846%;
+  border-radius: 14.84% / 7.66%; object-fit: cover; background: transparent;
+}
 .intro > .bottom { margin-top: 0; padding-top: 0; flex: none; }
 .intro .btn.cta { gap: var(--space-3); }
-.intro .btn.cta .g-mark { width: 22px; height: 22px; }
-.intro .fine { margin-top: var(--space-3); font-size: var(--text-xs); color: var(--text-muted); }
+/* "Start my portfolio": a white arrow circle at the end, and one light sweep after the entrance. */
+.intro .start-btn {
+  position: relative; overflow: hidden; isolation: isolate; padding-inline: 56px;
+  transition: transform var(--dur-press) var(--ease-out), box-shadow var(--dur-fast) ease, filter var(--dur-fast) ease;
+}
+.intro .start-btn .go {
+  position: absolute; right: 10px; top: 50%; translate: 0 -50%;
+  width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--text-on-brand); color: var(--gray-900);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.intro .start-btn::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(105deg, transparent 30%, var(--sheen) 50%, transparent 70%);
+  transform: translateX(-110%);
+  animation: pos-sheen 900ms var(--ease-out) 900ms 1 both;
+}
+.intro .start-btn:disabled::after { display: none; }
+@keyframes pos-sheen { from { transform: translateX(-110%); } to { transform: translateX(110%); } }
+@media (hover: hover) and (pointer: fine) and (max-width: 1023px) {
+  .intro .start-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+  .intro .start-btn:hover:not(:disabled) .go { transform: translateX(3px); }
+}
+.intro .start-btn:active:not(:disabled) { transform: scale(0.97); }
+.intro .start-btn:focus-visible { box-shadow: var(--focus-ring); }
+@media (prefers-reduced-motion: reduce) { .intro .start-btn::after { animation: none; display: none; } }
+.intro .signin-note { margin-top: var(--space-3); font-size: var(--text-xs); line-height: 1.4; color: var(--text-muted); text-wrap: balance; }
+.intro .signin-note .g-mark { display: inline-block; width: 14px; height: 14px; margin-right: 6px; vertical-align: -2px; }
+.intro .fine { margin-top: var(--space-2); font-size: var(--text-xs); color: var(--text-muted); }
+.intro .start-btn .lbl-desk { display: none; }
+@media (max-width: 1023px) { .intro .fine { display: none; } } /* phones: one short line under the button */
+/* Laptops keep the plain "Continue with Google" button: no arrow, no sweep, no note. */
+@media (min-width: 1024px) {
+  .intro .start-btn { padding-inline: var(--space-6); }
+  .intro .start-btn .lbl-phone, .intro .signin-note, .intro .start-btn::after { display: none; }
+  .intro .start-btn .lbl-desk { display: inline-flex; align-items: center; gap: var(--space-3); }
+  .intro .start-btn .g-mark { width: 22px; height: 22px; }
+  .intro .fine { margin-top: var(--space-3); }
+}
 .intro .banner { text-align: left; }
 
 /* First-visit entrance: one fade-up per block, short and uneven so it reads as one motion. */
@@ -229,6 +290,36 @@
 .trade-card .trade-mark { flex: none; color: var(--text); }
 .trade-card .name { display: block; font-size: var(--form-value); font-weight: var(--weight-bold); line-height: 1.3; }
 .trade-card .meta { display: block; margin-top: 2px; font-size: var(--text-xs); font-weight: var(--weight-medium); color: var(--text-muted); }
+/* Trade dropdown (TradeSelect.jsx): the field looks like the trade card; the list opens
+   as a white popover under it, one row per trade, the chosen one tinted with a tick. */
+.trade-select { position: relative; }
+.trade-trigger { width: 100%; min-height: 72px; border: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.trade-trigger .chev { flex: none; color: var(--text-muted); transition: transform var(--dur-fast) var(--ease-out); }
+.trade-select[data-open] .chev { transform: rotate(180deg); }
+.trade-trigger:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: var(--radius-lg); }
+.trade-trigger:active { transform: scale(0.985); }
+@media (hover: hover) and (pointer: fine) { .trade-trigger:hover { background: var(--surface-hover); } }
+.trade-menu {
+  position: absolute; z-index: 10; top: calc(100% + 8px); left: 0; right: 0;
+  margin: 0; padding: var(--space-2); list-style: none;
+  display: flex; flex-direction: column; gap: var(--space-1);
+  border-radius: var(--radius-lg); background: var(--surface-raised); box-shadow: var(--shadow-lg), 0 0 0 1px var(--border);
+  transform-origin: top center; animation: pos-menu-in 160ms var(--ease-out) both;
+}
+.trade-menu:focus, .trade-menu:focus-visible { outline: none; box-shadow: var(--shadow-lg), 0 0 0 1px var(--border); border-radius: var(--radius-lg); }
+.trade-option {
+  display: flex; align-items: center; gap: var(--space-4); min-height: 64px;
+  padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); cursor: pointer;
+}
+.trade-option .trade-mark { flex: none; color: var(--text); }
+.trade-option .name { display: block; font-size: var(--form-value); font-weight: var(--weight-bold); line-height: 1.3; }
+.trade-option .meta { display: block; margin-top: 2px; font-size: var(--text-xs); font-weight: var(--weight-medium); color: var(--text-muted); }
+.trade-option[data-active] { background: var(--surface); }
+.trade-option[aria-selected="true"] { background: var(--brand-soft); }
+.trade-option[aria-selected="true"][data-active] { background: var(--blue-100); }
+.trade-option .tick { flex: none; color: var(--brand); }
+@keyframes pos-menu-in { from { opacity: 0; transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .trade-menu { animation: pos-fade var(--dur-fast) ease both; } }
 
 /* Choice tiles: 2–4 big options (language). Selected is ink, like the Sign in button. */
 .choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: var(--space-2); }
@@ -266,6 +357,67 @@
 .stepper:focus-within { box-shadow: var(--focus-ring); }
 .stepper[aria-invalid="true"] { box-shadow: 0 0 0 2px var(--danger); }
 .stepper .unit { display: block; font-size: var(--text-xs); font-weight: var(--weight-medium); color: var(--text-muted); }
+
+/* Setup on desktop: the blue panel from Sign in on the left with the three steps,
+   the form on white on the right. On phones the panel is hidden and nothing changes. */
+.setup-aside { display: none; }
+@media (min-width: 1024px) {
+  .wash.setup-split {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    background: var(--bg);
+  }
+  .setup-aside {
+    position: sticky; top: var(--space-3); align-self: start;
+    height: calc(100dvh - 2 * var(--space-3)); min-height: 560px; margin: var(--space-3) 0 var(--space-3) var(--space-3);
+    display: flex; flex-direction: column; justify-content: center; gap: var(--space-10);
+    padding: var(--space-12) clamp(var(--space-10), 5vw, var(--space-16));
+    border-radius: var(--radius-xl); background: var(--blue-600); color: var(--text-on-brand);
+    overflow: hidden; isolation: isolate;
+  }
+  .setup-aside::before {
+    content: ""; position: absolute; inset: -20%; z-index: -1; pointer-events: none;
+    background: var(--gradient-panel); will-change: transform;
+    animation: pos-drift 22s ease-in-out infinite alternate;
+  }
+  .setup-aside h2 { color: inherit; font-size: var(--text-3xl); font-weight: var(--weight-heavy); line-height: 1.1; letter-spacing: -0.03em; text-wrap: balance; }
+  .setup-steps { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--space-5); counter-reset: step; }
+  .setup-steps li { display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: var(--space-4); counter-increment: step; }
+  .setup-steps li::before {
+    content: counter(step); grid-row: span 2; width: 40px; height: 40px; border-radius: 50%;
+    display: grid; place-items: center; font-weight: var(--weight-heavy);
+    background: var(--glass-bg); box-shadow: inset 0 0 0 1px var(--glass-border);
+  }
+  .setup-steps li.is-current::before { background: var(--surface-raised); color: var(--brand); box-shadow: var(--shadow-md); }
+  .setup-steps b { font-size: var(--text-lg); font-weight: var(--weight-bold); line-height: 1.3; }
+  .setup-steps span { font-size: var(--text-sm); color: var(--hero-muted); line-height: 1.4; }
+  /* Problem / fix cards: the front one changes every 5 s (PainStack.jsx); the next two peek out below. */
+  .pain-stack { position: relative; margin: 0; padding: 0; list-style: none; width: 100%; max-width: 400px; height: calc(176px + 28px); }
+  .pain-card {
+    position: absolute; top: 0; left: 0; right: 0; height: 176px; overflow: hidden;
+    display: flex; flex-direction: column; padding: var(--space-4) var(--space-5);
+    border-radius: var(--radius-lg); background: var(--surface-raised); color: var(--text); box-shadow: var(--shadow-lg);
+    transform-origin: 50% 100%;
+    transition: transform 520ms var(--ease-out), opacity 520ms var(--ease-out);
+  }
+  .pain-card[data-pos="0"] { z-index: 4; transform: none; opacity: 1; }
+  .pain-card[data-pos="1"] { z-index: 3; transform: translateY(14px) scale(0.95); opacity: 0.75; }
+  .pain-card[data-pos="2"] { z-index: 2; transform: translateY(28px) scale(0.9); opacity: 0.45; }
+  .pain-card[data-pos="3"] { z-index: 1; transform: translateY(28px) scale(0.9); opacity: 0; }
+  .pain-card[data-pos="out"] { z-index: 5; transform: translateY(-28px) rotate(-3deg); opacity: 0; pointer-events: none; }
+  .pain-card > * { transition: opacity 300ms ease; }
+  .pain-card:not([data-pos="0"]) > * { opacity: 0; } /* the cards behind are blank, so only the front one reads */
+  .pain-quote { margin: 0; font-size: var(--text-sm); font-weight: var(--weight-bold); line-height: 1.4; }
+  .pain-who { margin: var(--space-1) 0 0; font-size: var(--text-xs); color: var(--text-muted); }
+  .pain-fix {
+    margin: auto 0 0; padding-top: var(--space-3); border-top: 1px solid var(--border);
+    display: flex; gap: var(--space-2); align-items: flex-start;
+    font-size: var(--text-sm); font-weight: var(--weight-bold); line-height: 1.35; color: var(--brand-strong);
+  }
+  .pain-fix svg { flex: none; margin-top: 2px; }
+  .setup-split > .form-page { width: 100%; max-width: calc(var(--split-content-max) + 2 * var(--worker-desk-gutter)); margin: 0 auto; align-self: center; padding: var(--space-8) var(--worker-desk-gutter) 0; }
+  .setup-split .form-page header { margin-top: var(--space-5) !important; }
+  .setup-split .form-page .stack-lg { margin-top: var(--space-8) !important; gap: var(--space-6); }
+}
 
 /* Setup's employer-letter row uses the same sizes as the rest of the form. */
 .wash .row-item .title { font-size: var(--form-value); }
@@ -458,6 +610,71 @@ button.group-row:active, a.group-row:active { background: var(--surface-pressed)
   .intro-title { font-size: 2.25rem; }
   .intro-sub { margin-top: var(--space-2); font-size: var(--text-sm); }
   .intro-visual { margin-top: var(--space-4); }
+  .intro .signin-note { margin-top: var(--space-2); }
+}
+
+/* Desktop (judges on a laptop): Sign in becomes a full-screen split. The filming phone sits
+   on a blue gradient panel filling the left half; the words and the button sit on white on
+   the right. Phones are untouched. */
+@media (min-width: 1024px) {
+  .glow:has(> .intro) { background: var(--bg); }
+  .intro {
+    display: grid; width: 100%; max-width: none; margin: 0;
+    height: 100dvh; min-height: 600px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto auto 1fr;
+    align-items: start; text-align: left;
+    padding: var(--space-3);
+  }
+  .intro > :not(.intro-visual) { grid-column: 2; width: calc(100% - 2 * var(--worker-desk-gutter)); max-width: var(--split-content-max); margin-inline: auto; }
+  .intro > .brand-logo { justify-self: start; width: auto; margin-inline: max(var(--worker-desk-gutter), calc((100% - var(--split-content-max)) / 2)); }
+  .intro .brand-logo { grid-row: 1; justify-self: start; margin-top: var(--space-10); }
+  .intro-head { grid-row: 3; margin-top: 0; align-items: flex-start; }
+  .intro-title { font-size: clamp(3rem, 4.4vw, 4.25rem); }
+  .intro-sub { max-width: 26rem; font-size: var(--text-lg); }
+  .intro-langs { justify-content: flex-start; }
+  .intro > .bottom { grid-row: 4; margin-top: var(--space-8); } /* same column and left edge as the headline */
+  .intro > .bottom > .btn, .intro > .bottom > .fine { max-width: 400px; }
+  .intro .fine { text-align: left; }
+  .intro-visual {
+    grid-column: 1; grid-row: 1 / -1; align-self: stretch; margin: 0; min-height: 0;
+    display: flex; justify-content: center; align-items: center; padding: var(--space-10);
+    border-radius: var(--radius-xl);
+    background: var(--blue-600); overflow: hidden; isolation: isolate;
+    -webkit-mask-image: none; mask-image: none;
+  }
+  /* The panel's gradient drifts slowly (see pos-drift). */
+  .intro-visual::before {
+    content: ""; position: absolute; inset: -20%; z-index: -1; pointer-events: none;
+    background: var(--gradient-panel); will-change: transform;
+    animation: pos-drift 22s ease-in-out infinite alternate;
+  }
+  .intro-visual .illo-frame { width: auto; height: 100%; max-height: 640px; max-width: 100%; filter: drop-shadow(0 24px 40px rgba(0, 0, 0, 0.28)); }
+
+  /* Trade worker quotes floating around the phone: each card rises in after the phone,
+     then drifts slowly. Decorative motion only; the words are in the DOM for screen readers. */
+  .intro-visual { position: relative; }
+  .intro-visual .intro-quotes { display: block; position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; }
+  .intro-quote {
+    position: absolute; max-width: clamp(180px, 15vw, 250px);
+    padding: var(--space-3) var(--space-4); border-radius: var(--radius-md);
+    background: var(--surface-raised); color: var(--text); box-shadow: var(--shadow-lg);
+    font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: 1.35; text-align: left;
+    animation: pos-quote-in 640ms var(--ease-out) both, pos-float 7s ease-in-out infinite;
+  }
+  .intro-quote span { display: block; margin-top: var(--space-2); font-size: var(--text-xs); font-weight: var(--weight-regular); color: var(--text-muted); }
+  .intro-quote.q1 { top: 8%; left: 5%; rotate: -2deg; animation-delay: 450ms, 1090ms; }
+  .intro-quote.q2 { top: 24%; right: 5%; rotate: 2deg; animation-delay: 650ms, 1290ms; animation-duration: 640ms, 8s; }
+  .intro-quote.q3 { bottom: 30%; left: 4%; rotate: 1.5deg; animation-delay: 850ms, 1490ms; animation-duration: 640ms, 7.5s; }
+  .intro-quote.q4 { bottom: 8%; right: 6%; rotate: -1.5deg; animation-delay: 1050ms, 1690ms; animation-duration: 640ms, 8.5s; }
+}
+@keyframes pos-quote-in { from { opacity: 0; transform: translateY(14px) scale(0.96); } }
+@keyframes pos-float { 50% { transform: translateY(-8px); } }
+.intro-quotes { display: none; }
+.intro-quote p { margin: 0; font-weight: var(--weight-bold); }
+@media (min-width: 1024px) and (max-width: 1199px) { .intro-quote.q3, .intro-quote.q4 { display: none; } }
+@media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
+  .intro-quote { animation: pos-fade var(--dur-base) ease both !important; }
 }
 
 /* ── Fields ─────────────────────────────────────────────── */
@@ -1109,18 +1326,128 @@ button.stamp:active:not(:disabled), button.timestamp:active:not(:disabled) { tra
 }
 
 /* Trade picker on Setup: trade cards as toggle buttons (same pressed look as .choice). */
-.trade-pick { width: 100%; border: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
-.trade-pick[aria-pressed="true"] { background: var(--gray-900); color: var(--text-on-brand); }
-.trade-pick[aria-pressed="true"] .trade-mark { color: var(--text-on-brand); }
-.trade-pick[aria-pressed="true"] .meta { color: var(--hero-muted); }
-@media (hover: hover) and (pointer: fine) { .trade-pick:not([aria-pressed="true"]):hover { background: var(--surface-hover); } }
 
 /* Record: upload a saved video (any user; result is labelled "Uploaded: not verified"). */
-.upload-drop {
-  display: flex; flex-direction: column; align-items: center; gap: var(--space-1); text-align: center;
-  margin-top: var(--space-4); padding: var(--space-5) var(--space-4);
-  border: 1.5px dashed var(--border-strong, var(--text-muted)); border-radius: var(--radius-lg);
-  color: var(--text-muted); cursor: pointer; transition: background .15s, border-color .15s;
+
+/* Setup's problem/fix cards: with reduced motion they swap with a short fade, no slide. */
+@media (prefers-reduced-motion: reduce) {
+  .pain-card { transition: opacity var(--dur-base) ease; }
+  .pain-card[data-pos="out"], .pain-card[data-pos="3"] { transform: none; }
 }
-.upload-drop strong { color: var(--text); }
-.upload-drop.over, .upload-drop:hover { background: var(--surface-hover); border-color: var(--text); }
+
+/* Home on desktop: the gauge beside the next task and the two tiles; below them, full width, the
+   units, clips, send and portfolio as clean lists. The tab bar becomes a pill nav in the header row.
+   Below 1024px the wrappers are display: contents, so phones keep the single column, and their
+   children take over the entrance steps .cascade > * would have given them. */
+.home-main, .home-side { display: contents; }
+.cascade > .home-main > *, .cascade > .home-side > * { animation: pos-enter 360ms var(--ease-out) backwards; }
+.cascade > .home-main > :nth-child(1) { animation-delay: 40ms; }
+.cascade > .home-main > :nth-child(2) { animation-delay: 80ms; }
+.cascade > .home-main > :nth-child(3) { animation-delay: 110ms; }
+.cascade > .home-side > :nth-child(1) { animation-delay: 140ms; }
+.cascade > .home-side > :nth-child(2) { animation-delay: 165ms; }
+.cascade > .home-side > :nth-child(n + 3) { animation-delay: 185ms; }
+@media (prefers-reduced-motion: reduce) {
+  .cascade > .home-main > *, .cascade > .home-side > * { animation-name: pos-fade; animation-duration: var(--dur-base); animation-timing-function: ease; }
+}
+@media (min-width: 1024px) {
+  .home-screen { position: relative; }
+  /* Top: the progress gauge on the left; the next task and the two tiles stacked on the right.
+     Below, full width: units, clips, send and portfolio as clean lists on white. */
+  .home-page {
+    max-width: var(--worker-desk-max); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: var(--space-12); align-items: start;
+    padding: var(--space-6) var(--worker-desk-gutter) var(--space-16);
+  }
+  .home-page.with-tabbar { padding-bottom: var(--space-16); }
+  .home-page > .home-top { grid-column: 1 / -1; min-height: 48px; }
+  .home-main, .home-side { display: contents; }
+  .home-main > .gauge-card { grid-column: 1; grid-row: 2 / span 2; align-self: center; margin-top: var(--space-6); }
+  .home-main > .redo-card { grid-column: 2; grid-row: 2; margin-top: var(--space-6); }
+  .home-main > .tile-row { grid-column: 2; grid-row: 3; margin-top: var(--space-4); }
+  .home-main .gauge-wrap { max-width: 380px; }
+  .home-side > * { grid-column: 1 / -1; }
+  .home-side > .home-section:first-child { margin-top: var(--space-12); }
+
+  /* Clean lists: no grey fill, hairlines between rows */
+  .home-side .group-list { background: transparent; border-radius: 0; border-block: 1px solid var(--border); overflow: visible; }
+  .home-side .group-row { min-height: 68px; padding: var(--space-4) var(--space-2); border-radius: 0; }
+  .home-side .group-panel { padding: 0 var(--space-2) var(--space-4) calc(var(--space-2) + 10px + var(--space-3) + var(--space-2)); }
+  .home-side .group-panel .lines > li { border-bottom-color: var(--border); }
+  .home-side .home-section > .head { margin-bottom: var(--space-2); }
+  .home-side .home-send { max-width: 420px; }
+
+  .tabbar.home-nav {
+    position: absolute; top: var(--space-6); bottom: auto; left: 50%; right: auto; transform: translateX(-50%);
+    gap: var(--space-1); padding: var(--space-1);
+    border: 1px solid var(--border); border-radius: var(--radius-pill);
+    background: var(--surface-raised); box-shadow: var(--shadow-xs); backdrop-filter: none; -webkit-backdrop-filter: none;
+  }
+  .tabbar.home-nav > a {
+    flex: none; max-width: none; flex-direction: row; gap: var(--space-2);
+    height: 40px; padding: 0 var(--space-4); border-radius: var(--radius-pill); font-size: var(--text-sm);
+  }
+  .tabbar.home-nav > a svg { width: 20px; height: 20px; padding: 0; background: none; }
+  .tabbar.home-nav > [aria-current="page"] { background: var(--surface-pressed); }
+  .tabbar.home-nav > [aria-current="page"] svg { background: none; }
+}
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .tabbar.home-nav > a:not([aria-current="page"]):hover { background: var(--surface); color: var(--text); }
+  .home-side button.group-row:hover, .home-side a.group-row:hover { background: var(--blue-25); }
+}
+
+/* Record on desktop. Brief: the task sits large on the blue panel on the left; the steps,
+   upload and the camera button on the right. Result: the clip on the left (staying in view),
+   the verdict and the analysis on the right. The camera itself stays full-window. Phones unchanged. */
+@media (min-width: 1024px) {
+  .rec-brief, .rec-result {
+    max-width: var(--worker-desk-max); display: grid; column-gap: var(--space-12); align-items: start;
+    padding: var(--space-6) var(--worker-desk-gutter) var(--space-12);
+  }
+  .rec-brief > .topnav, .rec-result > .topnav { grid-column: 1 / -1; }
+
+  .rec-brief { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .rec-brief > :not(.topnav):not(header) { grid-column: 2; }
+  .rec-brief > header {
+    grid-column: 1; grid-row: 2 / span 6; margin-top: var(--space-6);
+    position: sticky; top: var(--space-6);
+    display: flex; flex-direction: column; justify-content: flex-end; min-height: min(480px, calc(100dvh - 160px));
+    padding: var(--space-12); border-radius: var(--radius-xl);
+    background: var(--gradient-panel); color: var(--text-on-brand);
+  }
+  .rec-brief > header .slot-kicker { color: var(--hero-muted); }
+  .rec-brief > header .rec-title { margin-top: var(--space-3); color: inherit; font-size: clamp(2rem, 2.8vw, 2.75rem); line-height: 1.12; }
+  .rec-brief .rec-steps { margin-top: var(--space-6); }
+
+  .rec-result { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
+  .rec-result > :not(.topnav):not(.rec-clip) { grid-column: 2; }
+  .rec-result > .rec-clip { grid-column: 1; grid-row: 2 / span 8; position: sticky; top: var(--space-6); }
+  .rec-result:not(:has(> .rec-clip)) { max-width: 680px; grid-template-columns: minmax(0, 1fr); }
+  .rec-result:not(:has(> .rec-clip)) > * { grid-column: 1; }
+}
+
+/* Portfolio on desktop: the title, numbers, unit choice and Download/Print stay in view on the
+   left; the A4 sheets scroll on the right. Screen only, so printing is unchanged. Phones unchanged. */
+@media screen and (min-width: 1024px) {
+  .export > .page.wide:has(> .sheets) {
+    max-width: var(--worker-desk-max); display: grid; grid-template-columns: minmax(320px, 380px) minmax(0, 1fr);
+    column-gap: var(--space-12); align-items: start;
+    padding: var(--space-6) var(--worker-desk-gutter) var(--space-12);
+  }
+  .export > .page.wide:has(> .sheets) > .no-print {
+    max-width: none; margin: 0; position: sticky; top: var(--space-6);
+    max-height: calc(100dvh - 2 * var(--space-6)); overflow-y: auto; scrollbar-width: none;
+  }
+  .export > .page.wide:has(> .sheets) .pf-preview-head { display: none; }
+  .export > .page.wide > .sheets { padding: var(--space-6) 0 var(--space-6); gap: var(--space-6); overflow: visible; }
+  .export .sheets .sheet { border-radius: var(--radius-xs); }
+}
+@media screen and (min-width: 1024px) {
+  .export .sheets:not(.capturing) .sheet { zoom: 0.82; }
+}
+/* The "Open in Chrome to film" notice: same width and gutters as the other worker screens. */
+@media (min-width: 1024px) {
+  .rec-notice .page { max-width: calc(var(--page-max) + 2 * var(--worker-desk-gutter)); padding-inline: var(--worker-desk-gutter); }
+}
+/* Reserve the scrollbar's space on desktop, so short screens (no scrollbar) line up with long ones. */
+@media (min-width: 1024px) { html { scrollbar-gutter: stable; } }

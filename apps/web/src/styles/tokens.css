@@ -83,6 +83,7 @@
   --gradient-hero: linear-gradient(180deg, #4aa6ff 0%, var(--blue-500) 48%, var(--blue-600) 100%);
   --gradient-glow: linear-gradient(160deg, var(--blue-50) 0%, var(--gray-0) 34%, var(--gray-0) 52%, var(--blue-100) 76%, var(--blue-300) 100%); /* sign in: pale blue top left, white middle, blue bottom right */
   --gradient-wash: linear-gradient(180deg, var(--blue-50) 0%, var(--gray-0) 320px); /* form screens: a pale blue wash at the top that fades to white */
+  --gradient-panel: radial-gradient(55% 45% at 15% 90%, var(--blue-100), transparent 70%), radial-gradient(60% 55% at 90% 10%, var(--blue-500), transparent 70%), radial-gradient(70% 60% at 30% 30%, var(--blue-600), transparent 75%), linear-gradient(180deg, #4aa6ff 0%, var(--blue-500) 48%, var(--blue-600) 100%); /* desktop side panel (Sign in, Setup) */
   --gradient-page: linear-gradient(135deg, var(--blue-100) 0%, #ffffff 38%, #ffffff 62%, var(--blue-100) 100%);
 
   --focus-ring: 0 0 0 3px rgba(0, 127, 253, 0.35);
@@ -110,6 +111,7 @@
   --illo-metal: var(--gray-400);
   --illo-wire-red: var(--red-500);
   --glass-bg: rgba(255, 255, 255, 0.18);
+  --sheen: rgba(255, 255, 255, 0.38); /* one-time light sweep across a dark button */
   --glass-border: rgba(255, 255, 255, 0.26);
   --hero-muted: rgba(255, 255, 255, 0.84);
   --hero-track: rgba(255, 255, 255, 0.26);
@@ -175,6 +177,9 @@
 
   --page-max: 560px;
   --desk-max: 1320px;
+  --worker-desk-max: 1200px;  /* worker screens on desktop: Home, Record, Portfolio */
+  --worker-desk-gutter: 40px; /* their side padding */
+  --split-content-max: 480px; /* Sign in and Setup: the column beside the blue panel */
   --gutter: 20px;
   --sidebar-w: 296px;
 

@@ -5,6 +5,14 @@ import Icon from '../components/Icon'
 import GoogleMark from '../components/GoogleMark'
 import FilmingIllustration from '../components/FilmingIllustration'
 
+// What trade workers told us in interviews. Shown around the phone on desktop only.
+const QUOTES = [
+  { text: 'This is the first time I’m hearing about RPL.', who: 'Returnee from Kurunegala, 10+ years in Dubai' },
+  { text: 'I’ve wired half the houses in this village. But on paper I don’t exist.', who: 'Sunil, 45, self-employed' },
+  { text: 'Every day I’m at the centre is a day I’m not earning.', who: 'Trade worker' },
+  { text: 'The unit names are in English and I don’t know what half of them mean.', who: 'Trade worker' },
+]
+
 export default function SignIn() {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -36,6 +44,14 @@ export default function SignIn() {
 
         <div className="intro-visual rise">
           <FilmingIllustration />
+          <ul className="intro-quotes" aria-label="What trade workers told us">
+            {QUOTES.map((q, i) => (
+              <li key={i} className={`intro-quote q${i + 1}`}>
+                <p>“{q.text}”</p>
+                <span>{q.who}</span>
+              </li>
+            ))}
+          </ul>
         </div>
 
         <div className="bottom stack-sm rise">

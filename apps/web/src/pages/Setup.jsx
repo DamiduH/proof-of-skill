@@ -63,7 +63,23 @@ export default function Setup({ onSaved, preview = false }) {
   }
 
   return (
-    <div className="wash">
+    <div className="wash setup-split">
+      {/* Desktop only (hidden on phones by CSS): what happens after this form. */}
+      <aside className="setup-aside">
+        <div>
+          <p className="setup-kicker">Step 1 of 3</p>
+          <h2>Your NVQ evidence in three steps</h2>
+        </div>
+        <ol className="setup-steps">
+          <li className="is-current"><b>Tell us about your work</b><span>Language, trade and years. About a minute.</span></li>
+          <li><b>Film each task</b><span>Short clips on your phone, checked against the NVQ list.</span></li>
+          <li><b>Share with your assessor</b><span>Your portfolio goes to the NVQ assessor, who makes the decision.</span></li>
+        </ol>
+        <figure className="setup-quote">
+          <blockquote>“The unit names are in English and I don’t know what half of them mean.”</blockquote>
+          <figcaption>Trade worker. That’s why bluetick works in Sinhala and Tamil.</figcaption>
+        </figure>
+      </aside>
       <main className="page form-page">
         <form className="cascade" onSubmit={save} noValidate>
           <div className="topnav">

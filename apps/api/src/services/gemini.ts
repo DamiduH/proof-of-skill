@@ -44,6 +44,8 @@ export function geminiService({
   useSample: boolean
 }): GeminiService {
   const client = useSample ? null : new GoogleGenAI({ apiKey, httpOptions: { timeout: 150_000 } })
+  // TTS models and speechConfig exist only on v1beta; this SDK version calls v1 by default.
+  const ttsClient = useSample ? null : new GoogleGenAI({ apiKey, httpOptions: { timeout: 60_000, apiVersion: 'v1beta' } })
 
   // Free-tier Flash often answers 503 "high demand" for a minute or two. After the main model's
   // retries, try the fallback model so the worker isn't sent back to re-record.
@@ -93,9 +95,9 @@ export function geminiService({
 
     // Gemini TTS reads any prompt words aloud, so send the instruction text alone.
     async speak(text) {
-      if (!client) return null
+      if (!ttsClient) return null
       const res = await withRetry(() =>
-        client.models.generateContent({
+        ttsClient.models.generateContent({
           model: ttsModel,
           contents: [{ role: 'user', parts: [{ text }] }],
           config: {

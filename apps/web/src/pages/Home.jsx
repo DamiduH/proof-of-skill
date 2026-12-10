@@ -90,8 +90,8 @@ export default function Home({ profile, previewClips = null }) {
           </div>
         </div>
 
-        {/* Two columns on desktop: progress and the next task on the left, the lists on the right.
-            On phones both wrappers are display: contents, so the single column is unchanged. */}
+        {/* Desktop: the gauge beside the next task and tiles, then the lists full width (see the CSS).
+            The wrappers are display: contents, so on phones the single column is unchanged. */}
         <div className="home-main">
         <section className="gauge-card" aria-labelledby="progress-title">
           <p className="gauge-trade" lang={lang}>{t(checklist.trade.name, lang)} · NVQ {checklist.trade.nvq_level}</p>
@@ -224,7 +224,7 @@ export default function Home({ profile, previewClips = null }) {
             </button>
           )}
 
-          <div style={{ marginTop: 'var(--space-4)' }}>
+          <div className="home-send" style={{ marginTop: 'var(--space-4)' }}>
             <button className={`btn block cta ${next ? 'secondary' : 'dark'}`} disabled={!drafts || sending} onClick={send}>
               {sending ? <span className="spinner" aria-hidden="true" /> : <Icon name="send" size={20} />}
               {sending ? 'Sending…' : drafts ? `Send ${drafts} clip${drafts === 1 ? '' : 's'} to assessor` : 'No new clips to send'}

@@ -1259,8 +1259,8 @@ button.stamp:active:not(:disabled), button.timestamp:active:not(:disabled) { tra
   .pain-card[data-pos="out"], .pain-card[data-pos="3"] { transform: none; }
 }
 
-/* Home on desktop: two columns. Left (sticky): the gauge, the next task and the two tiles.
-   Right: units, clips, send, portfolio. The tab bar becomes a pill nav in the header row.
+/* Home on desktop: the gauge beside the next task and the two tiles; below them, full width, the
+   units, clips, send and portfolio as clean lists. The tab bar becomes a pill nav in the header row.
    Below 1024px the wrappers are display: contents, so phones keep the single column, and their
    children take over the entrance steps .cascade > * would have given them. */
 .home-main, .home-side { display: contents; }
@@ -1276,17 +1276,30 @@ button.stamp:active:not(:disabled), button.timestamp:active:not(:disabled) { tra
 }
 @media (min-width: 1024px) {
   .home-screen { position: relative; }
+  /* Top: the progress gauge on the left; the next task and the two tiles stacked on the right.
+     Below, full width: units, clips, send and portfolio as clean lists on white. */
   .home-page {
-    max-width: 1200px; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    column-gap: var(--space-12); align-items: start;
+    max-width: 1120px; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: var(--space-10); align-items: start;
     padding: var(--space-6) var(--space-10) var(--space-16);
   }
   .home-page.with-tabbar { padding-bottom: var(--space-16); }
   .home-page > .home-top { grid-column: 1 / -1; min-height: 48px; }
-  .home-main { display: block; }
-  .home-side { display: block; padding-top: var(--space-2); }
-  .home-side > .home-section:first-child { margin-top: var(--space-6); }
-  .home-main .gauge-wrap { max-width: 360px; }
+  .home-main, .home-side { display: contents; }
+  .home-main > .gauge-card { grid-column: 1; grid-row: 2 / span 2; align-self: center; margin-top: var(--space-6); }
+  .home-main > .redo-card { grid-column: 2; grid-row: 2; margin-top: var(--space-6); }
+  .home-main > .tile-row { grid-column: 2; grid-row: 3; margin-top: var(--space-4); }
+  .home-main .gauge-wrap { max-width: 380px; }
+  .home-side > * { grid-column: 1 / -1; }
+  .home-side > .home-section:first-child { margin-top: var(--space-12); }
+
+  /* Clean lists: no grey fill, hairlines between rows */
+  .home-side .group-list { background: transparent; border-radius: 0; border-block: 1px solid var(--border); overflow: visible; }
+  .home-side .group-row { min-height: 68px; padding: var(--space-4) var(--space-2); border-radius: 0; }
+  .home-side .group-panel { padding: 0 var(--space-2) var(--space-4) calc(var(--space-2) + 10px + var(--space-3) + var(--space-2)); }
+  .home-side .group-panel .lines > li { border-bottom-color: var(--border); }
+  .home-side .home-section > .head { margin-bottom: var(--space-2); }
+  .home-side .home-send { max-width: 420px; }
 
   .tabbar.home-nav {
     position: absolute; top: var(--space-6); bottom: auto; left: 50%; right: auto; transform: translateX(-50%);
@@ -1302,10 +1315,9 @@ button.stamp:active:not(:disabled), button.timestamp:active:not(:disabled) { tra
   .tabbar.home-nav > [aria-current="page"] { background: var(--surface-pressed); }
   .tabbar.home-nav > [aria-current="page"] svg { background: none; }
 }
-/* The left column stays in view while the lists scroll, only where it fits the window. */
-@media (min-width: 1024px) and (min-height: 860px) { .home-main { position: sticky; top: var(--space-6); } }
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
   .tabbar.home-nav > a:not([aria-current="page"]):hover { background: var(--surface); color: var(--text); }
+  .home-side button.group-row:hover, .home-side a.group-row:hover { background: var(--blue-25); }
 }
 
 /* Record on desktop. Brief: the task sits large on the blue panel on the left; the steps,

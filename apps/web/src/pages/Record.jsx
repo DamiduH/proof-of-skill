@@ -7,6 +7,7 @@ import { MAX_INLINE_BYTES, MAX_SECONDS, openCamera, startRecording, stopStream }
 import { cameraSupported, devUploadEnabled, getCoarseLocation, inAppBrowser } from '../lib/integrity'
 import AnalysisView from '../components/AnalysisView'
 import Icon from '../components/Icon'
+import ListenButton from '../components/ListenButton'
 
 const fmt = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 
@@ -279,6 +280,7 @@ export default function Record({ profile, preview = null }) {
             <header>
               <p className="slot-kicker">Film this · up to {fmt(MAX_SECONDS)}</p>
               <h1 className="rec-title" lang={lang}>{instr.show}</h1>
+              <ListenButton criterionId={criterion.id} lang={lang} />
             </header>
 
             <ul className="rec-steps">

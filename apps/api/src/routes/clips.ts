@@ -1,9 +1,10 @@
 // Reading evidence back:
 //   GET  /v1/clips/:clipDocId/playback   short-lived signed URL (the worker who owns it, or an assessor)
 //   POST /v1/retake-message              assessor's rejection note in the worker's language (assessor only)
+//   GET  /v1/speak?c=&lang=              a task's instructions read aloud (Gemini TTS)
 import { Hono } from 'hono'
 import { z } from 'zod'
-import { findCriterion, type PlaybackResponse, type RetakeMessageResponse } from '@pos/shared'
+import { findCriterion, instructionFor, type PlaybackResponse, type RetakeMessageResponse } from '@pos/shared'
 import type { AppEnv } from '../app.ts'
 import { ApiFailure, readBody } from '../lib/errors.ts'
 
@@ -41,4 +42,39 @@ clipRoutes.post('/retake-message', async (c) => {
   return c.json<RetakeMessageResponse>(
     text && text !== body.reason ? { text, method: 'gemini' } : { text: body.reason, method: 'english-note' },
   )
+})
+
+// GET /v1/speak?c=<criterionId>&lang=si: the task's "show" and "why" lines read aloud by Gemini TTS,
+// for workers who read slowly. Only checklist text is spoken, so the set of clips is small and
+// each is made once and kept in memory.
+const Speak = z.object({ c: z.string().min(1).max(64), lang: z.enum(['en', 'si', 'ta']) })
+const spoken = new Map<string, Promise<{ audio: Uint8Array; mimeType: string } | null>>()
+
+clipRoutes.get('/speak', async (c) => {
+  const { gemini } = c.get('deps')
+  const q = Speak.safeParse(c.req.query())
+  if (!q.success) throw new ApiFailure(400, 'bad_request', 'Give c (criterion id) and lang (en, si or ta).')
+  const criterion = findCriterion(q.data.c)
+  if (!criterion) throw new ApiFailure(400, 'unknown_criterion', `Unknown criterion ${q.data.c}.`)
+  const { show, why } = instructionFor(criterion, q.data.lang)
+  const text = [show, why].filter(Boolean).join(' ')
+  const key = `${criterion.id}:${q.data.lang}`
+  let job = spoken.get(key)
+  if (!job) {
+    job = gemini.speak(text)
+    spoken.set(key, job)
+  }
+  let result
+  try {
+    result = await job
+  } catch (err) {
+    spoken.delete(key)
+    console.error('speak failed', err)
+    throw new ApiFailure(503, 'speech_unavailable', 'Reading aloud is busy right now. Please try again.')
+  }
+  if (!result) {
+    spoken.delete(key)
+    throw new ApiFailure(503, 'speech_unavailable', 'Reading aloud is not available on this server.')
+  }
+  return c.body(result.audio as never, 200, { 'Content-Type': result.mimeType, 'Cache-Control': 'private, max-age=86400' })
 })

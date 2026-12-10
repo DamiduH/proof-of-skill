@@ -15,7 +15,7 @@ const app = createApp(
     auth: firebaseAuthService(firebase),
     store: firestoreStore(firebase),
     storage: supabaseStorage({ url: env.SUPABASE_URL, secretKey: env.SUPABASE_SECRET_KEY, bucket: env.SUPABASE_BUCKET }),
-    gemini: geminiService({ apiKey: env.GEMINI_API_KEY, model: env.GEMINI_MODEL, fallbackModel: env.GEMINI_FALLBACK_MODEL, useSample: env.USE_SAMPLE_ANALYSIS }),
+    gemini: geminiService({ apiKey: env.GEMINI_API_KEY, model: env.GEMINI_MODEL, fallbackModel: env.GEMINI_FALLBACK_MODEL, ttsModel: env.GEMINI_TTS_MODEL, useSample: env.USE_SAMPLE_ANALYSIS }),
     now: () => new Date(),
     newId: randomUUID,
     config: {

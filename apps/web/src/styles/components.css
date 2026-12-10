@@ -1451,3 +1451,7 @@ button.stamp:active:not(:disabled), button.timestamp:active:not(:disabled) { tra
 }
 /* Reserve the scrollbar's space on desktop, so short screens (no scrollbar) line up with long ones. */
 @media (min-width: 1024px) { html { scrollbar-gutter: stable; } }
+
+/* Read-aloud button on the Record brief (Gemini TTS) */
+.listen-btn { margin-top: var(--space-3); gap: var(--space-2); }
+.listen-btn .spinner { width: 16px; height: 16px; border-width: 2px; }

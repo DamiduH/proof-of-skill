@@ -102,3 +102,24 @@ describe('app basics', () => {
     assert.equal(res.json.error.code, 'not_found')
   })
 })
+
+describe('GET /v1/speak', () => {
+  test('reads the task aloud in the asked language, once per task and language', async () => {
+    const t = setup()
+    const path = `/v1/speak?c=${encodeURIComponent(filmable.id)}&lang=si`
+    const first = await t.app.request(path, { headers: { Authorization: 'Bearer worker' } })
+    assert.equal(first.status, 200)
+    assert.equal(first.headers.get('content-type'), 'audio/wav')
+    const said = new TextDecoder().decode(new Uint8Array(await first.arrayBuffer()))
+    assert.ok(said.includes(filmable.prompt?.show?.si ?? ""), said)
+    await t.app.request(path, { headers: { Authorization: 'Bearer worker' } })
+    assert.equal(t.geminiCalls.filter((c) => (c as { speak?: string }).speak).length, 1)
+  })
+
+  test('only checklist tasks, and only signed-in users', async () => {
+    const t = setup()
+    assert.equal((await t.call('GET', '/v1/speak?c=nope&lang=si', { as: 'worker' })).status, 400)
+    assert.equal((await t.call('GET', `/v1/speak?c=${filmable.id}&lang=fr`, { as: 'worker' })).status, 400)
+    assert.equal((await t.call('GET', `/v1/speak?c=${filmable.id}&lang=si`)).status, 401)
+  })
+})

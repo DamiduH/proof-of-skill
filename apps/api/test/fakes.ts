@@ -87,6 +87,10 @@ export function setup(overrides: Partial<Deps['config']> = {}) {
       async retakeMessage({ reason, language }) {
         return language === 'en' ? null : `[${language}] ${reason}`
       },
+      async speak(text) {
+        geminiCalls.push({ speak: text })
+        return { audio: new TextEncoder().encode(`RIFF:${text}`), mimeType: 'audio/wav' }
+      },
     },
     now: () => clock,
     newId: () => `id-${++ids}`,

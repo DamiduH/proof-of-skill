@@ -43,6 +43,25 @@ export async function api(path, { method = 'GET', body } = {}) {
   return data
 }
 
+/** The task's instructions read aloud (Gemini TTS on the server). Returns an object URL for <audio>. */
+export async function speakTask(criterionId, lang) {
+  const user = auth.currentUser
+  if (!user) throw new ApiError(401, 'unauthenticated', 'Sign in first.')
+  let res
+  try {
+    res = await fetch(`${API_URL}/${API_VERSION}/speak?c=${encodeURIComponent(criterionId)}&lang=${encodeURIComponent(lang)}`, {
+      headers: { Authorization: `Bearer ${await user.getIdToken()}` },
+    })
+  } catch {
+    throw new ApiError(0, 'offline', 'Could not reach the server. Check your connection and try again.')
+  }
+  if (!res.ok) {
+    const data = await res.json().catch(() => null)
+    throw new ApiError(res.status, data?.error?.code || 'http_error', data?.error?.message || `Server error ${res.status}`)
+  }
+  return URL.createObjectURL(await res.blob())
+}
+
 /**
  * The free Render instance sleeps after 15 idle minutes and takes about a minute to wake.
  * Ping it as soon as the app opens, so it is awake by the time the worker has filmed a take.

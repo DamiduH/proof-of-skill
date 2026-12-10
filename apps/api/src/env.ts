@@ -31,6 +31,8 @@ const EnvSchema = z.object({
   GEMINI_MODEL: z.string().optional().default(DEFAULT_GEMINI_MODEL),
   // Tried once more when GEMINI_MODEL stays busy (503/429) after its retries. Empty = no fallback.
   GEMINI_FALLBACK_MODEL: z.string().optional().default(''),
+  /** Reads task instructions aloud (GET /v1/speak). */
+  GEMINI_TTS_MODEL: z.string().optional().default('gemini-3.8-flash-lite-tts'),
   /** Skip Gemini and return the sample analysis (for building screens without a key). */
   USE_SAMPLE_ANALYSIS: bool,
 

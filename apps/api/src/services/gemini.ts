@@ -34,11 +34,13 @@ export function geminiService({
   apiKey,
   model,
   fallbackModel = '',
+  ttsModel = 'gemini-3.8-flash-lite-tts',
   useSample,
 }: {
   apiKey: string
   model: string
   fallbackModel?: string
+  ttsModel?: string
   useSample: boolean
 }): GeminiService {
   const client = useSample ? null : new GoogleGenAI({ apiKey, httpOptions: { timeout: 150_000 } })
@@ -87,6 +89,24 @@ export function geminiService({
         config: { temperature: 0.3 },
       })
       return res.text?.trim() || null
+    },
+
+    // Gemini TTS reads any prompt words aloud, so send the instruction text alone.
+    async speak(text) {
+      if (!client) return null
+      const res = await withRetry(() =>
+        client.models.generateContent({
+          model: ttsModel,
+          contents: [{ role: 'user', parts: [{ text }] }],
+          config: {
+            responseModalities: ['AUDIO'],
+            speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Kore' } } },
+          },
+        } as never),
+      )
+      const part = res.candidates?.[0]?.content?.parts?.find((p) => p.inlineData?.data)
+      if (!part?.inlineData?.data) return null
+      return { audio: Buffer.from(part.inlineData.data, 'base64'), mimeType: part.inlineData.mimeType || 'audio/wav' }
     },
   }
 }

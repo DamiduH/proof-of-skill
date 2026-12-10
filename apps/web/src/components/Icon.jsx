@@ -14,6 +14,7 @@ const PATHS = {
   video: <><rect x="2.5" y="6" width="13.5" height="12" rx="3" /><path d="M16 10.5l5.5-3.5v10L16 13.5z" /></>,
   camera: <><path d="M4 8.5A2.5 2.5 0 016.5 6h1.8l1.4-2h4.6l1.4 2h1.8A2.5 2.5 0 0120 8.5v9a2.5 2.5 0 01-2.5 2.5h-11A2.5 2.5 0 014 17.5z" /><circle cx="12" cy="13" r="3.5" /></>,
   flip: <><path d="M4.5 10A8 8 0 0118 6.5L20 8.5" /><path d="M20 4v4.5h-4.5" /><path d="M19.5 14A8 8 0 016 17.5L4 15.5" /><path d="M4 20v-4.5h4.5" /></>,
+  volume: <><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" /><path d="M15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11" /></>,
   mic: <><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21" /></>,
   play: <path d="M8 5.5v13l10.5-6.5z" />,
   alert: <><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.5v.01" /></>,

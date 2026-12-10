@@ -302,7 +302,7 @@
 .setup-aside { display: none; }
 @media (min-width: 1024px) {
   .wash.setup-split {
-    display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     background: var(--bg);
   }
   .setup-aside {
@@ -347,7 +347,7 @@
     font-size: var(--text-sm); font-weight: var(--weight-bold); line-height: 1.35; color: var(--brand-strong);
   }
   .pain-fix svg { flex: none; margin-top: 2px; }
-  .setup-split > .form-page { width: 100%; max-width: 600px; margin: 0 auto; align-self: center; padding: var(--space-8) var(--space-10) 0; }
+  .setup-split > .form-page { width: 100%; max-width: calc(var(--split-content-max) + 2 * var(--worker-desk-gutter)); margin: 0 auto; align-self: center; padding: var(--space-8) var(--worker-desk-gutter) 0; }
   .setup-split .form-page header { margin-top: var(--space-5) !important; }
   .setup-split .form-page .stack-lg { margin-top: var(--space-8) !important; gap: var(--space-6); }
 }
@@ -558,7 +558,7 @@ button.group-row:active, a.group-row:active { background: var(--surface-pressed)
     align-items: start; text-align: left;
     padding: var(--space-3);
   }
-  .intro > :not(.intro-visual) { grid-column: 2; width: auto; max-width: 440px; margin-inline: clamp(40px, 7vw, 120px); }
+  .intro > :not(.intro-visual) { grid-column: 2; width: calc(100% - 2 * var(--worker-desk-gutter)); max-width: var(--split-content-max); margin-inline: auto; }
   .intro .brand-logo { grid-row: 1; justify-self: start; margin-top: var(--space-10); }
   .intro-head { grid-row: 3; margin-top: 0; align-items: flex-start; }
   .intro-title { font-size: clamp(3rem, 4.4vw, 4.25rem); }
@@ -1279,9 +1279,9 @@ button.stamp:active:not(:disabled), button.timestamp:active:not(:disabled) { tra
   /* Top: the progress gauge on the left; the next task and the two tiles stacked on the right.
      Below, full width: units, clips, send and portfolio as clean lists on white. */
   .home-page {
-    max-width: 1120px; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    column-gap: var(--space-10); align-items: start;
-    padding: var(--space-6) var(--space-10) var(--space-16);
+    max-width: var(--worker-desk-max); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: var(--space-12); align-items: start;
+    padding: var(--space-6) var(--worker-desk-gutter) var(--space-16);
   }
   .home-page.with-tabbar { padding-bottom: var(--space-16); }
   .home-page > .home-top { grid-column: 1 / -1; min-height: 48px; }
@@ -1325,8 +1325,8 @@ button.stamp:active:not(:disabled), button.timestamp:active:not(:disabled) { tra
    the verdict and the analysis on the right. The camera itself stays full-window. Phones unchanged. */
 @media (min-width: 1024px) {
   .rec-brief, .rec-result {
-    max-width: 1200px; display: grid; column-gap: var(--space-12); align-items: start;
-    padding: var(--space-6) var(--space-10) var(--space-12);
+    max-width: var(--worker-desk-max); display: grid; column-gap: var(--space-12); align-items: start;
+    padding: var(--space-6) var(--worker-desk-gutter) var(--space-12);
   }
   .rec-brief > .topnav, .rec-result > .topnav { grid-column: 1 / -1; }
 
@@ -1354,9 +1354,9 @@ button.stamp:active:not(:disabled), button.timestamp:active:not(:disabled) { tra
    left; the A4 sheets scroll on the right. Screen only, so printing is unchanged. Phones unchanged. */
 @media screen and (min-width: 1024px) {
   .export > .page.wide:has(> .sheets) {
-    max-width: 1320px; display: grid; grid-template-columns: minmax(340px, 400px) minmax(0, 1fr);
+    max-width: var(--worker-desk-max); display: grid; grid-template-columns: minmax(320px, 380px) minmax(0, 1fr);
     column-gap: var(--space-12); align-items: start;
-    padding: var(--space-6) var(--space-10) var(--space-12);
+    padding: var(--space-6) var(--worker-desk-gutter) var(--space-12);
   }
   .export > .page.wide:has(> .sheets) > .no-print {
     max-width: none; margin: 0; position: sticky; top: var(--space-6);
@@ -1366,6 +1366,12 @@ button.stamp:active:not(:disabled), button.timestamp:active:not(:disabled) { tra
   .export > .page.wide > .sheets { padding: var(--space-6) 0 var(--space-6); gap: var(--space-6); overflow: visible; }
   .export .sheets .sheet { border-radius: var(--radius-xs); }
 }
-@media screen and (min-width: 1024px) and (max-width: 1439px) {
-  .export .sheets:not(.capturing) .sheet { zoom: 0.8; }
+@media screen and (min-width: 1024px) {
+  .export .sheets:not(.capturing) .sheet { zoom: 0.82; }
 }
+/* The "Open in Chrome to film" notice: same width and gutters as the other worker screens. */
+@media (min-width: 1024px) {
+  .rec-notice .page { max-width: calc(var(--page-max) + 2 * var(--worker-desk-gutter)); padding-inline: var(--worker-desk-gutter); }
+}
+/* Reserve the scrollbar's space on desktop, so short screens (no scrollbar) line up with long ones. */
+@media (min-width: 1024px) { html { scrollbar-gutter: stable; } }

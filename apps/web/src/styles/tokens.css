@@ -176,6 +176,9 @@
 
   --page-max: 560px;
   --desk-max: 1320px;
+  --worker-desk-max: 1200px;  /* worker screens on desktop: Home, Record, Portfolio */
+  --worker-desk-gutter: 40px; /* their side padding */
+  --split-content-max: 480px; /* Sign in and Setup: the column beside the blue panel */
   --gutter: 20px;
   --sidebar-w: 296px;
 

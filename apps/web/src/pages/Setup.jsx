@@ -5,6 +5,7 @@ import { saveProfile } from '../lib/clips'
 import { checklistFor, t, TRADES } from '../lib/checklist'
 import Icon from '../components/Icon'
 import TradeMark from '../components/TradeMark'
+import PainStack from '../components/PainStack'
 
 const LANGUAGES = [
   ['si', 'සිංහල', 'Sinhala'],
@@ -13,6 +14,15 @@ const LANGUAGES = [
 ]
 
 const MAX_YEARS = 60
+
+// What trade workers told us, and how bluetick answers each one. Desktop panel only.
+const PAINS = [
+  { quote: 'The unit names are in English and I don’t know what half of them mean.', who: 'Trade worker', fix: 'That’s why bluetick works in Sinhala and Tamil.' },
+  { quote: 'Every day I’m at the centre is a day I’m not earning.', who: 'Trade worker', fix: 'So you film at work, on your own phone, without taking days off.' },
+  { quote: 'I’ve wired half the houses in this village. But on paper I don’t exist.', who: 'Sunil, 45, self-employed', fix: 'Your clips become evidence an NVQ assessor can check.' },
+  { quote: 'This is the first time I’m hearing about RPL.', who: 'Returnee from Kurunegala, 10+ years in Dubai', fix: 'bluetick shows every task the NVQ asks for, one clip at a time.' },
+  { quote: 'If I knew about RPL, I could have got a certificate with my experience.', who: 'Returned construction worker', fix: 'Your years of work count. bluetick turns them into a portfolio.' },
+]
 
 // Step 0. The worker picks a trade (Cook or Electrician, NVQ L4); employer letter is captured but the Gemini
 // eligibility check is TODO (Antigravity): photo -> Gemini -> {employer, role, years, eligible}.
@@ -70,19 +80,13 @@ export default function Setup({ onSaved, preview = false }) {
     <div className="wash setup-split">
       {/* Desktop only (hidden on phones by CSS): what happens after this form. */}
       <aside className="setup-aside">
-        <div>
-          <p className="setup-kicker">Step 1 of 3</p>
-          <h2>Your NVQ evidence in three steps</h2>
-        </div>
+        <h2>Your NVQ evidence in three steps</h2>
         <ol className="setup-steps">
           <li className="is-current"><b>Tell us about your work</b><span>Language, trade and years. About a minute.</span></li>
           <li><b>Film each task</b><span>Short clips on your phone, checked against the NVQ list.</span></li>
           <li><b>Share with your assessor</b><span>Your portfolio goes to the NVQ assessor, who makes the decision.</span></li>
         </ol>
-        <figure className="setup-quote">
-          <blockquote>“The unit names are in English and I don’t know what half of them mean.”</blockquote>
-          <figcaption>Trade worker. That’s why bluetick works in Sinhala and Tamil.</figcaption>
-        </figure>
+        <PainStack items={PAINS} />
       </aside>
       <main className="page form-page">
         <form className="cascade" onSubmit={save} noValidate>
@@ -120,23 +124,20 @@ export default function Setup({ onSaved, preview = false }) {
             </section>
 
             <section>
-              <span className="section-label">Your trade</span>
-              <div className="stack-sm" role="group" aria-label="Your trade">
-                {TRADES.map((tr) => (
-                  <button
-                    key={tr.id}
-                    type="button"
-                    className="trade-card trade-pick"
-                    aria-pressed={trade === tr.id}
-                    onClick={() => setTrade(tr.id)}
-                  >
-                    <TradeMark trade={tr.id} />
-                    <span className="grow">
-                      <span className="name" lang={language}>{t(tr.name, language)}</span>
-                      <span className="meta">NVQ Level {tr.nvq_level}</span>
-                    </span>
-                  </button>
-                ))}
+              <label className="section-label" htmlFor="trade">Your trade</label>
+              {/* A native select (easy on cheap Androids) laid over a card that shows the chosen trade. */}
+              <div className="trade-card trade-select">
+                <TradeMark trade={trade} />
+                <span className="grow" aria-hidden="true">
+                  <span className="name" lang={language}>{t(checklist.trade.name, language)}</span>
+                  <span className="meta">NVQ Level {checklist.trade.nvq_level}</span>
+                </span>
+                <Icon name="chevron-down" size={22} />
+                <select id="trade" name="trade" value={trade} onChange={(e) => setTrade(e.target.value)}>
+                  {TRADES.map((tr) => (
+                    <option key={tr.id} value={tr.id} lang={language}>{`${t(tr.name, language)} · NVQ ${tr.nvq_level}`}</option>
+                  ))}
+                </select>
               </div>
             </section>
 

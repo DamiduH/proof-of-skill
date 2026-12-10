@@ -95,6 +95,8 @@ export interface GeminiService {
     durationSec: number
   }): Promise<Analysis & { _prompt: string; _model?: string; _sample?: boolean }>
   retakeMessage(input: { reason: string; criterion: Criterion; language: Lang }): Promise<string | null>
+  /** Reads text aloud with a Gemini TTS model. Null when there is no Gemini (sample mode). */
+  speak(text: string): Promise<{ audio: Uint8Array; mimeType: string } | null>
 }
 
 export interface Deps {

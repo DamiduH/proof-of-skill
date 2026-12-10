@@ -1252,14 +1252,6 @@ button.stamp:active:not(:disabled), button.timestamp:active:not(:disabled) { tra
 /* Trade picker on Setup: trade cards as toggle buttons (same pressed look as .choice). */
 
 /* Record: upload a saved video (any user; result is labelled "Uploaded: not verified"). */
-.upload-drop {
-  display: flex; flex-direction: column; align-items: center; gap: var(--space-1); text-align: center;
-  margin-top: var(--space-4); padding: var(--space-5) var(--space-4);
-  border: 1.5px dashed var(--border-strong, var(--text-muted)); border-radius: var(--radius-lg);
-  color: var(--text-muted); cursor: pointer; transition: background .15s, border-color .15s;
-}
-.upload-drop strong { color: var(--text); }
-.upload-drop.over, .upload-drop:hover { background: var(--surface-hover); border-color: var(--text); }
 
 /* Setup's problem/fix cards: with reduced motion they swap with a short fade, no slide. */
 @media (prefers-reduced-motion: reduce) {

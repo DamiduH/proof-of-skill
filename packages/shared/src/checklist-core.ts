@@ -11,6 +11,7 @@ export function flattenCriteria(data: Checklist): Criterion[] {
     u.elements.flatMap((e) =>
       e.criteria.map((c) => ({
         id: c.id,
+        tradeId: data.trade.id,
         unitId: u.id,
         unitTitle: u.title,
         elementId: e.id,

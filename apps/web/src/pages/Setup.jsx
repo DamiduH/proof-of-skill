@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { signOut, useAuth } from '../lib/auth'
 import { saveProfile } from '../lib/clips'
-import { checklist, t } from '../lib/checklist'
+import { checklistFor, t, TRADES } from '../lib/checklist'
 import Icon from '../components/Icon'
 import TradeMark from '../components/TradeMark'
 
@@ -14,13 +14,17 @@ const LANGUAGES = [
 
 const MAX_YEARS = 60
 
-// Step 0. MVP: trade fixed to Cook L4; employer letter is captured but the Gemini
+// Step 0. The worker picks a trade (Cook or Electrician, NVQ L4); employer letter is captured but the Gemini
 // eligibility check is TODO (Antigravity): photo -> Gemini -> {employer, role, years, eligible}.
 // `preview` (dev-only /preview/setup): validation runs, nothing is saved.
 export default function Setup({ onSaved, preview = false }) {
   const { user } = useAuth()
   const nav = useNavigate()
   const [language, setLanguage] = useState('si')
+  const [trade, setTrade] = useState(TRADES[0].id)
+  const checklist = checklistFor(trade)
+  const role = t(checklist.trade.name, 'en').split(' (')[0].toLowerCase()
+  const aRole = `${/^[aeiou]/.test(role) ? 'an' : 'a'} ${role}`
   const [years, setYears] = useState('')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -38,7 +42,7 @@ export default function Setup({ onSaved, preview = false }) {
   async function save(e) {
     e.preventDefault()
     if (!years.trim()) {
-      setError('Enter how many years you have worked as a cook.')
+      setError(`Enter how many years you have worked as ${aRole}.`)
       yearsRef.current?.focus()
       return
     }
@@ -117,18 +121,28 @@ export default function Setup({ onSaved, preview = false }) {
 
             <section>
               <span className="section-label">Your trade</span>
-              <div className="trade-card">
-                <TradeMark trade={checklist.trade.id} />
-                <span className="grow">
-                  <span className="name" lang={language}>{t(checklist.trade.name, language)}</span>
-                  <span className="meta">NVQ Level {checklist.trade.nvq_level}</span>
-                </span>
+              <div className="stack-sm" role="group" aria-label="Your trade">
+                {TRADES.map((tr) => (
+                  <button
+                    key={tr.id}
+                    type="button"
+                    className="trade-card trade-pick"
+                    aria-pressed={trade === tr.id}
+                    onClick={() => setTrade(tr.id)}
+                  >
+                    <TradeMark trade={tr.id} />
+                    <span className="grow">
+                      <span className="name" lang={language}>{t(tr.name, language)}</span>
+                      <span className="meta">NVQ Level {tr.nvq_level}</span>
+                    </span>
+                  </button>
+                ))}
               </div>
             </section>
 
 
             <section>
-              <label className="section-label" htmlFor="years">Years as a cook</label>
+              <label className="section-label" htmlFor="years">Years as {aRole}</label>
               <div className="stepper" aria-invalid={yearsMissing}>
                 <button type="button" onClick={() => bump(-1)} disabled={yearsNum <= 0} aria-label="One year less">
                   <Icon name="minus" size={26} />
@@ -158,7 +172,7 @@ export default function Setup({ onSaved, preview = false }) {
                 </button>
               </div>
               <p id="years-hint" className="form-hint">
-                For Level 4 you must be working as a cook now, with 4 years of direct experience (or 2 years after Level 2 or 3).
+                For Level 4 you must be working as {aRole} now, with 4 years of direct experience (or 2 years after Level 2 or 3).
               </p>
             </section>
 

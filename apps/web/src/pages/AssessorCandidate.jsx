@@ -4,7 +4,7 @@ import { useAuth } from '../lib/auth'
 import { decideItem, getProfile, submittedClipsFor } from '../lib/clips'
 import { playbackUrlFor } from '../lib/evidence'
 import { composeRetake, LANGUAGE_NAMES } from '../lib/gemini'
-import { checklist, t } from '../lib/checklist'
+import { checklistFor, findUnit, t } from '../lib/checklist'
 import { toSeconds } from '../lib/coverage'
 import { sha256Hex } from '../lib/integrity'
 import { englishReason, itemDecision, REJECT_REASONS, reviewItems, rollup } from '../lib/review'
@@ -14,7 +14,6 @@ import Icon from '../components/Icon'
 import IntegrityBadge from '../components/IntegrityBadge'
 import StatusPill from '../components/StatusPill'
 
-const UNIT_ORDER = Object.fromEntries(checklist.units.map((u, i) => [u.id, i]))
 const clipRef = (c) => `V-${(c.clipId || c.docId).slice(0, 6).toUpperCase()}`
 
 // One candidate. Left: the clip playing, its integrity facts and the list of clips.
@@ -48,9 +47,10 @@ export default function AssessorCandidate({ preview = null }) {
   }, [uid, isAssessor]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Clips in checklist order (unit), then oldest first; one key per criterion to review.
+  const unitOrder = useMemo(() => Object.fromEntries(checklistFor(profile?.trade).units.map((u, i) => [u.id, i])), [profile?.trade])
   const ordered = useMemo(
-    () => [...(clips || [])].sort((a, b) => (UNIT_ORDER[a.unitId] ?? 99) - (UNIT_ORDER[b.unitId] ?? 99) || tsMillis(a.recordedAt) - tsMillis(b.recordedAt)),
-    [clips],
+    () => [...(clips || [])].sort((a, b) => (unitOrder[a.unitId] ?? 99) - (unitOrder[b.unitId] ?? 99) || tsMillis(a.recordedAt) - tsMillis(b.recordedAt)),
+    [clips, unitOrder],
   )
   const itemKeys = useMemo(() => ordered.flatMap((c) => reviewItems(c).map((i) => `${c.docId}:${i.criterionId}`)), [ordered])
   const firstOpen = itemKeys.find((k) => {
@@ -65,7 +65,7 @@ export default function AssessorCandidate({ preview = null }) {
   const language = profile?.language || 'en'
   const draft = composer?.key === currentKey ? composer : null
   const counts = itemCounts(ordered)
-  const unit = clip && checklist.units.find((u) => u.id === clip.unitId)
+  const unit = clip && findUnit(clip.unitId)
   const targetItem = items.find((i) => i.target) || items[0]
   const decidedHere = clip ? items.filter((i) => itemDecision(clip, i.criterionId)).length : 0
   const approvedItem = { status: 'approved', reason: '', reasonCodes: [], workerMessage: '', workerLanguage: language }

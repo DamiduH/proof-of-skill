@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
 import { allSubmittedClips, getProfile } from '../lib/clips'
 import { LANGUAGE_NAMES } from '../lib/gemini'
-import { checklist } from '../lib/checklist'
+import { TRADES, checklistFor } from '../lib/checklist'
 import { candidateRef, firstChar, fmtDay, itemCounts, tsMillis } from '../lib/assessor'
 import Icon from '../components/Icon'
 
@@ -91,7 +91,7 @@ export default function Assessor({ preview = null }) {
       <main className="as-main">
         <div className="as-head">
           <div>
-            <p className="slot-kicker">{checklist.trade.name.en} · NVQ {checklist.trade.nvq_level}</p>
+            <p className="slot-kicker">{TRADES.map((tr) => checklistFor(tr.id).trade.name.en).join(' · ')} · NVQ {checklistFor(TRADES[0].id).trade.nvq_level}</p>
             <h1 className="as-title">Candidates</h1>
           </div>
         </div>

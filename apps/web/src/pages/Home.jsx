@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom'
 import { useAuth, signOut } from '../lib/auth'
 import { myClips, submitAll } from '../lib/clips'
 import { criterionStatus, nextCriterion, totals } from '../lib/coverage'
-import { checklist, filmable, findCriterion, instructionFor, t } from '../lib/checklist'
+import { checklist, filmable, findCriterion, instructionFor, setActiveTrade, t } from '../lib/checklist'
+import { devUploadEnabled } from '../lib/integrity'
 import { itemDecision, openRetakes, RETAKE_UI, retakeHeading, reviewItems, rollup } from '../lib/review'
 import ArcGauge from '../components/ArcGauge'
 import CoverageMeter from '../components/CoverageMeter'
@@ -32,6 +33,7 @@ export default function Home({ profile, previewClips = null }) {
   const [sending, setSending] = useState(false)
   const [showAllClips, setShowAllClips] = useState(false)
   const lang = profile.language || 'en'
+  setActiveTrade(profile.trade) // coverage, next prompt and the meter follow this worker's trade
 
   const load = () => (previewClips ? Promise.resolve() : myClips(user.uid).then(setClips).catch((e) => setError(e.message)))
   useEffect(() => { load() }, [user.uid]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -82,6 +84,7 @@ export default function Home({ profile, previewClips = null }) {
         <div className="home-top">
           <img className="brand-logo" src="/logo.png" alt="bluetick" width={100} height={22} />
           <div className="actions">
+            {devUploadEnabled() && <Link className="btn secondary sm" to="/demo">Demo</Link>}
             {claims.app_role === 'assessor' && <Link className="btn secondary sm" to="/assessor">Assessor</Link>}
             <button className="icon-btn" onClick={signOut} aria-label="Sign out"><Icon name="logout" size={20} /></button>
           </div>

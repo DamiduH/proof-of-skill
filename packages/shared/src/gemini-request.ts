@@ -9,18 +9,38 @@ export function clipAnalysisRequest({
   model = DEFAULT_GEMINI_MODEL,
   mimeType,
   base64,
+  fileUri,
+  startSec,
+  endSec,
   prompt,
   temperature = 0.2,
 }: {
   model?: string
-  mimeType: string
-  base64: string
+  mimeType?: string
+  base64?: string
+  /** Eval only: a public YouTube URL instead of inline bytes, optionally trimmed. */
+  fileUri?: string
+  startSec?: number
+  endSec?: number
   prompt: string
   temperature?: number
 }) {
+  const video = fileUri
+    ? {
+        fileData: { fileUri },
+        ...(startSec != null || endSec != null
+          ? {
+              videoMetadata: {
+                ...(startSec != null ? { startOffset: `${startSec}s` } : {}),
+                ...(endSec != null ? { endOffset: `${endSec}s` } : {}),
+              },
+            }
+          : {}),
+      }
+    : { inlineData: { mimeType: mimeType as string, data: base64 as string } }
   return {
     model,
-    contents: [{ role: 'user', parts: [{ inlineData: { mimeType, data: base64 } }, { text: prompt }] }],
+    contents: [{ role: 'user', parts: [video, { text: prompt }] }],
     config: {
       responseMimeType: 'application/json',
       responseJsonSchema: analysisJsonSchema,

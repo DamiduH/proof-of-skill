@@ -1266,3 +1266,52 @@ button.stamp:active:not(:disabled), button.timestamp:active:not(:disabled) { tra
   .pain-card { transition: opacity var(--dur-base) ease; }
   .pain-card[data-pos="out"], .pain-card[data-pos="3"] { transform: none; }
 }
+
+/* Home on desktop: two columns. Left (sticky): the gauge, the next task and the two tiles.
+   Right: units, clips, send, portfolio. The tab bar becomes a pill nav in the header row.
+   Below 1024px the wrappers are display: contents, so phones keep the single column, and their
+   children take over the entrance steps .cascade > * would have given them. */
+.home-main, .home-side { display: contents; }
+.cascade > .home-main > *, .cascade > .home-side > * { animation: pos-enter 360ms var(--ease-out) backwards; }
+.cascade > .home-main > :nth-child(1) { animation-delay: 40ms; }
+.cascade > .home-main > :nth-child(2) { animation-delay: 80ms; }
+.cascade > .home-main > :nth-child(3) { animation-delay: 110ms; }
+.cascade > .home-side > :nth-child(1) { animation-delay: 140ms; }
+.cascade > .home-side > :nth-child(2) { animation-delay: 165ms; }
+.cascade > .home-side > :nth-child(n + 3) { animation-delay: 185ms; }
+@media (prefers-reduced-motion: reduce) {
+  .cascade > .home-main > *, .cascade > .home-side > * { animation-name: pos-fade; animation-duration: var(--dur-base); animation-timing-function: ease; }
+}
+@media (min-width: 1024px) {
+  .home-screen { position: relative; }
+  .home-page {
+    max-width: 1200px; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: var(--space-12); align-items: start;
+    padding: var(--space-6) var(--space-10) var(--space-16);
+  }
+  .home-page.with-tabbar { padding-bottom: var(--space-16); }
+  .home-page > .home-top { grid-column: 1 / -1; min-height: 48px; }
+  .home-main { display: block; }
+  .home-side { display: block; padding-top: var(--space-2); }
+  .home-side > .home-section:first-child { margin-top: var(--space-6); }
+  .home-main .gauge-wrap { max-width: 360px; }
+
+  .tabbar.home-nav {
+    position: absolute; top: var(--space-6); bottom: auto; left: 50%; right: auto; transform: translateX(-50%);
+    gap: var(--space-1); padding: var(--space-1);
+    border: 1px solid var(--border); border-radius: var(--radius-pill);
+    background: var(--surface-raised); box-shadow: var(--shadow-xs); backdrop-filter: none; -webkit-backdrop-filter: none;
+  }
+  .tabbar.home-nav > a {
+    flex: none; max-width: none; flex-direction: row; gap: var(--space-2);
+    height: 40px; padding: 0 var(--space-4); border-radius: var(--radius-pill); font-size: var(--text-sm);
+  }
+  .tabbar.home-nav > a svg { width: 20px; height: 20px; padding: 0; background: none; }
+  .tabbar.home-nav > [aria-current="page"] { background: var(--surface-pressed); }
+  .tabbar.home-nav > [aria-current="page"] svg { background: none; }
+}
+/* The left column stays in view while the lists scroll, only where it fits the window. */
+@media (min-width: 1024px) and (min-height: 860px) { .home-main { position: sticky; top: var(--space-6); } }
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .tabbar.home-nav > a:not([aria-current="page"]):hover { background: var(--surface); color: var(--text); }
+}

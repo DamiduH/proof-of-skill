@@ -79,8 +79,8 @@ export default function Home({ profile, previewClips = null }) {
   const [redo, ...moreRedos] = retakes
 
   return (
-    <main className="wash">
-      <div className="page with-tabbar cascade">
+    <main className="wash home-screen">
+      <div className="page with-tabbar cascade home-page">
         <div className="home-top">
           <img className="brand-logo" src="/logo.png" alt="bluetick" width={100} height={22} />
           <div className="actions">
@@ -90,6 +90,9 @@ export default function Home({ profile, previewClips = null }) {
           </div>
         </div>
 
+        {/* Two columns on desktop: progress and the next task on the left, the lists on the right.
+            On phones both wrappers are display: contents, so the single column is unchanged. */}
+        <div className="home-main">
         <section className="gauge-card" aria-labelledby="progress-title">
           <p className="gauge-trade" lang={lang}>{t(checklist.trade.name, lang)} · NVQ {checklist.trade.nvq_level}</p>
           <div className="gauge-wrap">
@@ -183,6 +186,9 @@ export default function Home({ profile, previewClips = null }) {
           </a>
         </div>
 
+        </div>
+
+        <div className="home-side">
         <CoverageMeter clips={clips} lang={lang} />
 
         <section className="home-section" aria-labelledby="clips-title">
@@ -252,9 +258,10 @@ export default function Home({ profile, previewClips = null }) {
             <div className="body small">{error}</div>
           </div>
         )}
+        </div>
       </div>
 
-      <nav className="tabbar" aria-label="Main">
+      <nav className="tabbar home-nav" aria-label="Main">
         <Link to="/" aria-current="page">
           <Icon name="home" size={22} />
           Home

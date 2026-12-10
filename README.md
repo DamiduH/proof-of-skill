@@ -231,7 +231,7 @@ guide: [eval/README.md](eval/README.md).
 
 ## Safeguards
 
-- **Recording in the app is the verified path.** Behind the developer switch (`?dev=1`) a saved test clip can be uploaded from the Record screen. Uploads carry no spoken code, are always labelled **"Uploaded: not verified"**, and Firestore rules stop them claiming otherwise.
+- **Recording in the app is the verified path.** Workers can also upload a saved video from the Record screen. Uploads carry no spoken code, are always labelled **"Uploaded: not verified"**, and Firestore rules stop them claiming otherwise.
 - **The hash shows a clip is unchanged since it was recorded in the app.** It does not prove the clip is real, and the app never says it does.
 - **Location is coarse.** Coordinates are rounded to about 1 km and exact coordinates are never stored or shown.
 - **Server checks.** With the API, the server issues the spoken code, re-hashes the stored file against the phone's hash before Gemini sees it, and records how long after the code the clip was checked. A clip that changed in between is refused.

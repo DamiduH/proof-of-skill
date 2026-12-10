@@ -159,6 +159,23 @@
 
 /* Glow: the soft blue light at the bottom of the sign-in screen. */
 .glow { background: var(--gradient-glow), var(--bg); }
+/* Sign in on phones: the background gradient drifts slowly. A fixed layer moved with transform,
+   so it costs no repaints. Laptops use the panel's own drift instead. */
+@media (max-width: 1023px) {
+  .glow:has(> .intro) { position: relative; isolation: isolate; overflow: clip; background: var(--bg); }
+  .glow:has(> .intro)::before {
+    content: ""; position: fixed; inset: -15%; z-index: -1; pointer-events: none;
+    background: var(--gradient-glow); will-change: transform;
+    animation: pos-drift 22s ease-in-out infinite alternate;
+  }
+}
+@keyframes pos-drift {
+  0% { transform: translate3d(-3%, -2%, 0) rotate(-3deg) scale(1); }
+  100% { transform: translate3d(3%, 2%, 0) rotate(3deg) scale(1.06); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .glow:has(> .intro)::before, .intro-visual::before, .setup-aside::before { animation: none; }
+}
 
 /* Full-height screen with content top and actions pinned to the bottom (sign in, empty states). */
 .screen {
@@ -189,11 +206,55 @@
   -webkit-mask-image: linear-gradient(to bottom, black 62%, transparent 100%);
   mask-image: linear-gradient(to bottom, black 62%, transparent 100%);
 }
-.intro-visual .illo { width: clamp(200px, 60vw, 260px); height: auto; flex: none; }
+.intro-visual .illo-frame { width: clamp(200px, 60vw, 260px); }
+/* The phone: body (SVG), a muted video on its screen, then the camera UI (SVG) on top. */
+.illo-frame { position: relative; display: block; flex: none; aspect-ratio: 280 / 520; }
+.illo-frame > .illo { position: absolute; inset: 0; width: 100%; height: 100%; }
+.illo-video {
+  position: absolute; left: 4.2857%; top: 2.3077%; width: 91.4286%; height: 95.3846%;
+  border-radius: 14.84% / 7.66%; object-fit: cover; background: transparent;
+}
 .intro > .bottom { margin-top: 0; padding-top: 0; flex: none; }
 .intro .btn.cta { gap: var(--space-3); }
-.intro .btn.cta .g-mark { width: 22px; height: 22px; }
-.intro .fine { margin-top: var(--space-3); font-size: var(--text-xs); color: var(--text-muted); }
+/* "Start my portfolio": a white arrow circle at the end, and one light sweep after the entrance. */
+.intro .start-btn {
+  position: relative; overflow: hidden; isolation: isolate; padding-inline: 56px;
+  transition: transform var(--dur-press) var(--ease-out), box-shadow var(--dur-fast) ease, filter var(--dur-fast) ease;
+}
+.intro .start-btn .go {
+  position: absolute; right: 10px; top: 50%; translate: 0 -50%;
+  width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--text-on-brand); color: var(--gray-900);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.intro .start-btn::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(105deg, transparent 30%, var(--sheen) 50%, transparent 70%);
+  transform: translateX(-110%);
+  animation: pos-sheen 900ms var(--ease-out) 900ms 1 both;
+}
+.intro .start-btn:disabled::after { display: none; }
+@keyframes pos-sheen { from { transform: translateX(-110%); } to { transform: translateX(110%); } }
+@media (hover: hover) and (pointer: fine) and (max-width: 1023px) {
+  .intro .start-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+  .intro .start-btn:hover:not(:disabled) .go { transform: translateX(3px); }
+}
+.intro .start-btn:active:not(:disabled) { transform: scale(0.97); }
+.intro .start-btn:focus-visible { box-shadow: var(--focus-ring); }
+@media (prefers-reduced-motion: reduce) { .intro .start-btn::after { animation: none; display: none; } }
+.intro .signin-note { margin-top: var(--space-3); font-size: var(--text-xs); line-height: 1.4; color: var(--text-muted); text-wrap: balance; }
+.intro .signin-note .g-mark { display: inline-block; width: 14px; height: 14px; margin-right: 6px; vertical-align: -2px; }
+.intro .fine { margin-top: var(--space-2); font-size: var(--text-xs); color: var(--text-muted); }
+.intro .start-btn .lbl-desk { display: none; }
+@media (max-width: 1023px) { .intro .fine { display: none; } } /* phones: one short line under the button */
+/* Laptops keep the plain "Continue with Google" button: no arrow, no sweep, no note. */
+@media (min-width: 1024px) {
+  .intro .start-btn { padding-inline: var(--space-6); }
+  .intro .start-btn .lbl-phone, .intro .signin-note, .intro .start-btn::after { display: none; }
+  .intro .start-btn .lbl-desk { display: inline-flex; align-items: center; gap: var(--space-3); }
+  .intro .start-btn .g-mark { width: 22px; height: 22px; }
+  .intro .fine { margin-top: var(--space-3); }
+}
 .intro .banner { text-align: left; }
 
 /* First-visit entrance: one fade-up per block, short and uneven so it reads as one motion. */
@@ -310,7 +371,13 @@
     height: calc(100dvh - 2 * var(--space-3)); min-height: 560px; margin: var(--space-3) 0 var(--space-3) var(--space-3);
     display: flex; flex-direction: column; justify-content: center; gap: var(--space-10);
     padding: var(--space-12) clamp(var(--space-10), 5vw, var(--space-16));
-    border-radius: var(--radius-xl); background: var(--gradient-panel); color: var(--text-on-brand);
+    border-radius: var(--radius-xl); background: var(--blue-600); color: var(--text-on-brand);
+    overflow: hidden; isolation: isolate;
+  }
+  .setup-aside::before {
+    content: ""; position: absolute; inset: -20%; z-index: -1; pointer-events: none;
+    background: var(--gradient-panel); will-change: transform;
+    animation: pos-drift 22s ease-in-out infinite alternate;
   }
   .setup-aside h2 { color: inherit; font-size: var(--text-3xl); font-weight: var(--weight-heavy); line-height: 1.1; letter-spacing: -0.03em; text-wrap: balance; }
   .setup-steps { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--space-5); counter-reset: step; }
@@ -543,6 +610,7 @@ button.group-row:active, a.group-row:active { background: var(--surface-pressed)
   .intro-title { font-size: 2.25rem; }
   .intro-sub { margin-top: var(--space-2); font-size: var(--text-sm); }
   .intro-visual { margin-top: var(--space-4); }
+  .intro .signin-note { margin-top: var(--space-2); }
 }
 
 /* Desktop (judges on a laptop): Sign in becomes a full-screen split. The filming phone sits
@@ -565,16 +633,23 @@ button.group-row:active, a.group-row:active { background: var(--surface-pressed)
   .intro-title { font-size: clamp(3rem, 4.4vw, 4.25rem); }
   .intro-sub { max-width: 26rem; font-size: var(--text-lg); }
   .intro-langs { justify-content: flex-start; }
-  .intro > .bottom { grid-row: 4; max-width: 400px; margin-top: var(--space-8); }
+  .intro > .bottom { grid-row: 4; margin-top: var(--space-8); } /* same column and left edge as the headline */
+  .intro > .bottom > .btn, .intro > .bottom > .fine { max-width: 400px; }
   .intro .fine { text-align: left; }
   .intro-visual {
     grid-column: 1; grid-row: 1 / -1; align-self: stretch; margin: 0; min-height: 0;
     display: flex; justify-content: center; align-items: center; padding: var(--space-10);
     border-radius: var(--radius-xl);
-    background: var(--gradient-panel);
+    background: var(--blue-600); overflow: hidden; isolation: isolate;
     -webkit-mask-image: none; mask-image: none;
   }
-  .intro-visual .illo { width: auto; height: 100%; max-height: 640px; max-width: 100%; filter: drop-shadow(0 24px 40px rgba(0, 0, 0, 0.28)); }
+  /* The panel's gradient drifts slowly (see pos-drift). */
+  .intro-visual::before {
+    content: ""; position: absolute; inset: -20%; z-index: -1; pointer-events: none;
+    background: var(--gradient-panel); will-change: transform;
+    animation: pos-drift 22s ease-in-out infinite alternate;
+  }
+  .intro-visual .illo-frame { width: auto; height: 100%; max-height: 640px; max-width: 100%; filter: drop-shadow(0 24px 40px rgba(0, 0, 0, 0.28)); }
 
   /* Trade worker quotes floating around the phone: each card rises in after the phone,
      then drifts slowly. Decorative motion only; the words are in the DOM for screen readers. */

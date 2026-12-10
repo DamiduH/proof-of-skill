@@ -67,10 +67,19 @@ export default function SignIn() {
               <div className="body small">{error}</div>
             </div>
           )}
-          <button className="btn dark block cta" onClick={start} disabled={busy}>
-            {busy ? <span className="spinner" aria-hidden="true" /> : <GoogleMark />}
-            {busy ? 'Opening Google…' : 'Continue with Google'}
+          <button className="btn dark block cta start-btn" onClick={start} disabled={busy}>
+            {busy ? (
+              <><span className="spinner" aria-hidden="true" />Opening Google…</>
+            ) : (
+              <>
+                {/* Phones: "Start my portfolio" with an arrow. Laptops: the Google button as before. */}
+                <span className="lbl-phone">Start my portfolio</span>
+                <span className="go lbl-phone" aria-hidden="true"><Icon name="arrow-right" size={20} strokeWidth={2.4} /></span>
+                <span className="lbl-desk"><GoogleMark />Continue with Google</span>
+              </>
+            )}
           </button>
+          <p className="signin-note"><GoogleMark />Signs in with Google · Free</p>
           <p className="fine">Pre-assessment only. The NVQ assessor makes the decision.</p>
         </div>
       </main>

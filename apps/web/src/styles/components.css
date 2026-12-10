@@ -1345,3 +1345,23 @@ button.stamp:active:not(:disabled), button.timestamp:active:not(:disabled) { tra
   .rec-result:not(:has(> .rec-clip)) { max-width: 680px; grid-template-columns: minmax(0, 1fr); }
   .rec-result:not(:has(> .rec-clip)) > * { grid-column: 1; }
 }
+
+/* Portfolio on desktop: the title, numbers, unit choice and Download/Print stay in view on the
+   left; the A4 sheets scroll on the right. Screen only, so printing is unchanged. Phones unchanged. */
+@media screen and (min-width: 1024px) {
+  .export > .page.wide:has(> .sheets) {
+    max-width: 1320px; display: grid; grid-template-columns: minmax(340px, 400px) minmax(0, 1fr);
+    column-gap: var(--space-12); align-items: start;
+    padding: var(--space-6) var(--space-10) var(--space-12);
+  }
+  .export > .page.wide:has(> .sheets) > .no-print {
+    max-width: none; margin: 0; position: sticky; top: var(--space-6);
+    max-height: calc(100dvh - 2 * var(--space-6)); overflow-y: auto; scrollbar-width: none;
+  }
+  .export > .page.wide:has(> .sheets) .pf-preview-head { display: none; }
+  .export > .page.wide > .sheets { padding: var(--space-6) 0 var(--space-6); gap: var(--space-6); overflow: visible; }
+  .export .sheets .sheet { border-radius: var(--radius-xs); }
+}
+@media screen and (min-width: 1024px) and (max-width: 1439px) {
+  .export .sheets:not(.capturing) .sheet { zoom: 0.8; }
+}

@@ -1315,3 +1315,33 @@ button.stamp:active:not(:disabled), button.timestamp:active:not(:disabled) { tra
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
   .tabbar.home-nav > a:not([aria-current="page"]):hover { background: var(--surface); color: var(--text); }
 }
+
+/* Record on desktop. Brief: the task sits large on the blue panel on the left; the steps,
+   upload and the camera button on the right. Result: the clip on the left (staying in view),
+   the verdict and the analysis on the right. The camera itself stays full-window. Phones unchanged. */
+@media (min-width: 1024px) {
+  .rec-brief, .rec-result {
+    max-width: 1200px; display: grid; column-gap: var(--space-12); align-items: start;
+    padding: var(--space-6) var(--space-10) var(--space-12);
+  }
+  .rec-brief > .topnav, .rec-result > .topnav { grid-column: 1 / -1; }
+
+  .rec-brief { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .rec-brief > :not(.topnav):not(header) { grid-column: 2; }
+  .rec-brief > header {
+    grid-column: 1; grid-row: 2 / span 6; margin-top: var(--space-6);
+    position: sticky; top: var(--space-6);
+    display: flex; flex-direction: column; justify-content: flex-end; min-height: min(480px, calc(100dvh - 160px));
+    padding: var(--space-12); border-radius: var(--radius-xl);
+    background: var(--gradient-panel); color: var(--text-on-brand);
+  }
+  .rec-brief > header .slot-kicker { color: var(--hero-muted); }
+  .rec-brief > header .rec-title { margin-top: var(--space-3); color: inherit; font-size: clamp(2rem, 2.8vw, 2.75rem); line-height: 1.12; }
+  .rec-brief .rec-steps { margin-top: var(--space-6); }
+
+  .rec-result { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
+  .rec-result > :not(.topnav):not(.rec-clip) { grid-column: 2; }
+  .rec-result > .rec-clip { grid-column: 1; grid-row: 2 / span 8; position: sticky; top: var(--space-6); }
+  .rec-result:not(:has(> .rec-clip)) { max-width: 680px; grid-template-columns: minmax(0, 1fr); }
+  .rec-result:not(:has(> .rec-clip)) > * { grid-column: 1; }
+}

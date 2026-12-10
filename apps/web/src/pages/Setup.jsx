@@ -4,8 +4,8 @@ import { signOut, useAuth } from '../lib/auth'
 import { saveProfile } from '../lib/clips'
 import { checklistFor, t, TRADES } from '../lib/checklist'
 import Icon from '../components/Icon'
-import TradeMark from '../components/TradeMark'
 import PainStack from '../components/PainStack'
+import TradeSelect from '../components/TradeSelect'
 
 const LANGUAGES = [
   ['si', 'සිංහල', 'Sinhala'],
@@ -124,21 +124,8 @@ export default function Setup({ onSaved, preview = false }) {
             </section>
 
             <section>
-              <label className="section-label" htmlFor="trade">Your trade</label>
-              {/* A native select (easy on cheap Androids) laid over a card that shows the chosen trade. */}
-              <div className="trade-card trade-select">
-                <TradeMark trade={trade} />
-                <span className="grow" aria-hidden="true">
-                  <span className="name" lang={language}>{t(checklist.trade.name, language)}</span>
-                  <span className="meta">NVQ Level {checklist.trade.nvq_level}</span>
-                </span>
-                <Icon name="chevron-down" size={22} />
-                <select id="trade" name="trade" value={trade} onChange={(e) => setTrade(e.target.value)}>
-                  {TRADES.map((tr) => (
-                    <option key={tr.id} value={tr.id} lang={language}>{`${t(tr.name, language)} · NVQ ${tr.nvq_level}`}</option>
-                  ))}
-                </select>
-              </div>
+              <span className="section-label" id="trade-label">Your trade</span>
+              <TradeSelect id="trade" labelId="trade-label" trades={TRADES} value={trade} onChange={setTrade} language={language} />
             </section>
 
 

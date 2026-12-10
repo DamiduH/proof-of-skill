@@ -5,6 +5,14 @@ import Icon from '../components/Icon'
 import GoogleMark from '../components/GoogleMark'
 import FilmingIllustration from '../components/FilmingIllustration'
 
+// What trade workers told us in interviews. Shown around the phone on desktop only.
+const QUOTES = [
+  { text: 'This is the first time I’m hearing about RPL.', who: 'Returnee from Kurunegala, 10+ years in Dubai' },
+  { text: 'I’ve wired half the houses in this village. But on paper I don’t exist.', who: 'Sunil, 45, self-employed' },
+  { text: 'Every day I’m at the centre is a day I’m not earning.', who: 'Trade worker' },
+  { text: 'The unit names are in English and I don’t know what half of them mean.', who: 'Trade worker' },
+]
+
 export default function SignIn() {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -36,6 +44,14 @@ export default function SignIn() {
 
         <div className="intro-visual rise">
           <FilmingIllustration />
+          <ul className="intro-quotes" aria-label="What trade workers told us">
+            {QUOTES.map((q, i) => (
+              <li key={i} className={`intro-quote q${i + 1}`}>
+                <p>“{q.text}”</p>
+                <span>{q.who}</span>
+              </li>
+            ))}
+          </ul>
         </div>
 
         <div className="bottom stack-sm rise">
@@ -51,10 +67,19 @@ export default function SignIn() {
               <div className="body small">{error}</div>
             </div>
           )}
-          <button className="btn dark block cta" onClick={start} disabled={busy}>
-            {busy ? <span className="spinner" aria-hidden="true" /> : <GoogleMark />}
-            {busy ? 'Opening Google…' : 'Continue with Google'}
+          <button className="btn dark block cta start-btn" onClick={start} disabled={busy}>
+            {busy ? (
+              <><span className="spinner" aria-hidden="true" />Opening Google…</>
+            ) : (
+              <>
+                {/* Phones: "Start my portfolio" with an arrow. Laptops: the Google button as before. */}
+                <span className="lbl-phone">Start my portfolio</span>
+                <span className="go lbl-phone" aria-hidden="true"><Icon name="arrow-right" size={20} strokeWidth={2.4} /></span>
+                <span className="lbl-desk"><GoogleMark />Continue with Google</span>
+              </>
+            )}
           </button>
+          <p className="signin-note"><GoogleMark />Signs in with Google · Free</p>
           <p className="fine">Pre-assessment only. The NVQ assessor makes the decision.</p>
         </div>
       </main>

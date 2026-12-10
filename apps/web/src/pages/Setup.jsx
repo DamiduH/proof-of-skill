@@ -4,7 +4,8 @@ import { signOut, useAuth } from '../lib/auth'
 import { saveProfile } from '../lib/clips'
 import { checklistFor, t, TRADES } from '../lib/checklist'
 import Icon from '../components/Icon'
-import TradeMark from '../components/TradeMark'
+import PainStack from '../components/PainStack'
+import TradeSelect from '../components/TradeSelect'
 
 const LANGUAGES = [
   ['si', 'සිංහල', 'Sinhala'],
@@ -13,6 +14,15 @@ const LANGUAGES = [
 ]
 
 const MAX_YEARS = 60
+
+// What trade workers told us, and how bluetick answers each one. Desktop panel only.
+const PAINS = [
+  { quote: 'The unit names are in English and I don’t know what half of them mean.', who: 'Trade worker', fix: 'That’s why bluetick works in Sinhala and Tamil.' },
+  { quote: 'Every day I’m at the centre is a day I’m not earning.', who: 'Trade worker', fix: 'So you film at work, on your own phone, without taking days off.' },
+  { quote: 'I’ve wired half the houses in this village. But on paper I don’t exist.', who: 'Sunil, 45, self-employed', fix: 'Your clips become evidence an NVQ assessor can check.' },
+  { quote: 'This is the first time I’m hearing about RPL.', who: 'Returnee from Kurunegala, 10+ years in Dubai', fix: 'bluetick shows every task the NVQ asks for, one clip at a time.' },
+  { quote: 'If I knew about RPL, I could have got a certificate with my experience.', who: 'Returned construction worker', fix: 'Your years of work count. bluetick turns them into a portfolio.' },
+]
 
 // Step 0. The worker picks a trade (Cook or Electrician, NVQ L4); employer letter is captured but the Gemini
 // eligibility check is TODO (Antigravity): photo -> Gemini -> {employer, role, years, eligible}.
@@ -67,7 +77,17 @@ export default function Setup({ onSaved, preview = false }) {
   }
 
   return (
-    <div className="wash">
+    <div className="wash setup-split">
+      {/* Desktop only (hidden on phones by CSS): what happens after this form. */}
+      <aside className="setup-aside">
+        <h2>Your NVQ evidence in three steps</h2>
+        <ol className="setup-steps">
+          <li className="is-current"><b>Tell us about your work</b><span>Language, trade and years. About a minute.</span></li>
+          <li><b>Film each task</b><span>Short clips on your phone, checked against the NVQ list.</span></li>
+          <li><b>Share with your assessor</b><span>Your portfolio goes to the NVQ assessor, who makes the decision.</span></li>
+        </ol>
+        <PainStack items={PAINS} />
+      </aside>
       <main className="page form-page">
         <form className="cascade" onSubmit={save} noValidate>
           <div className="topnav">
@@ -104,24 +124,8 @@ export default function Setup({ onSaved, preview = false }) {
             </section>
 
             <section>
-              <span className="section-label">Your trade</span>
-              <div className="stack-sm" role="group" aria-label="Your trade">
-                {TRADES.map((tr) => (
-                  <button
-                    key={tr.id}
-                    type="button"
-                    className="trade-card trade-pick"
-                    aria-pressed={trade === tr.id}
-                    onClick={() => setTrade(tr.id)}
-                  >
-                    <TradeMark trade={tr.id} />
-                    <span className="grow">
-                      <span className="name" lang={language}>{t(tr.name, language)}</span>
-                      <span className="meta">NVQ Level {tr.nvq_level}</span>
-                    </span>
-                  </button>
-                ))}
-              </div>
+              <span className="section-label" id="trade-label">Your trade</span>
+              <TradeSelect id="trade" labelId="trade-label" trades={TRADES} value={trade} onChange={setTrade} language={language} />
             </section>
 
 

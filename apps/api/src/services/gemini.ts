@@ -16,7 +16,12 @@ import {
 import type { GeminiService } from '../ports.ts'
 
 const RETRYABLE = /429|RESOURCE_EXHAUSTED|500|INTERNAL|503|UNAVAILABLE|overloaded/i
-const isRetryable = (err: unknown) => RETRYABLE.test(String((err as Error)?.message || err))
+// A busy model can also just run out the clock (504 DEADLINE_EXCEEDED after ~2.5 min, seen live 18 Dec).
+// Retrying the same model would keep the worker waiting minutes more, so go straight to the fallback.
+const TIMED_OUT = /504|DEADLINE_EXCEEDED|timed? ?out|aborted/i
+const errText = (err: unknown) => String((err as Error)?.message || err)
+export const isRetryable = (err: unknown) => !isTimeout(err) && RETRYABLE.test(errText(err))
+export const isTimeout = (err: unknown) => TIMED_OUT.test(errText(err)) || (err as { status?: number })?.status === 504
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 async function withRetry<T>(fn: () => Promise<T>, attempts = 3): Promise<T> {
@@ -47,14 +52,14 @@ export function geminiService({
   // TTS models and speechConfig exist only on v1beta; this SDK version calls v1 by default.
   const ttsClient = useSample ? null : new GoogleGenAI({ apiKey, httpOptions: { timeout: 60_000, apiVersion: 'v1beta' } })
 
-  // Free-tier Flash often answers 503 "high demand" for a minute or two. After the main model's
-  // retries, try the fallback model so the worker isn't sent back to re-record.
+  // Free-tier Flash often answers 503 "high demand" for a minute or two, or times out. After the main
+  // model's retries (none for a timeout), try the fallback model so the worker isn't sent back to re-record.
   async function generate<R extends { model: string }>(request: R) {
     try {
       return { res: await withRetry(() => client!.models.generateContent(request as never)), used: request.model }
     } catch (err) {
-      if (!fallbackModel || fallbackModel === request.model || !isRetryable(err)) throw err
-      console.warn(`gemini ${request.model} busy, falling back to ${fallbackModel}`)
+      if (!fallbackModel || fallbackModel === request.model || !(isRetryable(err) || isTimeout(err))) throw err
+      console.warn(`gemini ${request.model} ${isTimeout(err) ? 'timed out' : 'busy'}, falling back to ${fallbackModel}`)
       const res = await withRetry(() => client!.models.generateContent({ ...request, model: fallbackModel } as never), 2)
       return { res, used: fallbackModel }
     }

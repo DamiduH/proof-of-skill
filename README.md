@@ -209,6 +209,7 @@ If you set up App Check, set `APP_CHECK_ENFORCE=true` on Render once the app sen
 ```bash
 npm run check   # lint (oxlint) + typecheck (tsc) + all tests + web build
 npm test        # shared and api (node:test), web (Vitest), eval scorer
+npm run test:rules   # Firestore rules against a local emulator (needs Java 25+)
 ```
 
 CI (`.github/workflows/ci.yml`) runs the same checks on every PR and deploys `main` to Hosting once the
@@ -262,7 +263,7 @@ guide: [eval/README.md](eval/README.md).
 - **The hash shows a clip is unchanged since it was recorded in the app.** It does not prove the clip is real, and the app never says it does.
 - **Location is coarse.** Coordinates are rounded to about 1 km and exact coordinates are never stored or shown.
 - **Server checks.** With the API, the server issues the spoken code, re-hashes the stored file against the phone's hash before Gemini sees it, and records how long after the code the clip was checked. A clip that changed in between is refused.
-- **Write-once integrity fields.** Firestore rules block changes to the hash, code, time, location and source after a clip is saved, and stop a browser from setting the server-check fields. Assessors can only write their decision.
+- **Saved clips are locked.** After a clip is saved, Firestore rules let the worker change only its status, from draft to submitted. The AI result, criterion and integrity fields can't be edited, a browser can't set the server-check fields, and nobody can create an already approved clip. Assessors can only write their decision. A clip saved without the API is shown to the assessor as "Not checked by the server".
 - **Secrets stay on the server.** The Gemini key, the Firebase service account and the Supabase secret key live only in the API's environment.
 - **Humans decide.** Gemini's output is advice to the assessor. Every approve or reject is a human action.
 - **Private video.** Clips sit in a private bucket; only the worker and assessors can play them.

@@ -38,7 +38,7 @@ export default function IntegrityBadge({ clip, hashCheck = null, onCheckHash = n
   const cut = q.continuity === 'cut_suspected'
   // Any failed check turns the whole badge amber so it can't be skimmed past as "all good".
   const flagged = isManipulated(clip.analysis)
-  const failed = !q.spoken_code_match || cut || flagged || (sc && (!sc.hashMatches || !sc.withinTimeWindow)) || hashCheck === 'changed'
+  const failed = !q.spoken_code_match || cut || flagged || !sc || !sc.hashMatches || !sc.withinTimeWindow || hashCheck === 'changed'
 
   return (
     <div className={`banner ${failed ? 'warning' : 'success'}`}>
@@ -54,6 +54,7 @@ export default function IntegrityBadge({ clip, hashCheck = null, onCheckHash = n
           {flagged && <Fact ok={false}>Gemini flagged speech or text aimed at the review</Fact>}
           {cut && <Fact ok={false}>Gemini suspects a cut in the video</Fact>}
           <Fact><span className="num">Server time: {when}, length {fmtDuration(clip.durationSec)}</span></Fact>
+          {!sc && <Fact ok={false}>Not checked by the server: the AI result was saved by the worker's browser</Fact>}
           {sc && <Fact ok>Code issued by the server</Fact>}
           {sc && <Fact ok={Boolean(sc.hashMatches)}>{sc.hashMatches ? "Stored file matches the phone's hash" : 'Hash differs'}</Fact>}
           {sc && (

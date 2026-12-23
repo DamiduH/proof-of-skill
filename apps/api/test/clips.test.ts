@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
-import { filmable } from './helpers.ts'
+import { filmable, fixture } from './helpers.ts'
 import { setup, sha256 } from './fakes.ts'
 
 async function savedClip(t: ReturnType<typeof setup>) {
-  const bytes = new TextEncoder().encode('clip')
+  const bytes = fixture('chrome.mp4')
   const start = await t.call('POST', '/v1/takes', { as: 'worker', body: { criterionId: filmable.id } })
   const up = await t.call('POST', `/v1/takes/${start.json.takeId}/upload-url`, {
     as: 'worker',
-    body: { sha256: sha256(bytes), sizeBytes: 4, mimeType: 'video/mp4', durationSec: 10 },
+    body: { sha256: sha256(bytes), sizeBytes: bytes.byteLength, mimeType: 'video/mp4', durationSec: 10 },
   })
   t.objects.set(up.json.storagePath, bytes)
   return (await t.call('POST', `/v1/takes/${start.json.takeId}/analyze`, { as: 'worker', body: {} })).json.clipDocId as string

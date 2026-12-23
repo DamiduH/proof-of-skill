@@ -2,7 +2,8 @@
 //   POST /v1/takes                       server issues the spoken code and starts the clock
 //   POST /v1/takes/:id/upload-url        phone sends the clip's hash, gets a one-time upload URL
 //   (phone PUTs the clip straight to Supabase Storage)
-//   POST /v1/takes/:id/analyze           server re-hashes the stored clip, calls Gemini, saves the clip doc
+//   POST /v1/takes/:id/analyze           server re-hashes the stored clip, reads its real type and length,
+//                                        calls Gemini, saves the clip doc
 import { createHash } from 'node:crypto'
 import { Hono } from 'hono'
 import { z } from 'zod'
@@ -21,6 +22,7 @@ import {
 } from '@pos/shared'
 import type { AppEnv } from '../app.ts'
 import { ApiFailure, readBody } from '../lib/errors.ts'
+import { readVideo } from '../lib/video.ts'
 import type { Take } from '../ports.ts'
 
 const StartTake = z.object({
@@ -45,6 +47,8 @@ const Analyze = z.object({
 
 // Phones round the duration; allow a little over the recorder's limit.
 const MAX_IN_APP_SECONDS = MAX_SECONDS + 5
+/** Checks on the stored file that a retry can't change. */
+const FINAL = ['hash_mismatch', 'not_a_video', 'too_long']
 
 export const takeRoutes = new Hono<AppEnv>()
 
@@ -133,6 +137,14 @@ takeRoutes.post('/:takeId/analyze', async (c) => {
       throw new ApiFailure(422, 'hash_mismatch', 'The stored clip is not the one this phone recorded. Please record again.')
     }
 
+    // The phone's type and length were only claims. From here on, use what the file itself says.
+    const video = await readVideo(bytes)
+    if (!video) throw new ApiFailure(422, 'not_a_video', 'This file is not a video we can read. Please record again.')
+    if (take.source === 'in-app' && video.durationSec > MAX_IN_APP_SECONDS) {
+      throw new ApiFailure(422, 'too_long', 'This take is longer than 2 minutes.')
+    }
+    const durationSec = Math.round(video.durationSec)
+
     const checkedAt = now()
     const secondsFromIssueToCheck = Math.round((checkedAt.getTime() - take.issuedAt.getTime()) / 1000)
     const withinTimeWindow = checkedAt <= take.expiresAt
@@ -141,11 +153,11 @@ takeRoutes.post('/:takeId/analyze', async (c) => {
     const criterion = findCriterion(take.criterionId)!
     const analysis = await gemini.analyzeClip({
       bytes,
-      mimeType: take.mimeType!,
+      mimeType: video.mimeType,
       spokenCode: take.spokenCode,
       criterion,
       language: body.language,
-      durationSec: take.durationSec ?? 0,
+      durationSec,
     })
 
     const serverChecks = { hashMatches, codeIssuedByServer, secondsFromIssueToCheck, withinTimeWindow }
@@ -157,9 +169,9 @@ takeRoutes.post('/:takeId/analyze', async (c) => {
       unitId: take.unitId,
       storagePath: take.storagePath!,
       uploadError: null,
-      mimeType: take.mimeType!,
+      mimeType: video.mimeType,
       sizeBytes: bytes.byteLength,
-      durationSec: take.durationSec ?? 0,
+      durationSec,
       sha256,
       spokenCode: take.spokenCode,
       gpsArea: take.source === 'in-app' ? body.gpsArea : null,
@@ -175,8 +187,8 @@ takeRoutes.post('/:takeId/analyze', async (c) => {
     await store.updateTake(take.id, { status: 'done', clipDocId })
     return c.json<AnalyzeResponse>({ clipDocId, analysis, sha256, serverChecks })
   } catch (err) {
-    // A hash mismatch is final; anything else (Gemini busy, upload late) can be retried.
-    const final = err instanceof ApiFailure && err.code === 'hash_mismatch'
+    // A bad file is final, because an upload can't be replaced; anything else (Gemini busy, upload late) can be retried.
+    const final = err instanceof ApiFailure && FINAL.includes(err.code)
     await store.updateTake(take.id, { status: final ? 'rejected' : 'failed', error: String((err as Error).message || err) })
     if (err instanceof ApiFailure) throw err
     console.error('analyze failed', take.id, err)

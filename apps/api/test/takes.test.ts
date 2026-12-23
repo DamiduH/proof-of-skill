@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
-import { filmable } from './helpers.ts'
+import { filmable, fixture } from './helpers.ts'
 import { setup, sha256 } from './fakes.ts'
 
 const CRITERION = filmable.id
-const clip = new TextEncoder().encode('fake webm bytes')
+const clip = fixture('chrome.webm') // a 4 s recording made by Chrome's MediaRecorder
 
 /** Runs the whole flow up to a stored upload. Returns the take id. */
 async function uploaded(t: ReturnType<typeof setup>, bytes = clip, body: Record<string, unknown> = {}) {
@@ -132,6 +132,7 @@ describe('POST /v1/takes/:id/analyze', () => {
     assert.equal(saved.spokenCode, start.spokenCode)
     assert.equal(saved.sha256, sha256(clip))
     assert.equal(saved.serverVerified, true)
+    assert.equal(saved.durationSec, 4, 'the real length, not the 42 s the phone claimed')
     assert.equal(saved.verified, true)
     assert.equal(saved.status, 'draft')
     assert.deepEqual(saved.gpsArea, { lat: 6.93, lng: 79.86, precision: '~1 km', label: 'x' }, 'location stays coarse')
@@ -152,6 +153,45 @@ describe('POST /v1/takes/:id/analyze', () => {
     assert.equal(res.json.error.code, 'hash_mismatch')
     assert.equal(t.geminiCalls.length, 0, 'Gemini is never called for a swapped clip')
     assert.equal(t.clips.size, 0)
+  })
+
+  test('refuses files that are not videos, before Gemini and for good', async () => {
+    const bad = {
+      text: new TextEncoder().encode('hello'),
+      'WebM first bytes, then junk': new Uint8Array([0x1a, 0x45, 0xdf, 0xa3, 1, 2, 3, 4, 5, 6, 7, 8]),
+      'cut off before the first frame': clip.slice(0, 100),
+      'sound only': fixture('audio.mp4'),
+    }
+    for (const [name, bytes] of Object.entries(bad)) {
+      const t = setup()
+      const { takeId } = await uploaded(t, bytes)
+      const res = await t.call('POST', `/v1/takes/${takeId}/analyze`, { as: 'worker', body: {} })
+      assert.equal(res.status, 422, name)
+      assert.equal(res.json.error.code, 'not_a_video', name)
+      assert.equal(t.geminiCalls.length, 0, name)
+      assert.equal(t.clips.size, 0, name)
+      assert.equal(t.takes.get(takeId)!.status, 'rejected', name)
+    }
+  })
+
+  test('refuses an in-app take that is really over 2 minutes, whatever length the phone claimed', async () => {
+    const t = setup()
+    const { takeId } = await uploaded(t, fixture('long.webm')) // 130 s, claimed 42 s
+    const res = await t.call('POST', `/v1/takes/${takeId}/analyze`, { as: 'worker', body: {} })
+    assert.equal(res.status, 422)
+    assert.equal(res.json.error.code, 'too_long')
+    assert.equal(t.geminiCalls.length, 0)
+  })
+
+  test('uses the type of the file, not the type the phone claimed', async () => {
+    const t = setup()
+    const { takeId } = await uploaded(t, fixture('phone.mov'), { source: 'upload' }) // claimed video/webm
+    const res = await t.call('POST', `/v1/takes/${takeId}/analyze`, { as: 'worker', body: {} })
+    assert.equal(res.status, 200, JSON.stringify(res.json))
+    assert.equal((t.geminiCalls[0] as { mimeType: string }).mimeType, 'video/quicktime')
+    const saved = t.clips.get(res.json.clipDocId)!
+    assert.equal(saved.mimeType, 'video/quicktime')
+    assert.equal(saved.durationSec, 6)
   })
 
   test('waits for the upload, and can be retried once it arrives', async () => {

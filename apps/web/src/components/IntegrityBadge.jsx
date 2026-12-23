@@ -1,3 +1,4 @@
+import { isManipulated } from '@pos/shared/analysis'
 import Icon from './Icon'
 
 // Wording is deliberate: the hash shows the file is unchanged since recording, not that it is real.
@@ -36,7 +37,8 @@ export default function IntegrityBadge({ clip, hashCheck = null, onCheckHash = n
   const sc = clip.serverChecks
   const cut = q.continuity === 'cut_suspected'
   // Any failed check turns the whole badge amber so it can't be skimmed past as "all good".
-  const failed = !q.spoken_code_match || cut || (sc && (!sc.hashMatches || !sc.withinTimeWindow)) || hashCheck === 'changed'
+  const flagged = isManipulated(clip.analysis)
+  const failed = !q.spoken_code_match || cut || flagged || (sc && (!sc.hashMatches || !sc.withinTimeWindow)) || hashCheck === 'changed'
 
   return (
     <div className={`banner ${failed ? 'warning' : 'success'}`}>
@@ -49,6 +51,7 @@ export default function IntegrityBadge({ clip, hashCheck = null, onCheckHash = n
             {q.spoken_code_match ? 'heard' : `not heard${q.spoken_code_heard ? ` (heard ${q.spoken_code_heard})` : ''}`}
           </Fact>
           <Fact>Area: {clip.gpsArea?.label ? `${clip.gpsArea.label} (${clip.gpsArea.precision || 'coarse'})` : 'not shared'}</Fact>
+          {flagged && <Fact ok={false}>Gemini flagged speech or text aimed at the review</Fact>}
           {cut && <Fact ok={false}>Gemini suspects a cut in the video</Fact>}
           <Fact><span className="num">Server time: {when}, length {fmtDuration(clip.durationSec)}</span></Fact>
           {sc && <Fact ok>Code issued by the server</Fact>}

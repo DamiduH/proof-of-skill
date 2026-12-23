@@ -6,6 +6,7 @@ import { checkAndSave, startTake, takeUsable } from '../lib/evidence'
 import { MAX_INLINE_BYTES, MAX_SECONDS, openCamera, startRecording, stopStream } from '../lib/recorder'
 import { cameraSupported, getCoarseLocation, inAppBrowser } from '../lib/integrity'
 import AnalysisView from '../components/AnalysisView'
+import { isManipulated } from '@pos/shared/analysis'
 import Icon from '../components/Icon'
 import ListenButton from '../components/ListenButton'
 
@@ -213,6 +214,8 @@ export default function Record({ profile, preview = null }) {
   const usable = result?.analysis?.quality?.usable !== false
   const verdict = !usable
     ? { title: 'Please film this again', text: result?.analysis?.retake_advice || 'The clip could not be checked properly.' }
+    : isManipulated(result?.analysis)
+      ? { title: 'Your assessor will check this clip', text: 'Something said or shown in it needs a person to look. Next time, only show and explain the work.' }
     : match?.strength === 'strong'
       ? { title: 'Good evidence for this task', text: 'Your assessor makes the final decision.' }
       : match

@@ -7,6 +7,7 @@ import { composeRetake, LANGUAGE_NAMES } from '../lib/gemini'
 import { checklistFor, findUnit, t } from '../lib/checklist'
 import { toSeconds } from '../lib/coverage'
 import { sha256Hex } from '../lib/integrity'
+import { isManipulated } from '@pos/shared/analysis'
 import { englishReason, itemDecision, REJECT_REASONS, reviewItems, rollup } from '../lib/review'
 import { candidateRef, firstChar, fmtDay, itemCounts, tsMillis } from '../lib/assessor'
 import AnalysisView from '../components/AnalysisView'
@@ -311,6 +312,24 @@ export default function AssessorCandidate({ preview = null }) {
                   <h3 className="section-label"><Icon name="sparkle" size={14} /> AI pre-check</h3>
                   <span className="xsmall muted">Advice only. You make the decision.</span>
                 </div>
+                {isManipulated(clip.analysis) && (
+                  <div className="banner danger" role="alert">
+                    <Icon name="alert" size={20} />
+                    <div className="body small">
+                      <strong>This clip may be trying to influence the review. Judge only the work you see.</strong>
+                      {clip.analysis.manipulation_flags.map((f, i) => (
+                        <div key={i} className="cluster">
+                          {f.start && (
+                            <button type="button" className="stamp" onClick={() => seek(toSeconds(f.start))}>
+                              <Icon name="play" size={12} />{f.start}
+                            </button>
+                          )}
+                          <span>{f.note}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
                 <AnalysisView analysis={clip.analysis} onSeek={seek} toSeconds={toSeconds} hideMatches />
               </section>
 
@@ -470,7 +489,7 @@ function IntegritySummary({ clip, hashCheck, onCheckHash }) {
   const q = clip.analysis?.quality || {}
   const sc = clip.serverChecks
   const inApp = clip.verified && clip.source === 'in-app'
-  const failed = !inApp || !q.spoken_code_match || q.continuity === 'cut_suspected' ||
+  const failed = !inApp || !q.spoken_code_match || q.continuity === 'cut_suspected' || isManipulated(clip.analysis) ||
     (sc && (!sc.hashMatches || !sc.withinTimeWindow)) || hashCheck === 'changed'
   const badge = <IntegrityBadge clip={clip} hashCheck={hashCheck} onCheckHash={onCheckHash} />
   if (failed) return badge

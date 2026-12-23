@@ -10,6 +10,7 @@ import { checkAndSave, startTake } from '../lib/evidence'
 import { MAX_INLINE_BYTES } from '../lib/recorder'
 import { devUploadEnabled } from '../lib/integrity'
 import AnalysisView from '../components/AnalysisView'
+import { isCovered } from '@pos/shared/analysis'
 import './Demo.css'
 
 const STAGES = [
@@ -122,7 +123,7 @@ export default function Demo({ profile }) {
   const target = result?.analysis?.matches?.find((m) => m.criterion_id === critId)
   const usable = result?.analysis?.quality?.usable !== false
   const score = target && usable ? Math.round((target.confidence || 0) * 100) : 0
-  const status = !target || !usable ? 'missing' : target.strength === 'strong' && target.confidence >= 0.7 ? 'covered' : 'weak'
+  const status = !target || !usable ? 'missing' : isCovered(target, result.analysis) ? 'covered' : 'weak'
   const STATUS_TEXT = { covered: 'Covered', weak: 'Partly shown', missing: 'Not shown' }
 
   if (!allowed) {

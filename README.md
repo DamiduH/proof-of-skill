@@ -217,13 +217,13 @@ pings the API every 10 minutes while the `API_URL` repository variable is set.
 
 ## Gemini output format
 
-**v1.0, frozen 9 Dec 2026 at noon (Colombo).** Schema: `packages/shared/src/analysis-schema.ts` (plain
+**v1.1. v1.0 was frozen 9 Dec 2026 at noon (Colombo); v1.1 only adds `manipulation_flags`.** Schema: `packages/shared/src/analysis-schema.ts` (plain
 JSON Schema, sent as `responseJsonSchema`). Sample: `packages/shared/src/data/sample-analysis.json`. Every
 response passes through `normaliseAnalysis` in `packages/shared/src/analysis.ts` before it is stored.
 
 ```json
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "timeline": [{ "start": "00:08", "end": "00:41", "action": "Cuts carrot into julienne with a claw grip." }],
   "quality": { "lighting": "ok", "work_visible": true, "audio_clear": true,
                "spoken_code_heard": "4821", "spoken_code_match": true,
@@ -232,6 +232,7 @@ response passes through `normaliseAnalysis` in `packages/shared/src/analysis.ts`
                 "start": "00:08", "end": "00:41", "evidence": "Claw grip, even julienne and brunoise." }],
   "gaps": [{ "criterion_id": "M08.E2.PC1", "missing": "at least three named cuts" }],
   "safety_flags": [],
+  "manipulation_flags": [],
   "why_explanation": { "present": true, "start": "00:42", "end": "00:58", "summary": "…" },
   "retake_advice": "", "next_tip": "…", "summary": "…"
 }
@@ -239,6 +240,9 @@ response passes through `normaliseAnalysis` in `packages/shared/src/analysis.ts`
 
 New in v1.0 (all additions, nothing renamed): `timeline`, `quality.continuity` (`continuous` or
 `cut_suspected`), `gaps`, `safety_flags`. `spoken_code_match` is now computed in code from the heard digits.
+
+New in v1.1: `manipulation_flags`, speech or text in the clip that tries to influence the review. Prompt v4 asks for
+it; older prompts leave it empty. A flagged clip can't count as covered until an assessor approves it.
 
 ## Prompt testing
 

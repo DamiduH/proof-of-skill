@@ -490,7 +490,7 @@ function IntegritySummary({ clip, hashCheck, onCheckHash }) {
   const sc = clip.serverChecks
   const inApp = clip.verified && clip.source === 'in-app'
   const failed = !inApp || !q.spoken_code_match || q.continuity === 'cut_suspected' || isManipulated(clip.analysis) ||
-    (sc && (!sc.hashMatches || !sc.withinTimeWindow)) || hashCheck === 'changed'
+    !sc || !sc.hashMatches || !sc.withinTimeWindow || hashCheck === 'changed'
   const badge = <IntegrityBadge clip={clip} hashCheck={hashCheck} onCheckHash={onCheckHash} />
   if (failed) return badge
   return (

@@ -10,6 +10,9 @@ import Record from './pages/Record'
 import LoadingScreen from './components/LoadingScreen'
 const Assessor = lazy(() => import('./pages/Assessor'))
 const AssessorCandidate = lazy(() => import('./pages/AssessorCandidate'))
+const YourRoute = lazy(() => import('./pages/YourRoute'))
+const Letter = lazy(() => import('./pages/Letter'))
+const KnowledgeTest = lazy(() => import('./pages/KnowledgeTest'))
 const Export = lazy(() => import('./pages/Export'))
 const Demo = lazy(() => import('./pages/Demo'))
 const DesignSystem = lazy(() => import('./pages/DesignSystem'))
@@ -52,7 +55,10 @@ function Routed() {
   return (
     <Suspense fallback={<LoadingScreen />}>
       <Routes>
-        <Route path="/setup" element={<Setup onSaved={setProfile} />} />
+        <Route path="/setup" element={<Setup profile={profile} onSaved={setProfile} />} />
+        <Route path="/route" element={needsSetup ? <Navigate to="/setup" /> : <YourRoute profile={profile} />} />
+        <Route path="/letter" element={needsSetup ? <Navigate to="/setup" /> : <Letter profile={profile} />} />
+        <Route path="/test" element={needsSetup ? <Navigate to="/setup" /> : <KnowledgeTest profile={profile} />} />
         <Route path="/assessor" element={<Assessor />} />
         <Route path="/assessor/:uid" element={<AssessorCandidate />} />
         <Route path="/export/:uid" element={<Export />} />

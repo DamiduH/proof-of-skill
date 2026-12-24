@@ -1,0 +1,39 @@
+// Firestore records for onboarding and the knowledge test. Times are stored as ISO strings.
+import type { App } from 'firebase-admin/app'
+import { getFirestore } from 'firebase-admin/firestore'
+import type { Application, KnowledgeAttempt, RplStore } from '../ports-rpl.ts'
+
+export function firestoreRplStore(app: App): RplStore {
+  const db = getFirestore(app)
+  const applications = db.collection('applications')
+  const attempts = db.collection('knowledgeAttempts')
+
+  async function change<T extends object>(ref: FirebaseFirestore.DocumentReference, fn: (current: T | null) => T): Promise<T> {
+    return db.runTransaction(async (tx) => {
+      const snap = await tx.get(ref)
+      const next = fn(snap.exists ? (snap.data() as T) : null)
+      tx.set(ref, next)
+      return next
+    })
+  }
+
+  return {
+    async getApplication(uid) {
+      const snap = await applications.doc(uid).get()
+      return snap.exists ? (snap.data() as Application) : null
+    },
+    changeApplication: (uid, fn) => change<Application>(applications.doc(uid), fn),
+    async createAttempt(attempt) {
+      await attempts.doc(attempt.id).create(attempt)
+    },
+    changeAttempt: (id, fn) => change<KnowledgeAttempt>(attempts.doc(id), fn),
+    async getAttempt(id) {
+      const snap = await attempts.doc(id).get()
+      return snap.exists ? (snap.data() as KnowledgeAttempt) : null
+    },
+    async attemptsFor(uid) {
+      // One worker has a handful, so the caller filters by date and no composite index is needed.
+      return (await attempts.where('uid', '==', uid).get()).docs.map((d) => d.data() as KnowledgeAttempt)
+    },
+  }
+}

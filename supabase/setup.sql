@@ -15,6 +15,15 @@ on conflict (id) do update
       file_size_limit = excluded.file_size_limit,
       allowed_mime_types = excluded.allowed_mime_types;
 
+-- Private bucket for ID documents and knowledge test recordings. It has no policies on purpose:
+-- with row level security on, only the API's secret key can open it, not even an assessor's account.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('private', 'private', false, 52428800, array['image/jpeg', 'audio/webm', 'audio/mp4', 'video/webm', 'video/mp4'])
+on conflict (id) do update
+  set public = excluded.public,
+      file_size_limit = excluded.file_size_limit,
+      allowed_mime_types = excluded.allowed_mime_types;
+
 -- Only tokens issued by OUR Firebase project get in (Supabase recommends this restrictive policy).
 create policy "only our firebase project"
 on storage.objects as restrictive

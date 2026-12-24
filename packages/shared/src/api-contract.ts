@@ -1,5 +1,6 @@
 // Request and response shapes of apps/api, shared with the web client (apps/web/src/lib/api.js).
 // Bump API_VERSION and the /v1 prefix together if a change is not backwards compatible.
+import type { DocumentType, HeldLevel, Route, WorkType } from './route.ts'
 import type { Analysis, Lang } from './types.ts'
 
 export const API_VERSION = 'v1'
@@ -78,6 +79,81 @@ export interface PlaybackResponse {
 export interface SetAssessorRequest {
   email: string
   assessor: boolean
+}
+
+/** POST /v1/application: the worker's details. Personal data: stored by the API, never sent to Gemini. */
+export interface ApplicationRequest {
+  language: Lang
+  trade: string
+  fullName: string
+  nic: string
+  /** YYYY-MM-DD */
+  birthDate: string
+  address: string
+  district: string
+  workType: WorkType
+  yearsExperience: number
+  /** The year they started the trade, for the Grama Niladhari request. */
+  startYear: number
+  heldLevel: HeldLevel
+}
+/** GET and POST /v1/application. The worker's own details only. */
+export interface ApplicationResponse {
+  application: (ApplicationRequest & { route: Route; documents: Partial<Record<DocumentType, { uploadedAt: string }>> }) | null
+}
+/** POST /v1/application/documents/:type/upload-url, then PUT the JPEG, then POST .../confirm. */
+export interface DocumentUploadRequest {
+  sizeBytes: number
+}
+
+/** POST /v1/knowledge/attempts */
+export interface StartTestResponse {
+  attemptId: string
+  /** Read out on camera at the start, so the recording can't be an old one. */
+  spokenCode: string
+  questions: number
+}
+/** POST /v1/knowledge/attempts/:id/questions/:n/open. The clock starts here. */
+export interface OpenQuestionResponse {
+  question: string
+  /** Seconds left, by the server's clock. */
+  secondsLeft: number
+}
+/** POST /v1/knowledge/attempts/:id/questions/:n/upload-url */
+export interface AnswerUploadRequest {
+  sizeBytes: number
+  mimeType: string
+}
+/** POST /v1/knowledge/attempts/:id/questions/:n/transcribe */
+export interface TranscribeResponse {
+  transcript: string
+  canRetake: boolean
+  secondsLeft: number
+}
+export interface AnswerResult {
+  question: string
+  transcript: string | null
+  marks: number
+  outOf: number
+  /** Points the answer got, with the worker's own words. Missed points are never listed. */
+  covered: { point: string; quote: string }[]
+}
+export type TestFlag = 'left-app' | 'camera-stopped' | 'no-recording'
+/** POST /v1/knowledge/attempts/:id/flags */
+export interface FlagRequest {
+  type: Exclude<TestFlag, 'no-recording'>
+  seconds?: number
+}
+/** POST /v1/knowledge/attempts/:id/finish and GET /v1/knowledge/result */
+export interface TestResult {
+  attemptId: string
+  /** An official decides; the app never says pass or fail. */
+  status: 'waiting-for-officer'
+  finishedAt: string
+  marks: number
+  outOf: number
+  answers: AnswerResult[]
+  flags: { type: TestFlag; at: string; seconds?: number }[]
 }
 
 export interface ApiError {

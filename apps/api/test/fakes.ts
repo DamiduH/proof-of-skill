@@ -2,6 +2,7 @@
 import { createHash } from 'node:crypto'
 import { normaliseAnalysis, sampleAnalysis } from '@pos/shared'
 import { createApp } from '../src/app.ts'
+import type { Application, KnowledgeAttempt } from '../src/ports-rpl.ts'
 import type { AuthUser, ClipRecord, Deps, Take } from '../src/ports.ts'
 
 export const WORKER: AuthUser = { uid: 'worker-1', email: 'worker@example.com', assessor: false }
@@ -20,6 +21,10 @@ export function setup(overrides: Partial<Deps['config']> = {}) {
   const objects = new Map<string, Uint8Array>()
   const claims = new Map<string, boolean>()
   const geminiCalls: unknown[] = []
+  const applications = new Map<string, Application>()
+  const attempts = new Map<string, KnowledgeAttempt>()
+  // Tests set these to control what Gemini "hears" and how it marks.
+  const voice = { transcript: 'switch off the main switch first', mark: null as null | (() => unknown) }
 
   const deps: Deps = {
     auth: {
@@ -91,6 +96,52 @@ export function setup(overrides: Partial<Deps['config']> = {}) {
         geminiCalls.push({ speak: text })
         return { audio: new TextEncoder().encode(`RIFF:${text}`), mimeType: 'audio/wav' }
       },
+      async transcribe(input) {
+        geminiCalls.push({ transcribe: { ...input, bytes: input.bytes.byteLength } })
+        return voice.transcript
+      },
+      async markAnswer(input) {
+        geminiCalls.push({ mark: input })
+        return voice.mark ? voice.mark() : { points: [{ number: 1, covered: true, quote: input.transcript }] }
+      },
+    },
+    rpl: {
+      async getApplication(uid) {
+        return structuredClone(applications.get(uid) ?? null)
+      },
+      async changeApplication(uid, change) {
+        const next = change(structuredClone(applications.get(uid) ?? null))
+        applications.set(uid, structuredClone(next))
+        return next
+      },
+      async createAttempt(a) {
+        attempts.set(a.id, structuredClone(a))
+      },
+      async changeAttempt(id, change) {
+        const next = change(structuredClone(attempts.get(id) ?? null))
+        attempts.set(id, structuredClone(next))
+        return next
+      },
+      async getAttempt(id) {
+        return structuredClone(attempts.get(id) ?? null)
+      },
+      async attemptsFor(uid) {
+        return structuredClone([...attempts.values()].filter((a) => a.uid === uid))
+      },
+    },
+    privateFiles: {
+      async createUploadUrl(path) {
+        return `https://private.test/upload/${path}`
+      },
+      async download(path) {
+        return objects.get(path) ?? null
+      },
+      async exists(path) {
+        return objects.has(path)
+      },
+      async remove(path) {
+        objects.delete(path)
+      },
     },
     now: () => clock,
     newId: () => `id-${++ids}`,
@@ -100,6 +151,7 @@ export function setup(overrides: Partial<Deps['config']> = {}) {
       adminEmails: ['admin@example.com'],
       takesPerHour: 5,
       playbackTtlSeconds: 600,
+      testsPerDay: 3,
       ...overrides,
     },
   }
@@ -127,6 +179,9 @@ export function setup(overrides: Partial<Deps['config']> = {}) {
     objects,
     claims,
     geminiCalls,
+    applications,
+    attempts,
+    voice,
     advance(seconds: number) {
       clock = new Date(clock.getTime() + seconds * 1000)
     },

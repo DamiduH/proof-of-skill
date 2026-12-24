@@ -6,7 +6,7 @@ Level 4) are in now. Adding another trade is mostly content work. The code chang
 ## What the Electrician checklist is based on
 
 `packages/shared/src/data/electrician-l4-checklist.json`: 8 units (`E40S001U01`–`E40S001U08`),
-32 criteria (24 filmable), 8 knowledge questions.
+32 criteria (24 filmable). Its 8 knowledge questions are in `data/knowledge/electrician.json`.
 
 - Source: TVEC's National Competency Standard and Curriculum for Electrician, **E40S001**
   (NVQ Levels 3 and 4). Unit and element codes are the NCS codes, e.g. `E40S001U03.E3` is
@@ -50,8 +50,10 @@ Level 4) are in now. Adding another trade is mostly content work. The code chang
      - 2–5 `look_for` points that a viewer can see or hear;
      - `suggested_clip_seconds`.
    - Keep technical words in English where workers use them (RCD, MCB).
-4. **Add knowledge questions** from past papers under `knowledge_check.questions`, with the paper
-   and question number.
+4. **Add knowledge questions** from past papers in `data/knowledge/<trade>.json`, with the paper and
+   question number, at least 5 of them. List the marking `points` and how many `marks` a full answer
+   earns. Register the file in `packages/shared/src/knowledge.ts`. The web app must never import that
+   file: it would put the marking points on the worker's phone.
 5. **Register it.** In `packages/shared/src/checklist.ts`, import the JSON and add it to `CHECKLISTS`:
    ```ts
    import plumberData from './data/plumber-l4-checklist.json' with { type: 'json' }

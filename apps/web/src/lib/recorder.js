@@ -17,9 +17,12 @@ const CANDIDATES = [
   'video/mp4',
 ]
 
-export function pickMimeType() {
+// The knowledge test's answers: Chrome gives WebM, Safari MP4. Gemini reads both.
+export const AUDIO_CANDIDATES = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4']
+
+export function pickMimeType(candidates = CANDIDATES) {
   if (!window.MediaRecorder) return null
-  return CANDIDATES.find((t) => MediaRecorder.isTypeSupported(t)) || ''
+  return candidates.find((t) => MediaRecorder.isTypeSupported(t)) || ''
 }
 
 
@@ -40,11 +43,11 @@ export function stopStream(stream) {
 }
 
 // Returns a controller: { stop(), done: Promise<{blob, mimeType, durationSec}> }
-export function startRecording(stream, { onTick, maxSeconds = MAX_SECONDS } = {}) {
-  const mimeType = pickMimeType()
+export function startRecording(stream, { onTick, maxSeconds = MAX_SECONDS, candidates = CANDIDATES, videoBps = VIDEO_BPS } = {}) {
+  const mimeType = pickMimeType(candidates)
   const rec = new MediaRecorder(stream, {
     ...(mimeType ? { mimeType } : {}),
-    videoBitsPerSecond: VIDEO_BPS,
+    videoBitsPerSecond: videoBps,
     audioBitsPerSecond: AUDIO_BPS,
   })
   const chunks = []

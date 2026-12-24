@@ -32,7 +32,6 @@ export interface Checklist {
   schema_version: string
   trade: { id: string; name: Localized; nvq_level: number }
   units: ChecklistUnit[]
-  knowledge_check?: { questions: unknown[]; [k: string]: unknown }
   [k: string]: unknown
 }
 

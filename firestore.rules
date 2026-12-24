@@ -40,5 +40,14 @@ service cloud.firestore {
       allow update: if isAssessor()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['decision']);
     }
+
+    // Personal details, documents and knowledge test results. Only the API reads or writes them,
+    // so a worker can't change a score and an assessor can't open someone's NIC number.
+    match /applications/{uid} {
+      allow read, write: if false;
+    }
+    match /knowledgeAttempts/{attemptId} {
+      allow read, write: if false;
+    }
   }
 }

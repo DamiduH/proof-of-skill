@@ -4,10 +4,14 @@ import Setup from './Setup'
 import Home from './Home'
 import Record from './Record'
 import Export from './Export'
+import KnowledgeTest from './KnowledgeTest'
+import Letter from './Letter'
 import SignIn from './SignIn'
+import YourRoute from './YourRoute'
 import Assessor from './Assessor'
 import AssessorCandidate from './AssessorCandidate'
 import sampleAnalysis from '@pos/shared/data/sample-analysis.json'
+import { findRoute } from '@pos/shared'
 import { filmable } from '../lib/checklist'
 
 // Dev-only: signed-in screens without Google sign-in, so they can be checked on a
@@ -118,9 +122,57 @@ const candidatePage = (uid) => () => (
   />
 )
 
+// Join and the knowledge test: Sunil, a self-employed electrician. An invented person and NIC number.
+const DETAILS = {
+  language: 'si', trade: 'electrician', fullName: 'Sunil Perera', nic: '198506101234', birthDate: '1985-03-01',
+  address: '12 Temple Road, Kurunegala', district: 'Kurunegala', workType: 'own-account', yearsExperience: 12, startYear: 2014, heldLevel: 0,
+}
+const joined = (patch, documents = {}) => {
+  const d = { ...DETAILS, ...patch }
+  return { ...d, route: findRoute(d, new Date()), documents }
+}
+const added = { uploadedAt: new Date().toISOString() }
+const ELECTRICIAN = { language: 'si', trade: 'electrician' }
+const routePage = (application) => () => <YourRoute profile={ELECTRICIAN} preview={{ application }} />
+
+// Stands in for the server, so the whole test can be clicked through with a real camera and no API.
+const SAMPLE_QA = [
+  ['ජීවමාන වයරයක් තවමත් අල්ලාගෙන ඉන්න කෙනෙක් හමු වුණොත් මුලින්ම කරන්නේ මොකක්ද?', 'මුලින්ම main switch එක off කරනවා. අතින් අල්ලන්නේ නෑ.', 3, ['Switch off or isolate the supply first', 'Do not touch the person with bare hands']],
+  ['ත්‍රිකලා මෝටරයකට phase failure relay එකක් සවි කරන්නේ ඇයි?', 'phase එකක් නැති වුණොත් motor එක පිච්චෙනවා, ඒක නවත්තන්න.', 2, ['The relay disconnects the supply so the motor does not burn out']],
+]
+const wait = (ms) => new Promise((r) => { setTimeout(r, ms) })
+const answerFor = ([question, transcript, outOf, points]) => ({ question, transcript, outOf, marks: points.length, covered: points.map((point) => ({ point, quote: transcript })) })
+function sampleClient() {
+  const flags = []
+  const takes = {}
+  return {
+    start: async () => ({ attemptId: 'sample', spokenCode: '4821', questions: SAMPLE_QA.length }),
+    open: async (_id, n) => ({ question: SAMPLE_QA[n][0], secondsLeft: 120 }),
+    audio: async () => { throw new Error('No audio in the preview') },
+    answer: async (_id, n) => { await wait(900); takes[n] = (takes[n] || 0) + 1; return { transcript: SAMPLE_QA[n][1], canRetake: takes[n] < 2, secondsLeft: 90 } },
+    transcribe: async (_id, n) => ({ transcript: SAMPLE_QA[n][1], canRetake: false, secondsLeft: 90 }),
+    confirm: async (_id, n) => { await wait(700); return takes[n] ? answerFor(SAMPLE_QA[n]) : { ...answerFor(SAMPLE_QA[n]), transcript: null, marks: 0, covered: [] } },
+    flag: async (_id, type, seconds) => { flags.push({ type, seconds, at: new Date().toISOString() }) },
+    saveRecording: async () => {},
+    finish: async () => sampleResult(flags),
+  }
+}
+const sampleResult = (flags) => ({ attemptId: 'sample', status: 'waiting-for-officer', finishedAt: new Date().toISOString(), marks: 3, outOf: 5, answers: SAMPLE_QA.map(answerFor), flags })
+const SAMPLE_CLIENT = sampleClient()
+
 const SCREENS = {
   signin: { label: 'Sign in', render: () => <SignIn /> },
   setup: { label: 'Setup (About your work)', render: () => <Setup preview /> },
+  'setup-details': { label: 'Setup, step 2 (About you)', render: () => <Setup preview={{ step: 2 }} /> },
+  route: { label: 'Your route: Level 4, informal electrician', render: routePage(joined()) },
+  'route-added': { label: 'Your route: documents added', render: routePage(joined({}, { nic: added, 'gn-certificate': added })) },
+  'route-l3': { label: 'Your route: Level 3 for now', render: routePage(joined({ yearsExperience: 2, workType: 'employee' })) },
+  'route-none': { label: 'Your route: not open yet', render: routePage(joined({ yearsExperience: 1 })) },
+  letter: { label: 'Grama Niladhari request letter', render: () => <Letter profile={ELECTRICIAN} preview={{ application: joined() }} /> },
+  test: { label: 'Knowledge test (sample answers, real camera)', render: () => <KnowledgeTest profile={ELECTRICIAN} client={SAMPLE_CLIENT} preview={{}} /> },
+  'test-result': { label: 'Knowledge test result', render: () => <KnowledgeTest profile={ELECTRICIAN} preview={{ result: sampleResult([{ type: 'left-app', seconds: 6, at: '' }]) }} /> },
+  'home-journey': { label: 'Home with the five steps', render: () => <Home profile={{ language: 'en' }} previewClips={SAMPLE_CLIPS} previewJourney={{ application: joined({}, { nic: added }), result: null }} /> },
+  'home-tested': { label: 'Home, test sent', render: () => <Home profile={{ language: 'en' }} previewClips={SAMPLE_CLIPS} previewJourney={{ application: joined({}, { nic: added, 'gn-certificate': added }), result: { marks: 3, outOf: 5 } }} /> },
   home: { label: 'Home (sample clips)', render: () => <Home profile={{ language: 'en' }} previewClips={SAMPLE_CLIPS} /> },
   'home-si': { label: 'Home in Sinhala (sample clips)', render: () => <Home profile={{ language: 'si' }} previewClips={SAMPLE_CLIPS} /> },
   'home-noredo': { label: 'Home, nothing to redo', render: () => <Home profile={{ language: 'en' }} previewClips={SAMPLE_CLIPS.slice(0, 4)} /> },

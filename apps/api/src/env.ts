@@ -40,11 +40,15 @@ const EnvSchema = z.object({
   /** Supabase secret key (sb_secret_...) or legacy service_role key. Server only. */
   SUPABASE_SECRET_KEY: z.string().min(1),
   SUPABASE_BUCKET: z.string().default('clips'),
+  /** Documents and knowledge test recordings. Only the API can open it. */
+  SUPABASE_PRIVATE_BUCKET: z.string().default('private'),
 
   /** Emails that may make or remove assessors through POST /v1/admin/assessors. */
   ADMIN_EMAILS: list,
   /** How many takes one worker may start per hour (Gemini free-tier protection). */
   TAKES_PER_HOUR: z.coerce.number().int().positive().default(40),
+  /** How many knowledge tests one worker may start per day. */
+  KNOWLEDGE_TESTS_PER_DAY: z.coerce.number().int().positive().default(10),
   PLAYBACK_URL_TTL_SECONDS: z.coerce.number().int().positive().default(3600),
 })
 

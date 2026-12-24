@@ -24,7 +24,7 @@ Built by team Division Zero for AI Kasthiram (GDG DevFest Sri Lanka 2026), Track
 - **Listen**: each task read aloud by Gemini TTS in the worker's language.
 - Coverage meter, assessor review per criterion with clickable timestamps, re-take requests in Sinhala or Tamil, and an RPL evidence portfolio PDF.
 
-**Not built yet:** the employer-letter check, the spoken knowledge check and the DS division lookup. Sinhala and Tamil text needs a native-speaker check. Portfolios go to our own assessor queue, not to VTA or NAITA.
+**Not built yet:** the TVEC officer screen, the final assessment, the certificate and the DS division lookup. The knowledge test is a simulation, not an official TVEC test, and its face check is not real. Sinhala and Tamil text needs a native-speaker check. Portfolios go to our own assessor queue, not to VTA or NAITA.
 
 ## How it works
 
@@ -162,7 +162,7 @@ Needs Node 22.18+ (24 recommended, see `.nvmrc`), a Firebase project (Spark plan
 ### 2. Supabase
 
 1. Create a project. Copy the URL, the **secret key** (API) and the anon key (fallback only).
-2. Edit `supabase/setup.sql` (replace `YOUR_FIREBASE_PROJECT_ID`) and run it in the SQL Editor. It creates the private `clips` bucket.
+2. Edit `supabase/setup.sql` (replace `YOUR_FIREBASE_PROJECT_ID`) and run it in the SQL Editor. It creates the private `clips` bucket, and `private` for documents and knowledge test recordings.
 3. Browser-only fallback only: **Authentication → Third-Party Auth → Firebase**, and run `npm run claims -w apps/api` so Firebase tokens carry `role=authenticated`.
 
 ### 3. Gemini

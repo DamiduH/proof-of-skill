@@ -1,0 +1,65 @@
+// Onboarding and the knowledge test, through the API. Personal details and documents go to the API
+// and private storage only: never to Firestore from here, and never to Gemini.
+import { MAX_DOCUMENT_BYTES } from '@pos/shared'
+import { api, apiAudio } from './api'
+import { baseMime } from './recorder'
+
+const post = (path, body = {}) => api(path, { method: 'POST', body })
+
+async function put(url, blob, type) {
+  const res = await fetch(url, { method: 'PUT', headers: { 'Content-Type': type, 'x-upsert': 'false' }, body: blob }).catch(() => null)
+  if (!res?.ok) throw new Error('Upload failed. Check your connection and try again.')
+}
+
+export const getApplication = async () => (await api('/application')).application
+export const saveApplication = async (details) => (await post('/application', details)).application
+
+/** Longest side of a stored document photo: small text stays readable and the file stays near 500 KB. */
+const MAX_SIDE = 2000
+
+/** Draws the photo again as a plain JPEG, which leaves out the place and phone details cameras add. */
+async function plainJpeg(file) {
+  const image = await createImageBitmap(file, { imageOrientation: 'from-image' }).catch(() => {
+    throw new Error('We could not open this photo. Please take it again.')
+  })
+  const scale = Math.min(1, MAX_SIDE / Math.max(image.width, image.height))
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.round(image.width * scale)
+  canvas.height = Math.round(image.height * scale)
+  canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height)
+  image.close()
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.85))
+  if (!blob || blob.size > MAX_DOCUMENT_BYTES) throw new Error('This photo is too large. Please take it again.')
+  return blob
+}
+
+export async function sendDocument(type, file) {
+  const blob = await plainJpeg(file)
+  const { uploadUrl } = await post(`/application/documents/${type}/upload-url`, { sizeBytes: blob.size })
+  await put(uploadUrl, blob, 'image/jpeg')
+  return (await post(`/application/documents/${type}/confirm`)).application
+}
+
+export const latestResult = async () => (await api('/knowledge/result')).result
+
+/** The knowledge test's calls. The page takes this as a prop, so /preview can pass sample answers. */
+export const testClient = {
+  start: () => post('/knowledge/attempts'),
+  open: (id, n) => post(`/knowledge/attempts/${id}/questions/${n}/open`),
+  audio: (id, n) => apiAudio(`/knowledge/attempts/${id}/questions/${n}/audio`),
+  async answer(id, n, blob) {
+    const mimeType = baseMime(blob.type)
+    const { uploadUrl } = await post(`/knowledge/attempts/${id}/questions/${n}/upload-url`, { sizeBytes: blob.size, mimeType })
+    await put(uploadUrl, blob, mimeType)
+    return post(`/knowledge/attempts/${id}/questions/${n}/transcribe`)
+  },
+  transcribe: (id, n) => post(`/knowledge/attempts/${id}/questions/${n}/transcribe`),
+  confirm: (id, n) => post(`/knowledge/attempts/${id}/questions/${n}/confirm`),
+  flag: (id, type, seconds) => post(`/knowledge/attempts/${id}/flags`, { type, seconds }),
+  async saveRecording(id, blob) {
+    const mimeType = baseMime(blob.type)
+    const { uploadUrl } = await post(`/knowledge/attempts/${id}/recording-url`, { sizeBytes: blob.size, mimeType })
+    await put(uploadUrl, blob, mimeType)
+  },
+  finish: (id) => post(`/knowledge/attempts/${id}/finish`),
+}

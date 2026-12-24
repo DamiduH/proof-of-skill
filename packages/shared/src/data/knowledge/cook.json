@@ -1,0 +1,295 @@
+{
+  "trade": "cook",
+  "note": "Questions adapted from three past TVEC knowledge papers. TVEC does not publish marking schemes, so the marking points are drafted by the team from the workbook.",
+  "questions": [
+    {
+      "id": "cook-KQ01",
+      "unit_ids": [
+        "M08"
+      ],
+      "source": {
+        "paper": "TVEC NVQ L4 Cook knowledge assessment, Mar/Apr 2021",
+        "question_ref": "Part 2 Q4(a)",
+        "adapted": true
+      },
+      "question": {
+        "en": "Name five main vegetable cuts and say the size of each.",
+        "si": "ප්‍රධාන එළවළු කැපීම් පහක් නම් කර එක එකක ප්‍රමාණය කියන්න.",
+        "ta": "ஐந்து முக்கிய காய்கறி வெட்டுகளைப் பெயரிட்டு ஒவ்வொன்றின் அளவையும் சொல்லுங்கள்."
+      },
+      "marks": 3,
+      "points": [
+        "julienne: thin strips about 2 mm x 2 mm x 4-5 cm",
+        "brunoise: small dice about 2 mm, cut from julienne",
+        "macédoine: dice about 5 mm",
+        "jardinière: batons about 3-4 mm x 2 cm",
+        "paysanne: thin, even slices about 1 cm across, shape of the vegetable",
+        "also accept: chiffonade (fine shreds of leaves), mirepoix (rough cut for stocks), concasse"
+      ]
+    },
+    {
+      "id": "cook-KQ02",
+      "unit_ids": [
+        "M12"
+      ],
+      "source": {
+        "paper": "TVEC NVQ L4 Cook knowledge assessment, Mar/Apr 2022",
+        "question_ref": "Part 2 Q4(b)",
+        "adapted": true
+      },
+      "question": {
+        "en": "Explain the main types of stock and give an example of each.",
+        "si": "ප්‍රධාන ස්ටොක් වර්ග විස්තර කර එක එකකට උදාහරණයක් දෙන්න.",
+        "ta": "முக்கிய ஸ்டாக் வகைகளை விளக்கி ஒவ்வொன்றுக்கும் ஓர் உதாரணம் தாருங்கள்."
+      },
+      "marks": 3,
+      "points": [
+        "white stock: bones not browned, e.g. chicken or veal",
+        "brown stock: bones browned in oven or pan first, e.g. beef or veal",
+        "fish stock (fumet): fish bones, short cooking about 20 minutes",
+        "vegetable stock: vegetables only",
+        "simmer, never boil hard; skim; do not add salt"
+      ]
+    },
+    {
+      "id": "cook-KQ03",
+      "unit_ids": [
+        "M12"
+      ],
+      "source": {
+        "paper": "TVEC NVQ L4 Cook knowledge assessment, Mar/Apr 2022",
+        "question_ref": "Part 2 Q5",
+        "adapted": true
+      },
+      "question": {
+        "en": "Name the five mother sauces and one sauce made from each.",
+        "si": "මූලික සෝස් පහ සහ එක එකකින් හදන සෝස් එකක් කියන්න.",
+        "ta": "ஐந்து அடிப்படைச் சாஸ்களையும் ஒவ்வொன்றிலிருந்து செய்யும் ஒரு சாஸையும் சொல்லுங்கள்."
+      },
+      "marks": 3,
+      "points": [
+        "béchamel (milk + white roux) - e.g. mornay, cheese sauce",
+        "velouté (white stock + blond roux) - e.g. suprême, allemande",
+        "espagnole / brown sauce (brown stock + brown roux) - e.g. demi-glace, Robert, chasseur",
+        "tomato sauce",
+        "hollandaise (egg yolk + butter emulsion) - e.g. béarnaise"
+      ]
+    },
+    {
+      "id": "cook-KQ04",
+      "unit_ids": [
+        "M02"
+      ],
+      "source": {
+        "paper": "TVEC NVQ L4 Cook knowledge assessment, Jul 2022",
+        "question_ref": "Part 2 Q5(ii)",
+        "adapted": true
+      },
+      "question": {
+        "en": "What is the danger zone, and at what temperatures do you store chilled, frozen and hot-held food?",
+        "si": "අනතුරු කලාපය මොකක්ද? ශීත, අධිශීත සහ උණුසුම්ව තියන ආහාර ගබඩා කරන්නේ මොන උෂ්ණත්වවලද?",
+        "ta": "ஆபத்து வலயம் என்றால் என்ன? குளிர்ந்த, உறைந்த, சூடாக வைக்கும் உணவுகளை எந்த வெப்பநிலையில் சேமிப்பீர்கள்?"
+      },
+      "marks": 3,
+      "points": [
+        "danger zone roughly 5 C to 63 C (workbook also says 10-65 C); bacteria grow fastest near 37 C",
+        "chilled: below 5 C (raw meat below 4 C)",
+        "frozen: -18 C or colder, never refreeze thawed food",
+        "hot holding: 63 C or above",
+        "reheat to a core of 74 C; do not leave food at room temperature over 2 hours"
+      ]
+    },
+    {
+      "id": "cook-KQ05",
+      "unit_ids": [
+        "M01"
+      ],
+      "source": {
+        "paper": "TVEC NVQ L4 Cook knowledge assessment, Jul 2022",
+        "question_ref": "Part 2 Q4(i)-(ii)",
+        "adapted": true
+      },
+      "question": {
+        "en": "What are the main types of hygiene in a kitchen, and what must a cook's uniform include?",
+        "si": "මුළුතැන්ගෙයි සනීපාරක්ෂාවේ ප්‍රධාන වර්ග මොනවාද, කෝකියෙකුගේ නිල ඇඳුමේ තියෙන්න ඕන මොනවාද?",
+        "ta": "சமையலறைச் சுகாதாரத்தின் முக்கிய வகைகள் எவை, சமையல்காரரின் சீருடையில் என்ன இருக்க வேண்டும்?"
+      },
+      "marks": 3,
+      "points": [
+        "types: personal, food, kitchen/premises, equipment, work hygiene",
+        "chef jacket (double-breasted, cotton)",
+        "apron",
+        "hat or hairnet",
+        "safety shoes, closed toe, non-slip",
+        "neckerchief or trousers; uniform clean and changed daily"
+      ]
+    },
+    {
+      "id": "cook-KQ06",
+      "unit_ids": [
+        "M03"
+      ],
+      "source": {
+        "paper": "TVEC NVQ L4 Cook knowledge assessment, Mar/Apr 2022",
+        "question_ref": "Part 2 Q2(b)",
+        "adapted": true
+      },
+      "question": {
+        "en": "Name the positions in a kitchen brigade and what each one does.",
+        "si": "මුළුතැන්ගෙයි කණ්ඩායමේ තනතුරු සහ එක එක්කෙනාගේ රාජකාරිය කියන්න.",
+        "ta": "சமையலறைக் குழுவின் பதவிகளையும் ஒவ்வொருவரின் வேலையையும் சொல்லுங்கள்."
+      },
+      "marks": 3,
+      "points": [
+        "executive chef / chef de cuisine: runs the kitchen, menus, costs, staff",
+        "sous chef: second in command, runs service",
+        "chef de partie: in charge of one section (sauce, fish, larder, pastry, etc.)",
+        "demi chef / commis: assists the chef de partie",
+        "apprentice / trainee: learns in each section"
+      ]
+    },
+    {
+      "id": "cook-KQ07",
+      "unit_ids": [
+        "M07"
+      ],
+      "source": {
+        "paper": "TVEC NVQ L4 Cook knowledge assessment, Mar/Apr 2021",
+        "question_ref": "Part 2 Q1",
+        "adapted": true
+      },
+      "question": {
+        "en": "Name six cooking methods and say whether each is moist, dry or combination heat.",
+        "si": "පිසීමේ ක්‍රම හයක් නම් කර එක එකක් තෙත්, වියළි හෝ මිශ්‍ර තාපද කියා කියන්න.",
+        "ta": "ஆறு சமையல் முறைகளைப் பெயரிட்டு ஒவ்வொன்றும் ஈரம், உலர் அல்லது கலப்பு வெப்பமா என்று சொல்லுங்கள்."
+      },
+      "marks": 3,
+      "points": [
+        "moist: boiling, simmering, poaching, steaming",
+        "dry: grilling, roasting, baking, sautéing, stir-frying, pan-frying, deep-frying",
+        "combination: braising, stewing, pot roasting"
+      ]
+    },
+    {
+      "id": "cook-KQ08",
+      "unit_ids": [
+        "M16",
+        "M06"
+      ],
+      "source": {
+        "paper": "TVEC NVQ L4 Cook knowledge assessment, Mar/Apr 2022",
+        "question_ref": "Part 2 Q3",
+        "adapted": true
+      },
+      "question": {
+        "en": "A guest cannot eat beef or pork and likes Indian food. Suggest a three-course menu and say why you chose each dish.",
+        "si": "අමුත්තෙකුට හරක් මස් හෝ ඌරු මස් කන්න බැහැ, ඉන්දියානු කෑමට කැමතියි. කොටස් තුනක මෙනුවක් යෝජනා කර හේතු කියන්න.",
+        "ta": "ஒரு விருந்தினர் மாட்டிறைச்சி, பன்றி இறைச்சி சாப்பிட மாட்டார், இந்திய உணவை விரும்புவார். மூன்று பகுதி மெனு ஒன்றைக் கூறிக் காரணங்களைச் சொல்லுங்கள்."
+      },
+      "marks": 3,
+      "points": [
+        "starter, main and dessert all present",
+        "no beef or pork anywhere, including stock and gelatine",
+        "Indian dishes named (e.g. dal soup, chicken tikka or biryani, gulab jamun or kheer)",
+        "a reason given for each dish (taste, balance, dietary need)"
+      ]
+    },
+    {
+      "id": "cook-KQ09",
+      "unit_ids": [
+        "M05"
+      ],
+      "source": {
+        "paper": "TVEC NVQ L4 Cook knowledge assessment, Jul 2022",
+        "question_ref": "Part 2 Q5(i)",
+        "adapted": true
+      },
+      "question": {
+        "en": "Name four kitchen knives and what each is used for.",
+        "si": "මුළුතැන්ගෙයි පිහි හතරක් සහ ඒවා භාවිත කරන දේ කියන්න.",
+        "ta": "நான்கு சமையலறைக் கத்திகளையும் அவற்றின் பயனையும் சொல்லுங்கள்."
+      },
+      "marks": 3,
+      "points": [
+        "chef's / cook's knife: general chopping and slicing",
+        "paring / office knife: small trimming and peeling",
+        "boning knife: removing bones from meat and poultry",
+        "filleting knife: flexible, for fish",
+        "bread / serrated knife",
+        "cleaver: chopping through bone",
+        "steel: honing the edge (accept as a tool)"
+      ]
+    },
+    {
+      "id": "cook-KQ10",
+      "unit_ids": [
+        "M01",
+        "M02"
+      ],
+      "source": {
+        "paper": "TVEC NVQ L4 Cook knowledge assessment, Mar/Apr 2022",
+        "question_ref": "Part 2 Q7(d)",
+        "adapted": true
+      },
+      "question": {
+        "en": "How should kitchen waste be separated, and why are bins kept closed?",
+        "si": "මුළුතැන්ගෙයි අපද්‍රව්‍ය වෙන් කළ යුත්තේ කොහොමද, බඳුන් වසා තියන්නේ ඇයි?",
+        "ta": "சமையலறைக் கழிவுகளை எப்படிப் பிரிக்க வேண்டும், தொட்டிகள் ஏன் மூடியிருக்க வேண்டும்?"
+      },
+      "marks": 2,
+      "points": [
+        "separate food/organic, plastic/polythene, paper, glass and metal",
+        "colour-coded bins as used in Sri Lanka (e.g. green organic, orange plastic, blue paper, red glass, brown metal) - accept the workplace's own colour code if explained",
+        "tight lids keep out pests and flies",
+        "empty and clean bins regularly; wash hands after handling waste"
+      ]
+    },
+    {
+      "id": "cook-KQ11",
+      "unit_ids": [
+        "M12"
+      ],
+      "source": {
+        "paper": "TVEC NVQ L4 Cook knowledge assessment, Mar/Apr 2021",
+        "question_ref": "Part 2 Q7(b)",
+        "adapted": true
+      },
+      "question": {
+        "en": "What goes into béchamel sauce and how do you make it?",
+        "si": "බෙෂමෙල් සෝස් එකට යන්නේ මොනවාද, හදන්නේ කොහොමද?",
+        "ta": "பெஷமெல் சாஸில் என்ன சேர்க்கப்படும், எப்படிச் செய்வீர்கள்?"
+      },
+      "marks": 3,
+      "points": [
+        "butter and flour in equal weight cooked as a white roux without colour",
+        "hot milk (optionally infused with onion clouté) added gradually",
+        "whisk continuously to avoid lumps; simmer and cook out the flour",
+        "season, strain; cover surface to stop a skin forming"
+      ]
+    },
+    {
+      "id": "cook-KQ12",
+      "unit_ids": [
+        "M15"
+      ],
+      "source": {
+        "paper": "TVEC NVQ L4 Cook knowledge assessment, Mar/Apr 2021",
+        "question_ref": "Part 2 Q8",
+        "adapted": true
+      },
+      "question": {
+        "en": "List the main ingredients of watalappan and the steps to make it.",
+        "si": "වටලප්පන්වල ප්‍රධාන අමුද්‍රව්‍ය සහ හදන පියවර කියන්න.",
+        "ta": "வட்டிலப்பத்தின் முக்கிய பொருட்களையும் செய்முறைப் படிகளையும் சொல்லுங்கள்."
+      },
+      "marks": 3,
+      "points": [
+        "jaggery (kithul), thick coconut milk, eggs, cardamom/nutmeg/cloves, cashew",
+        "melt and strain the jaggery; mix with coconut milk",
+        "beat eggs lightly and combine without too much froth; strain",
+        "steam or bake in a water bath at low heat until just set (wobbles in the centre)",
+        "cool and chill before serving"
+      ]
+    }
+  ]
+}

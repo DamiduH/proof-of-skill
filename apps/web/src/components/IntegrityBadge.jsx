@@ -27,7 +27,15 @@ export default function IntegrityBadge({ clip, hashCheck = null, onCheckHash = n
     return (
       <div className="banner danger">
         <Icon name="alert" size={20} />
-        <div className="body"><strong>Uploaded: not verified</strong></div>
+        <div className="body">
+          <strong>Uploaded: not verified</strong>
+          {clip.originalSha256 && (
+            <ul className="lines compact small">
+              <Fact>Area saved in the video file: {clip.gpsArea?.label ? `${clip.gpsArea.label} (${clip.gpsArea.precision || 'coarse'})` : 'none'}</Fact>
+              <Fact>The server removed the exact place and phone details from the file</Fact>
+            </ul>
+          )}
+        </div>
       </div>
     )
   }

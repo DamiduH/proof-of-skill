@@ -68,6 +68,7 @@ trust to a place the worker doesn't control:
 | Spoken code | random on the phone | issued and stored by the server, expires after 15 min |
 | Hash | computed on the phone and trusted | phone sends its hash first; server re-hashes the stored file and refuses a mismatch |
 | File type and length | whatever the phone says | read from the stored file itself; anything that isn't a video is refused before Gemini |
+| Hidden details in uploads | stored and sent to Gemini as they are | the exact place, phone model and date are removed; only a rough area (about 1 km) is kept, with the hashes from before and after |
 | Time | Firestore server time on save | server time at code issue and at the check |
 | Gemini key | key in the browser bundle | server-held AI Studio key, never shipped to phones |
 | Upload | phone writes to Supabase with its Firebase token | one-time signed URL for one path; can't overwrite |

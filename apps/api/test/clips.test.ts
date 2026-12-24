@@ -89,6 +89,24 @@ describe('app basics', () => {
     )
   })
 
+  test('App Check: when enforced it covers every route, reading aloud included', async () => {
+    const strict = setup({ appCheckEnforce: true })
+    const routes = [
+      ['GET', `/v1/speak?c=${filmable.id}&lang=si`],
+      ['GET', '/v1/clips/x/playback'],
+      ['POST', '/v1/takes/x/upload-url'],
+      ['POST', '/v1/takes/x/analyze'],
+      ['POST', '/v1/retake-message'],
+      ['POST', '/v1/admin/assessors'],
+    ] as const
+    for (const [method, path] of routes) {
+      const res = await strict.call(method, path, { as: 'assessor', body: method === 'POST' ? {} : undefined })
+      assert.equal(res.json.error.code, 'app_check_failed', path)
+    }
+    const spoken = await strict.call('GET', `/v1/speak?c=${filmable.id}&lang=ta`, { as: 'worker', headers: { 'X-Firebase-AppCheck': 'good-app-check' } })
+    assert.equal(spoken.status, 200)
+  })
+
   test('large bodies are refused (video never goes through the API)', async () => {
     const t = setup()
     const res = await t.call('POST', '/v1/takes', { as: 'worker', body: { criterionId: 'x'.repeat(70 * 1024) } })

@@ -157,7 +157,7 @@ Needs Node 22.18+ (24 recommended, see `.nvmrc`), a Firebase project (Spark plan
 1. Create a project, add a **Web app**, copy its config.
 2. **Authentication** → enable **Google**. Add your Hosting domain under Authorized domains.
 3. **Firestore** → create database (production mode).
-4. Optional, **App Check** → register the web app with **reCAPTCHA v3** (create a v3 site key at google.com/recaptcha/admin). For local dev, copy the debug token the browser console prints and add it under App Check → Manage debug tokens.
+4. Optional, **App Check**: see [Turn on App Check](#6-turn-on-app-check) below, after the first deploy.
 5. **Project settings → Service accounts → Generate new private key.** That JSON is the API's `FIREBASE_SERVICE_ACCOUNT`. Never commit it.
 6. Browser-only fallback only: **AI Logic** → Get started → **Gemini Developer API**.
 
@@ -204,7 +204,25 @@ firebase use --add            # pick your project
 npm run deploy:web            # builds apps/web, deploys Hosting + Firestore rules
 ```
 
-If you set up App Check, set `APP_CHECK_ENFORCE=true` on Render once the app sends its tokens.
+### 6. Turn on App Check
+
+App Check refuses calls that don't come from our web app. Do it in this order: enforcing before the
+live app sends tokens locks everyone out.
+
+1. **Make a key.** Google Cloud console → reCAPTCHA (Fraud Defense), same project as Firebase → create a **Web** key
+   for the Hosting domains. Leave the checkbox test off, and don't add `localhost`. No billing needed.
+2. **Register the app.** Firebase console → Security → App Check → Apps → the web app → reCAPTCHA → paste the key.
+   Set the token lifetime to **1 day**: each new token uses one of the 10,000 free checks a month, and when they
+   run out nobody gets a token until the next month.
+3. **Send tokens.** Set `VITE_RECAPTCHA_SITE_KEY` and deploy the web app. Nothing is refused yet.
+4. **Check.** Use the live app: calls to the API should carry an `X-Firebase-AppCheck` header (browser dev tools →
+   Network), and App Check → APIs should show Firestore requests as verified.
+5. **Enforce on the API.** Set `APP_CHECK_ENFORCE` to `"true"` in `render.yaml`.
+6. **Enforce on Firestore.** App Check → APIs → Cloud Firestore → Enforce. The browser reads Firestore directly, so
+   the API setting doesn't cover it. After this, local dev also needs `VITE_RECAPTCHA_SITE_KEY` and a debug token:
+   copy the one the browser console prints and add it under App Check → Apps → Manage debug tokens.
+
+To undo, reverse steps 5 and 6.
 
 ### Checks
 

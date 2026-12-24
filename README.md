@@ -19,7 +19,7 @@ Built by team Division Zero for AI Kasthiram (GDG DevFest Sri Lanka 2026), Track
 
 - Google sign-in; Cook and Electrician (NVQ Level 4) in Sinhala, Tamil or English.
 - In-app recording with a server-issued spoken code, SHA-256 hash and a server re-hash after upload.
-- Upload of a saved video instead, always marked "Uploaded: not verified".
+- Candidates can only film in the app. Saved videos are refused, except from assessors and admins on the demo page (`/demo?dev=1`).
 - The Gemini clip check in a frozen JSON format (v1.0), with a Flash-Lite fallback when Flash is busy.
 - **Listen**: each task read aloud by Gemini TTS in the worker's language.
 - Coverage meter, assessor review per criterion with clickable timestamps, re-take requests in Sinhala or Tamil, and an RPL evidence portfolio PDF.
@@ -30,7 +30,7 @@ Built by team Division Zero for AI Kasthiram (GDG DevFest Sri Lanka 2026), Track
 
 1. **Set up.** The worker picks a language (Sinhala, Tamil or English) and confirms their experience.
 2. **The app asks for a clip.** A fixed rule picks the next missing criterion. Each prompt has a *show* part and a *why* part, in the worker's language.
-3. **The worker films in the app.** The camera opens in the page, and a **Listen** button reads the task aloud. A saved video can be uploaded instead, marked "Uploaded: not verified". The server issues a 4-digit code, which appears on screen, and the worker says it aloud. The phone hashes the clip (SHA-256), uploads it, and the server checks the stored file has the same hash. The app keeps a coarse location (about 1 km) and the server time.
+3. **The worker films in the app.** The camera opens in the page, and a **Listen** button reads the task aloud. Saved videos are not accepted. The server issues a 4-digit code, which appears on screen, and the worker says it aloud. The phone hashes the clip (SHA-256), uploads it, and the server checks the stored file has the same hash. The app keeps a coarse location (about 1 km) and the server time.
 4. **Instant feedback.** One Gemini call checks quality (light, work visible, code spoken) and maps the clip to the unit's criteria with timestamps. A weak clip can be re-taken on the spot.
 5. **Coverage meter.** Each unit shows covered, weak or missing.
 6. **Assessor review.** Clips are grouped by unit. Each clip shows its integrity badge (spoken code, coarse area, server time, SHA-256 with a "Check now" re-hash of the stored video) and clickable timestamps that seek the video. The assessor approves or rejects each criterion the clip gives evidence for. A rejection uses quick reasons with pre-written Sinhala and Tamil text (plus an optional note that Gemini translates); the assessor previews and edits the message before it goes to the worker as a re-take request, which sends them back to filming.
@@ -261,7 +261,7 @@ guide: [eval/README.md](eval/README.md).
 
 ## Safeguards
 
-- **Recording in the app is the verified path.** Workers can also upload a saved video from the Record screen. Uploads carry no spoken code, are always labelled **"Uploaded: not verified"**, and Firestore rules stop them claiming otherwise.
+- **Candidates must film in the app.** The Record screen has no upload, and the server and Firestore rules refuse one from a candidate. The team's demo page can upload a saved video from an assessor or admin account; it carries no spoken code and is always labelled **"Uploaded: not verified"**. A server can't prove a file came from a live camera, so the spoken code, the continuity check and the assessor still matter.
 - **The hash shows a clip is unchanged since it was recorded in the app.** It does not prove the clip is real, and the app never says it does.
 - **Location is coarse.** Coordinates are rounded to about 1 km and exact coordinates are never stored or shown.
 - **Server checks.** With the API, the server issues the spoken code, re-hashes the stored file against the phone's hash before Gemini sees it, and records how long after the code the clip was checked. A clip that changed in between is refused.

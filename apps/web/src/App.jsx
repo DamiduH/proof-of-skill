@@ -12,6 +12,10 @@ const Assessor = lazy(() => import('./pages/Assessor'))
 const AssessorCandidate = lazy(() => import('./pages/AssessorCandidate'))
 const Officer = lazy(() => import('./pages/Officer'))
 const OfficerApplication = lazy(() => import('./pages/OfficerApplication'))
+const Final = lazy(() => import('./pages/Final'))
+const Finals = lazy(() => import('./pages/Finals'))
+const FinalMarking = lazy(() => import('./pages/FinalMarking'))
+const Certificate = lazy(() => import('./pages/Certificate'))
 const YourRoute = lazy(() => import('./pages/YourRoute'))
 const Letter = lazy(() => import('./pages/Letter'))
 const KnowledgeTest = lazy(() => import('./pages/KnowledgeTest'))
@@ -63,6 +67,9 @@ function Routed() {
         <Route path="/test" element={needsSetup ? <Navigate to="/setup" /> : <KnowledgeTest profile={profile} />} />
         <Route path="/assessor" element={<Assessor />} />
         <Route path="/assessor/:uid" element={<AssessorCandidate />} />
+        <Route path="/final" element={needsSetup ? <Navigate to="/setup" /> : <Final profile={profile} />} />
+        <Route path="/finals" element={<Finals />} />
+        <Route path="/finals/:id" element={<FinalMarking />} />
         <Route path="/officer" element={<Officer />} />
         <Route path="/officer/:uid" element={<OfficerApplication />} />
         <Route path="/export/:uid" element={<Export />} />
@@ -83,6 +90,8 @@ export default function App() {
         <Routes>
           {/* Design-system reference; no sign-in so it can be opened on any phone. */}
           <Route path="/design" element={<Suspense fallback={null}><DesignSystem /></Suspense>} />
+          {/* The page a certificate's QR code opens: no sign-in. */}
+          <Route path="/check/:code" element={<Suspense fallback={null}><Certificate /></Suspense>} />
           {Preview && <Route path="/preview/:screen?" element={<Suspense fallback={null}><Preview /></Suspense>} />}
           <Route path="*" element={<Routed />} />
         </Routes>

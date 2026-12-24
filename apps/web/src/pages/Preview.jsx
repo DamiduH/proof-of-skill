@@ -10,11 +10,15 @@ import Officer from './Officer'
 import OfficerApplication from './OfficerApplication'
 import SignIn from './SignIn'
 import YourRoute from './YourRoute'
+import Final from './Final'
+import Finals from './Finals'
+import FinalMarking from './FinalMarking'
+import Certificate from './Certificate'
 import Assessor from './Assessor'
 import AssessorCandidate from './AssessorCandidate'
 import sampleAnalysis from '@pos/shared/data/sample-analysis.json'
-import { findRoute } from '@pos/shared'
-import { filmable } from '../lib/checklist'
+import { differingUnits, finalSlots, findRoute } from '@pos/shared'
+import { checklistFor, filmable } from '../lib/checklist'
 
 // Dev-only: signed-in screens without Google sign-in, so they can be checked on a
 // phone over the LAN dev server. App.jsx only adds this route under `npm run dev`.
@@ -194,6 +198,10 @@ const officerSample = {
   },
   recordingUrl: async () => DUMMY_VIDEO,
   answerUrl: async () => { throw new Error('No audio in the preview') },
+  saveFace: async (uid) => {
+    OFFICER_DATA[uid].faceAt = new Date().toISOString()
+    return officerSample.get(uid)
+  },
   decideDocument: async (uid, type, { decision, reason }) => {
     OFFICER_DATA[uid].application.documents[type].review = { decision, reason, at: new Date().toISOString() }
     return officerSample.get(uid)
@@ -205,6 +213,54 @@ const officerSample = {
 }
 const officerPage = (uid) => () => <OfficerApplication client={officerSample} preview={{ uid, back: '/preview/officer' }} />
 const testAgain = { decision: 'again', reason: 'interrupted', at: ago(2) }
+
+// Final assessment: Sunil's, at each stage. Booking and marking change this copy until the page reloads.
+const EL_UNITS = checklistFor('electrician').units.map((u) => u.id)
+const marksWith = (notYet = []) => Object.fromEntries(EL_UNITS.map((u) => [u, notYet.includes(u) ? 'not-yet' : 'competent']))
+const SLOTS = finalSlots(new Date())
+const CODE = 'K7M2Q9XWRT4H'
+const finalOf = (patch) => ({ id: 'sample', slot: SLOTS[4], canChange: true, result: null, certificateCode: null, ...patch })
+const finalResult = (notYet) => ({ outcome: notYet.length ? 'not-yet' : 'competent', at: ago(1), units: marksWith(notYet) })
+const finalPage = (missing, final) => {
+  const client = {
+    get: async () => ({ missing, slots: SLOTS, final }),
+    book: async (slot) => { await wait(400); final = finalOf({ slot }); return client.get() },
+  }
+  return () => <Final profile={ELECTRICIAN} client={client} preview={{}} />
+}
+const SAMPLE_FACE = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 100"><rect width="80" height="100" fill="#dfe5ec"/><circle cx="40" cy="40" r="17" fill="#9aa7b5"/><path d="M10 100c0-22 13-34 30-34s30 12 30 34z" fill="#9aa7b5"/></svg>')}`
+// The other assessor "sends" right after you do, and disagrees on one unit.
+function sampleFinal(patch) {
+  let f = { id: 'sample', uid: 'sunil', fullName: 'Sunil Perera', trade: 'electrician', language: 'si', slot: SLOTS[0], state: 'marking', seated: true, seatsTaken: 2, hasFace: true, mine: null, otherSent: false, theirs: null, result: null, ...patch }
+  return {
+    get: async () => f,
+    faceUrl: async () => SAMPLE_FACE,
+    join: async () => { f = { ...f, seated: true, seatsTaken: f.seatsTaken + 1 }; return f },
+    send: async (_id, marks) => {
+      await wait(500)
+      const theirs = f.theirs || { ...marks, [EL_UNITS[3]]: marks[EL_UNITS[3]] === 'competent' ? 'not-yet' : 'competent' }
+      const agreed = !differingUnits(marks, theirs).length
+      const outcome = Object.values(marks).includes('not-yet') ? 'not-yet' : 'competent'
+      f = { ...f, mine: marks, theirs, otherSent: true, state: agreed ? 'finished' : 'differ', result: agreed ? { outcome, at: new Date().toISOString(), units: marks } : null }
+      return f
+    },
+  }
+}
+const markingPage = (patch) => {
+  const client = sampleFinal(patch)
+  const clips = EL_UNITS.slice(0, 6).map((unitId, i) => ({ docId: `final-${i}`, unitId, videoUrl: DUMMY_VIDEO }))
+  return () => <FinalMarking client={client} preview={{ id: 'sample', clips, back: '/preview/finals' }} />
+}
+const FINALS_LIST = [
+  { id: 'mark', fullName: 'Sunil Perera', trade: 'electrician', slot: SLOTS[0], state: 'marking', seatsTaken: 2, mine: true, sent: false, outcome: null },
+  { id: 'differ', fullName: 'Fathima Rizna', trade: 'electrician', slot: SLOTS[1], state: 'differ', seatsTaken: 2, mine: true, sent: true, outcome: null },
+  { id: 'join', fullName: 'Kavitha Rajan', trade: 'electrician', slot: SLOTS[4], state: 'booked', seatsTaken: 1, mine: false, sent: false, outcome: null },
+  { id: 'done', fullName: 'Saman Kumara', trade: 'cook', slot: ago(48), state: 'finished', seatsTaken: 2, mine: true, sent: true, outcome: 'competent' },
+]
+const finalsPage = (list) => () => <Finals client={{ list: async () => list }} preview={{ back: '/preview/assessor', linkFor: (id) => `/preview/final-${id}` }} />
+const CERTIFICATE = { sample: true, code: CODE, fullName: 'Sunil Perera', trade: 'Electrician', level: 4, issuedAt: ago(1), units: checklistFor('electrician').units.map((u) => u.title.en) }
+const allIn = { application: joined({}, { nic: { ...added, review: accepted }, 'gn-certificate': { ...added, review: accepted } }), result: { marks: 9, outOf: 12, review: { decision: 'approved', at: ago(30) } } }
+const homeFinal = (final) => () => <Home profile={{ language: 'en' }} previewClips={SAMPLE_CLIPS} previewJourney={{ ...allIn, final: { missing: [], slots: SLOTS, final } }} />
 
 const SCREENS = {
   signin: { label: 'Sign in', render: () => <SignIn /> },
@@ -226,6 +282,23 @@ const SCREENS = {
   'home-journey': { label: 'Home with the five steps', render: () => <Home profile={{ language: 'en' }} previewClips={SAMPLE_CLIPS} previewJourney={{ application: joined({}, { nic: added }), result: null }} /> },
   'home-tested': { label: 'Home, test sent', render: () => <Home profile={{ language: 'en' }} previewClips={SAMPLE_CLIPS} previewJourney={{ application: joined({}, { nic: added, 'gn-certificate': added }), result: { marks: 3, outOf: 5 } }} /> },
   'home-again': { label: 'Home, document sent back', render: () => <Home profile={{ language: 'en' }} previewClips={SAMPLE_CLIPS} previewJourney={{ application: joined({}, { nic: added, 'gn-certificate': { ...added, review: { decision: 'again', reason: 'unclear', at: ago(2) } } }), result: { marks: 3, outOf: 5, review: accepted } }} /> },
+  final: { label: 'Final assessment: not open yet', render: finalPage(['test', 'portfolio'], null) },
+  'final-book': { label: 'Final assessment: pick a time', render: finalPage([], null) },
+  'final-booked': { label: 'Final assessment: booked (simulated call, real camera)', render: finalPage([], finalOf()) },
+  'final-notyet': { label: 'Final assessment: not yet competent', render: finalPage([], finalOf({ canChange: false, result: finalResult([EL_UNITS[3], EL_UNITS[5]]) })) },
+  'final-competent': { label: 'Final assessment: competent', render: finalPage([], finalOf({ canChange: false, result: finalResult([]), certificateCode: CODE })) },
+  certificate: { label: 'Sample certificate and public check page', render: () => <Certificate preview={{ certificate: CERTIFICATE }} /> },
+  finals: { label: 'Assessor: final assessments (PC)', render: finalsPage(FINALS_LIST) },
+  'finals-empty': { label: 'Assessor: no finals booked', render: finalsPage([]) },
+  'final-join': { label: 'Assessor: join a final', render: markingPage({ seated: false, seatsTaken: 1, state: 'booked' }) },
+  'final-mark': { label: 'Assessor: marking sheet (the other assessor differs on one unit)', render: markingPage({}) },
+  'final-noface': { label: 'Assessor: marking sheet, no face photo', render: markingPage({ hasFace: false }) },
+  'final-waiting': { label: 'Assessor: waiting for the other marks', render: markingPage({ mine: marksWith([]) }) },
+  'final-differ': { label: 'Assessor: where the two differ', render: markingPage({ mine: marksWith([]), theirs: marksWith([EL_UNITS[3]]), otherSent: true, state: 'differ' }) },
+  'final-done': { label: 'Assessor: result', render: markingPage({ mine: marksWith([]), theirs: marksWith([]), otherSent: true, state: 'finished', result: finalResult([]) }) },
+  'home-book': { label: 'Home, final ready to book', render: homeFinal(null) },
+  'home-booked': { label: 'Home, final booked', render: homeFinal(finalOf()) },
+  'home-certified': { label: 'Home, certificate ready', render: homeFinal(finalOf({ result: finalResult([]), certificateCode: CODE })) },
   home: { label: 'Home (sample clips)', render: () => <Home profile={{ language: 'en' }} previewClips={SAMPLE_CLIPS} /> },
   'home-si': { label: 'Home in Sinhala (sample clips)', render: () => <Home profile={{ language: 'si' }} previewClips={SAMPLE_CLIPS} /> },
   'home-noredo': { label: 'Home, nothing to redo', render: () => <Home profile={{ language: 'en' }} previewClips={SAMPLE_CLIPS.slice(0, 4)} /> },

@@ -13,6 +13,8 @@ import AnalysisView from '../components/AnalysisView'
 import Icon from '../components/Icon'
 import IntegrityBadge from '../components/IntegrityBadge'
 import StatusPill from '../components/StatusPill'
+import PortfolioApproval from '../components/PortfolioApproval'
+import { apiEnabled } from '../lib/api'
 
 const clipRef = (c) => `V-${(c.clipId || c.docId).slice(0, 6).toUpperCase()}`
 
@@ -230,6 +232,9 @@ export default function AssessorCandidate({ preview = null }) {
         <Link className="btn secondary sm" to={preview?.portfolio || `/export/${uid}`}>
           <Icon name="download" size={16} />Portfolio PDF
         </Link>
+        {!preview && apiEnabled && clips && profile && (
+          <PortfolioApproval uid={uid} pending={counts.pending} clips={clips} trade={profile.trade} />
+        )}
       </header>
 
       {error && (

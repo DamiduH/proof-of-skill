@@ -6,6 +6,7 @@ import { checklistFor } from '../lib/checklist'
 import { candidateRef, firstChar, fmtDay } from '../lib/assessor'
 import { LANGUAGE_NAMES } from '../lib/gemini'
 import { officerClient } from '../lib/rpl'
+import FaceCrop from '../components/FaceCrop'
 import Icon from '../components/Icon'
 import { OfficerOnly } from './Officer'
 
@@ -155,7 +156,8 @@ export default function OfficerApplication({ client = officerClient, preview = n
             />
           ) : (
             <DocumentPanel
-              key={active.key} type={active.key} title={active.title} application={a} busy={busy}
+              key={active.key} type={active.key} title={active.title} application={a} busy={busy} faceAt={data.faceAt}
+              loadPhoto={() => client.documentUrl(uid, 'nic')} onSaveFace={(blob) => decide(() => client.saveFace(uid, blob))}
               onDecide={(body) => decide(() => client.decideDocument(uid, active.key, { ...body, uploadedAt: a.documents[active.key].uploadedAt, updatedAt: data.updatedAt }))}
             />
           )}
@@ -207,7 +209,7 @@ function Viewer({ kind, load, empty, alt = '' }) {
   )
 }
 
-function DocumentPanel({ type, title, application: a, busy, onDecide }) {
+function DocumentPanel({ type, title, application: a, busy, faceAt, loadPhoto, onSaveFace, onDecide }) {
   const doc = a.documents[type]
   const fromNic = type === 'nic' ? birthDateFromNic(a.nic) : null
   return (
@@ -230,6 +232,7 @@ function DocumentPanel({ type, title, application: a, busy, onDecide }) {
           {type === 'gn-certificate' && <p className="small muted">It needs the Grama Niladhari’s signature and the Divisional Secretariat’s countersignature.</p>}
         </section>
         {doc && <Decision review={doc.review} yes="accepted" yesText="Accept" noText="Ask for it again" reasons={reasonsFor(type)} texts={DOCUMENT_REASONS} lang={a.language} busy={busy} onDecide={onDecide} />}
+        {type === 'nic' && doc?.review?.decision === 'accepted' && <FaceCrop key={doc.uploadedAt} load={loadPhoto} savedAt={faceAt} busy={busy} onSave={onSaveFace} />}
       </div>
     </section>
   )

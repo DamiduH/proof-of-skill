@@ -1591,3 +1591,35 @@ button.stamp:active:not(:disabled), button.timestamp:active:not(:disabled) { tra
 .of-reasons input { flex: none; margin-top: 3px; accent-color: var(--brand); }
 .of-actions { align-items: center; flex-wrap: wrap; }
 @media (max-width: 1023px) { .of-table th:nth-child(n), .of-table td:nth-child(n) { display: table-cell; } }
+
+/* Final assessment: booking and result reuse the route page; the rest is here. */
+.fa-page .group-row .title { display: block; overflow: visible; }
+.fa-self { align-self: center; width: 100%; max-width: 420px; aspect-ratio: 4 / 3; border-radius: var(--radius-xl); margin-top: var(--space-4); }
+.fa-practise { align-items: flex-start; }
+.fa-practise .lines { margin-top: var(--space-2); }
+.fa-note { margin: 0; }
+.fa-face { display: flex; align-items: center; gap: var(--space-4); }
+.fa-face img { flex: none; width: 96px; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius-sm); }
+.fa-face p { margin: var(--space-1) 0 0; }
+.fa-units { margin: 0; padding: 0; list-style: none; }
+.fa-units .as-crit { cursor: default; }
+.fa-units .fa-differ { border-left-color: var(--warning); }
+.fa-unit { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); padding: 0; border: 0; background: none; font: inherit; font-weight: var(--weight-bold); color: inherit; text-align: left; cursor: pointer; }
+.fa-marks { margin: 0; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); color: var(--text-muted); }
+.fc-stage { position: relative; overflow: hidden; border-radius: var(--radius-sm); cursor: crosshair; }
+.fc-stage img { display: block; width: 100%; }
+.fc-box { position: absolute; border: 2px solid var(--brand); box-shadow: 0 0 0 999px rgb(0 0 0 / 0.5); pointer-events: none; }
+.fc-sliders { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); font-size: var(--text-xs); color: var(--text-muted); }
+.fc-sliders input { display: block; width: 100%; accent-color: var(--brand); }
+
+/* Sample certificate and its public check page (/check/:code). Prints alone, like the letter. */
+.cert { position: relative; overflow: hidden; }
+.cert > * { position: relative; }
+.cert h1 { margin: var(--space-2) 0; font-size: var(--text-3xl); font-weight: var(--weight-heavy); line-height: 1.15; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.cert h2 { margin-top: var(--space-1); }
+.cert-sample { position: absolute; inset: 0; display: grid; place-items: center; font-size: 5rem; font-weight: var(--weight-heavy); color: var(--gray-100); transform: rotate(-24deg); pointer-events: none; print-color-adjust: exact; }
+.cert-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-4); }
+.cert-foot dl { grid-template-columns: 1fr; gap: 0; }
+.cert-foot dd { margin: 0 0 var(--space-2); white-space: nowrap; }
+.cert-qr { flex: 0 1 132px; min-width: 96px; }
+.cert-qr svg { display: block; width: 100%; height: auto; }

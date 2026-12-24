@@ -4,6 +4,8 @@
 //   GET  /v1/officer/applications/:uid                                details, documents and the test that counts
 //   GET  /v1/officer/applications/:uid/documents/:type/view           short-lived URL for a document photo
 //   POST /v1/officer/applications/:uid/documents/:type/decision       accept it, or ask for it again
+//   POST /v1/officer/applications/:uid/face/upload-url                one-time URL for the face cropped from the NIC
+//   POST /v1/officer/applications/:uid/face/confirm                   check the crop and keep it for the final
 //   GET  /v1/officer/applications/:uid/test/:attemptId/recording      short-lived URL for the camera recording
 //   GET  /v1/officer/applications/:uid/test/:attemptId/answers/:n     short-lived URL for a spoken answer
 //   POST /v1/officer/applications/:uid/test/:attemptId/decision       approve it, or ask for the test again
@@ -12,6 +14,7 @@ import { z } from 'zod'
 import {
   DOCUMENT_REASONS,
   DOCUMENT_TYPES,
+  MAX_DOCUMENT_BYTES,
   OPTIONAL_DOCUMENTS,
   reasonsFor,
   t,
@@ -29,7 +32,7 @@ import type { AppEnv } from '../app.ts'
 import { ApiFailure, readBody } from '../lib/errors.ts'
 import type { Application, KnowledgeAttempt } from '../ports-rpl.ts'
 import type { Deps } from '../ports.ts'
-import { applicationView, withoutReviewer } from './application.ts'
+import { applicationView, isPlainJpeg, withoutReviewer } from './application.ts'
 import { currentTest } from './knowledge.ts'
 
 const DocumentDecision = z.discriminatedUnion('decision', [
@@ -104,6 +107,45 @@ officerRoutes.post('/applications/:uid/documents/:type/decision', async (c) => {
   return c.json<OfficerApplication>(view(saved, currentTest(await rpl.attemptsFor(uid), saved.trade)))
 })
 
+// The final's assessors compare the live video with this crop, so they never see the NIC itself.
+officerRoutes.post('/applications/:uid/face/upload-url', async (c) => {
+  const { rpl, privateFiles, newId } = c.get('deps')
+  const uid = notOwn(c.req.param('uid'), c.get('user').uid)
+  const { sizeBytes } = await readBody(c.req, z.object({ sizeBytes: z.number().int().positive() }))
+  if (sizeBytes > MAX_DOCUMENT_BYTES) throw new ApiFailure(413, 'too_large', 'This photo is too large.')
+  const path = `faces/${uid}/${newId()}.jpg`
+  await rpl.changeApplication(uid, (current) => {
+    const nic = found(current).documents.nic
+    if (nic?.review?.decision !== 'accepted') throw new ApiFailure(409, 'accept_nic_first', 'Accept the National Identity Card first.')
+    return { ...current!, pendingFace: { path, nicUploadedAt: nic.uploadedAt } }
+  })
+  return c.json({ uploadUrl: await privateFiles.createUploadUrl(path) })
+})
+
+officerRoutes.post('/applications/:uid/face/confirm', async (c) => {
+  const { rpl, privateFiles, now } = c.get('deps')
+  const by = c.get('user').uid
+  const uid = notOwn(c.req.param('uid'), by)
+  const pending = (await find(c.get('deps'), uid)).pendingFace
+  const bytes = pending ? await privateFiles.download(pending.path) : null
+  if (!pending || !bytes) throw new ApiFailure(409, 'not_uploaded', 'The photo has not arrived yet. Please try again.')
+  if (!isPlainJpeg(bytes)) {
+    await privateFiles.remove(pending.path)
+    throw new ApiFailure(415, 'unsupported_type', 'This is not a photo we can keep.')
+  }
+  let old: string | undefined
+  const saved = await rpl.changeApplication(uid, (current) => {
+    const { pendingFace, face, ...rest } = found(current)
+    if (pendingFace?.path !== pending.path || rest.documents.nic?.uploadedAt !== pending.nicUploadedAt) {
+      throw new ApiFailure(409, 'photo_replaced', 'The worker has sent a newer photo. Reload to see it.')
+    }
+    old = face?.path
+    return { ...rest, face: { path: pending.path, at: now().toISOString(), by } }
+  })
+  if (old) await privateFiles.remove(old).catch((err) => console.error('old face photo not deleted', err))
+  return c.json<OfficerApplication>(view(saved, currentTest(await rpl.attemptsFor(uid), saved.trade)))
+})
+
 officerRoutes.get('/applications/:uid/test/:attemptId/recording', async (c) => {
   const { test } = await findTest(c.get('deps'), c.req.param('uid'), c.req.param('attemptId'))
   return c.json(await viewUrl(c.get('deps'), test.recordingPath))
@@ -162,6 +204,7 @@ async function viewUrl({ privateFiles, config }: Deps, path: string | null | und
 const view = (a: Application, test: KnowledgeAttempt | null): OfficerApplication => ({
   uid: a.uid,
   updatedAt: a.updatedAt,
+  faceAt: a.face?.at ?? null,
   application: applicationView(a).application!,
   test: test && testView(test),
 })

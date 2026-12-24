@@ -1,6 +1,6 @@
 // What the onboarding and knowledge test routes need: their own records, a private file store and
 // Gemini for spoken answers. Kept apart from ports.ts, which covers the filmed clips.
-import type { AnswerResult, ApplicationRequest, DocumentReview, DocumentType, Lang, Route, TestFlag, TestReview } from '@pos/shared'
+import type { AnswerResult, ApplicationRequest, DocumentReview, DocumentType, FinalResult, Lang, Marks, Route, TestFlag, TestReview } from '@pos/shared'
 
 /** `by` is the officer's uid, kept for the record and never shown to the worker. */
 export type StoredReview<T> = T & { by: string }
@@ -11,6 +11,12 @@ export interface Application extends ApplicationRequest {
   route: Route
   updatedAt: string
   documents: Partial<Record<DocumentType, { path: string; uploadedAt: string; review?: StoredReview<DocumentReview> }>>
+  /** An assessor approved the filmed tasks for the final (the pre-assessment). Counts for that trade only. */
+  portfolio?: { trade: string; at: string; by: string }
+  /** The face cropped from the accepted NIC photo, for the final's two assessors. */
+  face?: { path: string; at: string; by: string }
+  /** Where an officer may upload a crop of this NIC photo. */
+  pendingFace?: { path: string; nicUploadedAt: string }
   /** Paths handed out for upload and not confirmed yet. */
   pending: Partial<Record<DocumentType, string>>
 }
@@ -46,6 +52,23 @@ export interface KnowledgeAttempt {
   recordingPath: string | null
 }
 
+/** finals/{uid}_{n}. Server-only collection: marks, the result and the certificate. */
+export interface FinalAssessment {
+  id: string
+  uid: string
+  trade: string
+  language: Lang
+  /** As checked against the NIC when the final was booked. Goes on the certificate. */
+  fullName: string
+  slot: string
+  bookedAt: string
+  assessors: string[]
+  /** By assessor uid. */
+  sheets: Record<string, { at: string; marks: Marks }>
+  result: FinalResult | null
+  certificate: { code: string; issuedAt: string } | null
+}
+
 export interface RplStore {
   getApplication(uid: string): Promise<Application | null>
   /** Reads, changes and writes in one transaction. `change` may throw to stop. */
@@ -57,6 +80,15 @@ export interface RplStore {
   changeAttempt(id: string, change: (current: KnowledgeAttempt | null) => KnowledgeAttempt): Promise<KnowledgeAttempt>
   getAttempt(id: string): Promise<KnowledgeAttempt | null>
   attemptsFor(uid: string): Promise<KnowledgeAttempt[]>
+  /** Fails when the id is taken. */
+  createFinal(final: FinalAssessment): Promise<void>
+  /** Reads, changes and writes in one transaction. `change` may throw to stop. */
+  changeFinal(id: string, change: (current: FinalAssessment | null) => FinalAssessment): Promise<FinalAssessment>
+  getFinal(id: string): Promise<FinalAssessment | null>
+  finalsFor(uid: string): Promise<FinalAssessment[]>
+  /** Latest time first. */
+  listFinals(limit: number): Promise<FinalAssessment[]>
+  finalByCertificate(code: string): Promise<FinalAssessment | null>
 }
 
 /** Documents and test recordings. Only an officer gets a view URL (routes/officer.ts). */

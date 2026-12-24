@@ -69,3 +69,14 @@ export function warmUpApi() {
 
 /** Audio from the API as an object URL for <audio>. */
 export const apiAudio = async (path) => URL.createObjectURL(await (await request(path)).blob())
+
+/** Calls /public/<path>: no sign-in, for people who scan a certificate's QR code. */
+export async function publicApi(path) {
+  if (!apiEnabled) throw new ApiError(0, 'no_api', 'This page needs the bluetick server, which is not connected here.')
+  const res = await fetch(`${API_URL}/public${path}`).catch(() => {
+    throw new ApiError(0, 'offline', 'Could not reach the server. Check your connection and try again.')
+  })
+  const data = await res.json().catch(() => null)
+  if (!res.ok) throw new ApiError(res.status, data?.error?.code || 'http_error', data?.error?.message || `Server error ${res.status}`)
+  return data
+}

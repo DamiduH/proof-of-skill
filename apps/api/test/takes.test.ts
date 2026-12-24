@@ -8,12 +8,12 @@ const clip = fixture('chrome.webm') // a 4 s recording made by Chrome's MediaRec
 const holds = (bytes: Uint8Array, text: string) => Buffer.from(bytes).includes(text)
 
 /** Runs the whole flow up to a stored upload. Returns the take id. */
-async function uploaded(t: ReturnType<typeof setup>, bytes = clip, body: Record<string, unknown> = {}) {
-  const start = await t.call('POST', '/v1/takes', { as: 'worker', body: { criterionId: CRITERION, ...body } })
+async function uploaded(t: ReturnType<typeof setup>, bytes = clip, body: Record<string, unknown> = {}, as = 'worker') {
+  const start = await t.call('POST', '/v1/takes', { as, body: { criterionId: CRITERION, ...body } })
   assert.equal(start.status, 201)
   const { takeId } = start.json
   const up = await t.call('POST', `/v1/takes/${takeId}/upload-url`, {
-    as: 'worker',
+    as,
     body: { sha256: sha256(bytes), sizeBytes: bytes.byteLength, mimeType: 'video/webm;codecs=vp9,opus', durationSec: 42 },
   })
   assert.equal(up.status, 200, JSON.stringify(up.json))
@@ -47,10 +47,18 @@ describe('POST /v1/takes', () => {
     assert.equal(res.json.error.code, 'unknown_criterion')
   })
 
-  test('test uploads get no spoken code', async () => {
+  test('candidates must film in the app: only assessors and admins can upload, without a code', async () => {
     const t = setup()
-    const res = await t.call('POST', '/v1/takes', { as: 'worker', body: { criterionId: CRITERION, source: 'upload' } })
-    assert.equal(res.json.spokenCode, 'n/a')
+    const body = { criterionId: CRITERION, source: 'upload' }
+    const refused = await t.call('POST', '/v1/takes', { as: 'worker', body })
+    assert.equal(refused.status, 403)
+    assert.equal(refused.json.error.code, 'film_in_app')
+    assert.equal(t.takes.size, 0)
+    for (const as of ['assessor', 'admin']) {
+      const res = await t.call('POST', '/v1/takes', { as, body })
+      assert.equal(res.status, 201)
+      assert.equal(res.json.spokenCode, 'n/a')
+    }
   })
 
   test('limits takes per hour', async () => {
@@ -186,8 +194,8 @@ describe('POST /v1/takes/:id/analyze', () => {
 
   test('uses the type of the file, not the type the phone claimed', async () => {
     const t = setup()
-    const { takeId } = await uploaded(t, fixture('phone.mov'), { source: 'upload' }) // claimed video/webm
-    const res = await t.call('POST', `/v1/takes/${takeId}/analyze`, { as: 'worker', body: {} })
+    const { takeId } = await uploaded(t, fixture('phone.mov'), { source: 'upload' }, 'assessor') // claimed video/webm
+    const res = await t.call('POST', `/v1/takes/${takeId}/analyze`, { as: 'assessor', body: {} })
     assert.equal(res.status, 200, JSON.stringify(res.json))
     assert.equal((t.geminiCalls[0] as { mimeType: string }).mimeType, 'video/quicktime')
     const saved = t.clips.get(res.json.clipDocId)!
@@ -200,8 +208,8 @@ describe('POST /v1/takes/:id/analyze', () => {
       const t = setup()
       const original = fixture(name)
       assert.ok(holds(original, '06.927'), 'the fixture has an exact place in it')
-      const { takeId, up } = await uploaded(t, original, { source: 'upload' })
-      const res = await t.call('POST', `/v1/takes/${takeId}/analyze`, { as: 'worker', body: { gpsArea: { lat: 1, lng: 1, precision: 'x', label: 'x' } } })
+      const { takeId, up } = await uploaded(t, original, { source: 'upload' }, 'assessor')
+      const res = await t.call('POST', `/v1/takes/${takeId}/analyze`, { as: 'assessor', body: { gpsArea: { lat: 1, lng: 1, precision: 'x', label: 'x' } } })
       assert.equal(res.status, 200, JSON.stringify(res.json))
 
       const stored = t.objects.get(up.storagePath)!
@@ -220,25 +228,25 @@ describe('POST /v1/takes/:id/analyze', () => {
 
   test('uploads: a retry after Gemini fails keeps the place and accepts the clean copy', async () => {
     const t = setup()
-    const { takeId } = await uploaded(t, fixture('gps-android.mp4'), { source: 'upload' })
+    const { takeId } = await uploaded(t, fixture('gps-android.mp4'), { source: 'upload' }, 'assessor')
     const { analyzeClip } = t.deps.gemini
     t.deps.gemini.analyzeClip = async () => { throw new Error('busy') }
-    assert.equal((await t.call('POST', `/v1/takes/${takeId}/analyze`, { as: 'worker', body: {} })).status, 502)
+    assert.equal((await t.call('POST', `/v1/takes/${takeId}/analyze`, { as: 'assessor', body: {} })).status, 502)
     t.deps.gemini.analyzeClip = analyzeClip
-    const res = await t.call('POST', `/v1/takes/${takeId}/analyze`, { as: 'worker', body: {} })
+    const res = await t.call('POST', `/v1/takes/${takeId}/analyze`, { as: 'assessor', body: {} })
     assert.equal(res.status, 200, JSON.stringify(res.json))
     assert.equal(t.clips.get(res.json.clipDocId)!.gpsArea?.lat, 6.93)
   })
 
   test('uploads: if the clean copy cannot be stored, nothing goes to Gemini and a retry works', async () => {
     const t = setup()
-    const { takeId } = await uploaded(t, fixture('gps-android.mp4'), { source: 'upload' })
+    const { takeId } = await uploaded(t, fixture('gps-android.mp4'), { source: 'upload' }, 'assessor')
     const { replace } = t.deps.storage
     t.deps.storage.replace = async () => { throw new Error('storage down') }
-    assert.equal((await t.call('POST', `/v1/takes/${takeId}/analyze`, { as: 'worker', body: {} })).status, 502)
+    assert.equal((await t.call('POST', `/v1/takes/${takeId}/analyze`, { as: 'assessor', body: {} })).status, 502)
     assert.equal(t.geminiCalls.length, 0)
     t.deps.storage.replace = replace
-    assert.equal((await t.call('POST', `/v1/takes/${takeId}/analyze`, { as: 'worker', body: {} })).status, 200)
+    assert.equal((await t.call('POST', `/v1/takes/${takeId}/analyze`, { as: 'assessor', body: {} })).status, 200)
   })
 
   test('in-app recordings are stored exactly as recorded', async () => {
@@ -279,9 +287,9 @@ describe('POST /v1/takes/:id/analyze', () => {
 
   test('test uploads are never verified and keep no location', async () => {
     const t = setup()
-    const { takeId } = await uploaded(t, clip, { source: 'upload' })
+    const { takeId } = await uploaded(t, clip, { source: 'upload' }, 'assessor')
     const res = await t.call('POST', `/v1/takes/${takeId}/analyze`, {
-      as: 'worker',
+      as: 'assessor',
       body: { gpsArea: { lat: 6.9, lng: 79.8, precision: '~1 km', label: 'x' } },
     })
     const saved = t.clips.get(res.json.clipDocId)!

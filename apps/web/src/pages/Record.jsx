@@ -35,7 +35,6 @@ export default function Record({ profile, preview = null }) {
   const [facing, setFacing] = useState('environment')
   const [takeReady, setTakeReady] = useState(!!preview)
   const [copied, setCopied] = useState(false)
-  const [drag, setDrag] = useState(false)
 
   useEffect(() => () => stopStream(streamRef.current), [])
   // Free the local playback copy of a take when it is replaced or the screen closes.
@@ -166,11 +165,11 @@ export default function Record({ profile, preview = null }) {
     setPhase('checking')
     try {
       if (blob.size > MAX_INLINE_BYTES) throw new Error('This take is too large. Please record a shorter clip.')
-      const gpsArea = take.source === 'in-app' ? await gpsRef.current : null
+      const gpsArea = await gpsRef.current
       const { analysis, sha256, serverChecks } = await checkAndSave({
         take, blob, mimeType, durationSec, gpsArea, criterion, profile, uid: user.uid,
       })
-      setResult({ analysis, sha256, source: take.source, serverChecks, videoUrl: URL.createObjectURL(blob) })
+      setResult({ analysis, sha256, serverChecks, videoUrl: URL.createObjectURL(blob) })
       setPhase('result')
     } catch (e) {
       fail(e)
@@ -187,25 +186,6 @@ export default function Record({ profile, preview = null }) {
     const m = facing === 'environment' ? 'user' : 'environment'
     setFacing(m)
     openPreview(m)
-  }
-
-  // Upload a saved video instead of filming. Always marked "Uploaded: not verified".
-  async function onUpload(file) {
-    if (!file) return
-    if (!file.type.startsWith('video/')) return fail(new Error('That is not a video file.'))
-    stopStream(streamRef.current)
-    const v = document.createElement('video')
-    v.preload = 'metadata'
-    v.src = URL.createObjectURL(file)
-    const durationSec = await new Promise((r) => { v.onloadedmetadata = () => r(Math.round(v.duration || 0)); v.onerror = () => r(0) })
-    URL.revokeObjectURL(v.src)
-    setCode('UPLOAD')
-    try {
-      const take = await startTake(criterion, 'upload')
-      finish({ blob: file, mimeType: file.type || 'video/mp4', durationSec }, take)
-    } catch (err) {
-      fail(err)
-    }
   }
 
   const inCamera = phase === 'preview' || phase === 'recording'
@@ -318,17 +298,6 @@ export default function Record({ profile, preview = null }) {
                 <div className="body small">{error}</div>
               </div>
             )}
-            <label
-              className={`upload-drop ${drag ? 'over' : ''}`}
-              onDragOver={(e) => { e.preventDefault(); setDrag(true) }}
-              onDragLeave={() => setDrag(false)}
-              onDrop={(e) => { e.preventDefault(); setDrag(false); onUpload(e.dataTransfer.files?.[0]) }}
-            >
-              <strong>Upload a video instead</strong>
-              <span className="small">Drop a file here or tap to choose. Uploaded videos are marked “not verified”.</span>
-              <input type="file" accept="video/*" hidden onChange={(e) => onUpload(e.target.files?.[0])} />
-            </label>
-
             <div className="sticky-cta">
               <button type="button" className="btn dark block cta" onClick={() => openPreview()}>
                 <Icon name="video" size={22} />
@@ -368,14 +337,7 @@ export default function Record({ profile, preview = null }) {
               <p className="page-lead">{verdict.text}</p>
             </header>
 
-            {result.source === 'upload' && (
-              <div className="banner danger">
-                <Icon name="alert" size={20} />
-                <div className="body"><strong>Uploaded: not verified</strong></div>
-              </div>
-            )}
-
-            {result.serverChecks?.hashMatches && result.source === 'in-app' && (
+            {result.serverChecks?.hashMatches && (
               <div className="rec-proof">
                 <span className="ic"><Icon name="shield" size={18} /></span>
                 <span><b>Recorded in the app.</b> The server received the same file this phone recorded.</span>

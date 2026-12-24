@@ -55,7 +55,15 @@ test('a worker cannot change anything else on a saved clip', async () => {
 
 test('the no-API fallback can still save a clip', async () => {
   await assertSucceeds(create())
-  await assertSucceeds(create({ source: 'upload', verified: false, spokenCode: 'n/a', storagePath: null, uploadError: 'x' }))
+  await assertSucceeds(create({ storagePath: null, uploadError: 'x' }))
+})
+
+test('only an assessor account can save an upload, and never as verified', async () => {
+  const upload = { source: 'upload', verified: false, spokenCode: 'n/a' }
+  await assertFails(create(upload))
+  const own = { ...upload, uid: 'assessor', storagePath: 'assessor/c1.mp4' }
+  await assertSucceeds(addDoc(collection(assessor(), 'clips'), newClip(own)))
+  await assertFails(addDoc(collection(assessor(), 'clips'), newClip({ ...own, verified: true })))
 })
 
 test('a new clip cannot fake approval, server checks or its owner', async () => {
@@ -63,7 +71,6 @@ test('a new clip cannot fake approval, server checks or its owner', async () => 
   await assertFails(create({ status: 'submitted' }))
   await assertFails(create({ serverVerified: true }))
   await assertFails(create({ serverChecks: { hashMatches: true } }))
-  await assertFails(create({ source: 'upload', verified: true }))
   await assertFails(create({ uid: 'someone' }))
   await assertFails(create({ recordedAt: new Date(0) }))
 })

@@ -23,6 +23,7 @@ import {
 } from '@pos/shared'
 import type { AppEnv } from '../app.ts'
 import { ApiFailure, readBody } from '../lib/errors.ts'
+import { isAdmin } from '../lib/roles.ts'
 import { readPlace, readVideo, withoutHiddenDetails } from '../lib/video.ts'
 import type { Take } from '../ports.ts'
 
@@ -57,6 +58,10 @@ takeRoutes.post('/', async (c) => {
   const { store, now, newId, config } = c.get('deps')
   const user = c.get('user')
   const body = await readBody(c.req, StartTake)
+  // Candidates must film in the app. Uploads are only for the team's demo page.
+  if (body.source === 'upload' && !user.assessor && !isAdmin(user, config.adminEmails)) {
+    throw new ApiFailure(403, 'film_in_app', 'Please film this in the app. Saved videos are not accepted.')
+  }
   const criterion = findCriterion(body.criterionId)
   if (!criterion) throw new ApiFailure(400, 'unknown_criterion', `Unknown criterion ${body.criterionId}.`)
 

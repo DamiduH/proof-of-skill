@@ -37,8 +37,8 @@ service cloud.firestore {
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.recordedAt == request.time
         && request.resource.data.source in ['in-app', 'upload']
-        // an uploaded clip can never claim to be verified
-        && (request.resource.data.source == 'in-app' || request.resource.data.verified == false)
+        // candidates must film in the app; only an assessor account can save an upload (the demo page), never as verified
+        && (request.resource.data.source == 'in-app' || (isAssessor() && request.resource.data.verified == false))
         // a new clip is an undecided draft: nobody can approve their own
         && request.resource.data.status == 'draft'
         && request.resource.data.decision == null

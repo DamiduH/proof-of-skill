@@ -14,6 +14,7 @@ export interface GpsArea {
 /** POST /v1/takes: the server issues the spoken code and starts the clock. */
 export interface StartTakeRequest {
   criterionId: string
+  /** 'upload' (a saved video) is refused with 403 film_in_app unless the user is an assessor or an admin. */
   source?: 'in-app' | 'upload'
 }
 export interface StartTakeResponse {

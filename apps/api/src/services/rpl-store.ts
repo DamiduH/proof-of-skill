@@ -23,6 +23,9 @@ export function firestoreRplStore(app: App): RplStore {
       return snap.exists ? (snap.data() as Application) : null
     },
     changeApplication: (uid, fn) => change<Application>(applications.doc(uid), fn),
+    async listApplications(limit) {
+      return (await applications.orderBy('updatedAt', 'desc').limit(limit).get()).docs.map((d) => d.data() as Application)
+    },
     async createAttempt(attempt) {
       await attempts.doc(attempt.id).create(attempt)
     },

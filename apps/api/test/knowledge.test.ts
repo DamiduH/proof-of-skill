@@ -45,7 +45,7 @@ describe('knowledge test', () => {
     s.objects.set(video.json.uploadUrl.replace('https://private.test/upload/', ''), new Uint8Array(9))
     const done = await s.call('POST', `${a.base}/finish`, { as })
     assert.equal(done.json.marks, 5)
-    assert.equal(done.json.status, 'waiting-for-officer')
+    assert.equal(done.json.review, null)
     assert.deepEqual(done.json.flags, [])
     assert.deepEqual((await s.call('GET', '/v1/knowledge/result', { as })).json.result, done.json)
     assert.deepEqual((await s.call('POST', `${a.base}/finish`, { as })).json, done.json, 'finishing twice is safe')

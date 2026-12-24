@@ -1,0 +1,194 @@
+// The TVEC officer's screen: check documents by eye, look over the knowledge test, decide.
+// Officers only (claim tvec_officer). Assessors can't open any of this. Nothing here calls Gemini.
+//   GET  /v1/officer/applications                                     everyone who joined, newest first
+//   GET  /v1/officer/applications/:uid                                details, documents and the test that counts
+//   GET  /v1/officer/applications/:uid/documents/:type/view           short-lived URL for a document photo
+//   POST /v1/officer/applications/:uid/documents/:type/decision       accept it, or ask for it again
+//   GET  /v1/officer/applications/:uid/test/:attemptId/recording      short-lived URL for the camera recording
+//   GET  /v1/officer/applications/:uid/test/:attemptId/answers/:n     short-lived URL for a spoken answer
+//   POST /v1/officer/applications/:uid/test/:attemptId/decision       approve it, or ask for the test again
+import { Hono } from 'hono'
+import { z } from 'zod'
+import {
+  DOCUMENT_REASONS,
+  DOCUMENT_TYPES,
+  OPTIONAL_DOCUMENTS,
+  reasonsFor,
+  t,
+  TEST_REASONS,
+  type DocumentReason,
+  type DocumentType,
+  type OfficerApplication,
+  type OfficerListItem,
+  type OfficerTest,
+  type PlaybackResponse,
+  type TestReason,
+} from '@pos/shared'
+import { findQuestion } from '@pos/shared/knowledge'
+import type { AppEnv } from '../app.ts'
+import { ApiFailure, readBody } from '../lib/errors.ts'
+import type { Application, KnowledgeAttempt } from '../ports-rpl.ts'
+import type { Deps } from '../ports.ts'
+import { applicationView, withoutReviewer } from './application.ts'
+import { currentTest } from './knowledge.ts'
+
+const DocumentDecision = z.discriminatedUnion('decision', [
+  z.object({ decision: z.literal('accepted'), uploadedAt: z.string().max(40), updatedAt: z.string().max(40) }),
+  z.object({ decision: z.literal('again'), uploadedAt: z.string().max(40), updatedAt: z.string().max(40), reason: z.enum(Object.keys(DOCUMENT_REASONS) as [DocumentReason, ...DocumentReason[]]) }),
+])
+const TestDecision = z.discriminatedUnion('decision', [
+  z.object({ decision: z.literal('approved') }),
+  z.object({ decision: z.literal('again'), reason: z.enum(Object.keys(TEST_REASONS) as [TestReason, ...TestReason[]]) }),
+])
+/** Each row also reads that worker's tests, so keep the list to what one officer can work through. */
+const LIST_LIMIT = 100
+
+export const officerRoutes = new Hono<AppEnv>()
+
+officerRoutes.use('*', async (c, next) => {
+  if (!c.get('user').officer) throw new ApiFailure(403, 'officer_only', 'Only TVEC officers can open this.')
+  await next()
+  c.header('Cache-Control', 'private, no-store')
+})
+
+officerRoutes.get('/applications', async (c) => {
+  const { rpl } = c.get('deps')
+  const rows = await Promise.all(
+    (await rpl.listApplications(LIST_LIMIT)).map(async (a): Promise<OfficerListItem> => {
+      const test = currentTest(await rpl.attemptsFor(a.uid), a.trade)
+      const asked = a.route.documents
+      return {
+        uid: a.uid,
+        fullName: a.fullName,
+        trade: a.trade,
+        district: a.district,
+        level: a.route.level,
+        documentsWaiting: asked.filter((d) => a.documents[d] && !a.documents[d].review).length,
+        documentsMissing: asked.filter((d) => a.documents[d]?.review?.decision === 'again' || (!a.documents[d] && !OPTIONAL_DOCUMENTS.includes(d))).length,
+        test: !test ? 'none' : (test.review?.decision ?? 'waiting'),
+        updatedAt: a.updatedAt,
+      }
+    }),
+  )
+  return c.json({ applications: rows })
+})
+
+officerRoutes.get('/applications/:uid', async (c) => {
+  const { rpl } = c.get('deps')
+  const a = await find(c.get('deps'), c.req.param('uid'))
+  return c.json<OfficerApplication>(view(a, currentTest(await rpl.attemptsFor(a.uid), a.trade)))
+})
+
+officerRoutes.get('/applications/:uid/documents/:type/view', async (c) => {
+  const a = await find(c.get('deps'), c.req.param('uid'))
+  return c.json(await viewUrl(c.get('deps'), a.documents[documentType(c.req.param('type'))]?.path))
+})
+
+officerRoutes.post('/applications/:uid/documents/:type/decision', async (c) => {
+  const { rpl, now } = c.get('deps')
+  const by = c.get('user').uid
+  const uid = notOwn(c.req.param('uid'), by)
+  const type = documentType(c.req.param('type'))
+  const body = await readBody(c.req, DocumentDecision)
+  if (body.decision === 'again' && !reasonsFor(type).includes(body.reason)) throw new ApiFailure(400, 'bad_reason', 'This reason does not fit this document.')
+  const saved = await rpl.changeApplication(uid, (current) => {
+    const doc = found(current).documents[type]
+    if (!doc) throw new ApiFailure(404, 'no_file', 'This document has not been added.')
+    // The worker may have sent a new photo, or changed their details, while the officer was looking.
+    if (doc.uploadedAt !== body.uploadedAt) throw new ApiFailure(409, 'photo_replaced', 'The worker has sent a newer photo. Reload to see it.')
+    if (current!.updatedAt !== body.updatedAt) throw new ApiFailure(409, 'details_changed', 'The worker has changed their details. Reload to see them.')
+    const at = now().toISOString()
+    const review = body.decision === 'accepted' ? { decision: body.decision, at, by } : { decision: body.decision, reason: body.reason, at, by }
+    return { ...current!, documents: { ...current!.documents, [type]: { ...doc, review } } }
+  })
+  return c.json<OfficerApplication>(view(saved, currentTest(await rpl.attemptsFor(uid), saved.trade)))
+})
+
+officerRoutes.get('/applications/:uid/test/:attemptId/recording', async (c) => {
+  const { test } = await findTest(c.get('deps'), c.req.param('uid'), c.req.param('attemptId'))
+  return c.json(await viewUrl(c.get('deps'), test.recordingPath))
+})
+
+officerRoutes.get('/applications/:uid/test/:attemptId/answers/:n', async (c) => {
+  const { test } = await findTest(c.get('deps'), c.req.param('uid'), c.req.param('attemptId'))
+  const answer = test.answers[Number(c.req.param('n'))]
+  return c.json(await viewUrl(c.get('deps'), answer?.transcript ? answer.audioPath : null))
+})
+
+officerRoutes.post('/applications/:uid/test/:attemptId/decision', async (c) => {
+  const { rpl, now } = c.get('deps')
+  const by = c.get('user').uid
+  const uid = notOwn(c.req.param('uid'), by)
+  const body = await readBody(c.req, TestDecision)
+  const { application, test } = await findTest(c.get('deps'), uid, c.req.param('attemptId'))
+  const at = now().toISOString()
+  const saved = await rpl.changeAttempt(test.id, (current) => ({
+    ...current!,
+    review: body.decision === 'approved' ? { decision: body.decision, at, by } : { decision: body.decision, reason: body.reason, at, by },
+  }))
+  return c.json<OfficerApplication>(view(application, saved))
+})
+
+const found = (a: Application | null): Application => {
+  if (!a) throw new ApiFailure(404, 'application_not_found', 'No such application.')
+  return a
+}
+const find = async ({ rpl }: Deps, uid: string) => found(await rpl.getApplication(uid))
+
+/** Only the test that counts can be opened or decided, so an old one can't be approved by mistake. */
+async function findTest(deps: Deps, uid: string, attemptId: string) {
+  const application = await find(deps, uid)
+  const test = currentTest(await deps.rpl.attemptsFor(uid), application.trade)
+  if (test?.id !== attemptId) throw new ApiFailure(409, 'newer_test', 'The worker has taken a newer test. Reload to see it.')
+  return { application, test }
+}
+
+function notOwn(uid: string, officer: string): string {
+  if (uid === officer) throw new ApiFailure(403, 'own_application', 'You can’t decide on your own application.')
+  return uid
+}
+
+function documentType(value: string): DocumentType {
+  const type = DOCUMENT_TYPES.find((d) => d === value)
+  if (!type) throw new ApiFailure(404, 'unknown_document', 'No such document type.')
+  return type
+}
+
+async function viewUrl({ privateFiles, config }: Deps, path: string | null | undefined): Promise<PlaybackResponse> {
+  if (!path) throw new ApiFailure(404, 'no_file', 'There is no file to show.')
+  return { url: await privateFiles.createViewUrl(path, config.playbackTtlSeconds), expiresInSec: config.playbackTtlSeconds }
+}
+
+const view = (a: Application, test: KnowledgeAttempt | null): OfficerApplication => ({
+  uid: a.uid,
+  updatedAt: a.updatedAt,
+  application: applicationView(a).application!,
+  test: test && testView(test),
+})
+
+function testView(a: KnowledgeAttempt): OfficerTest {
+  const answers = a.answers.map((x) => {
+    const q = findQuestion(x.questionId)!
+    return {
+      question: t(q.question, a.language),
+      questionEn: q.question.en,
+      transcript: x.transcript,
+      marks: x.marks,
+      outOf: q.marks,
+      hasAudio: Boolean(x.transcript && x.audioPath),
+      points: q.points.map((point) => ({ point, quote: x.covered.find((k) => k.point === point)?.quote ?? null })),
+    }
+  })
+  return {
+    attemptId: a.id,
+    startedAt: a.startedAt,
+    finishedAt: a.finishedAt!,
+    spokenCode: a.spokenCode,
+    hasRecording: Boolean(a.recordingPath),
+    marks: answers.reduce((sum, x) => sum + x.marks, 0),
+    outOf: answers.reduce((sum, x) => sum + x.outOf, 0),
+    flags: a.flags,
+    review: a.review ? withoutReviewer(a.review) : null,
+    answers,
+  }
+}

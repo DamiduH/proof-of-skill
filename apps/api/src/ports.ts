@@ -7,6 +7,8 @@ export interface AuthUser {
   uid: string
   email: string | null
   assessor: boolean
+  /** TVEC officer: checks documents and test results. Separate from assessor, who never sees a NIC. */
+  officer: boolean
 }
 
 export interface AuthService {
@@ -16,6 +18,8 @@ export interface AuthService {
   verifyAppCheck(token: string): Promise<boolean>
   /** Sets or clears app_role=assessor. Keeps other claims. */
   setAssessor(email: string, assessor: boolean): Promise<{ uid: string }>
+  /** Sets or clears tvec_officer=true. Keeps other claims. */
+  setOfficer(email: string, officer: boolean): Promise<{ uid: string }>
 }
 
 export type TakeStatus = 'issued' | 'upload-url-issued' | 'analyzing' | 'done' | 'failed' | 'rejected'

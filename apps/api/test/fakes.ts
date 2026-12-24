@@ -5,11 +5,12 @@ import { createApp } from '../src/app.ts'
 import type { Application, KnowledgeAttempt } from '../src/ports-rpl.ts'
 import type { AuthUser, ClipRecord, Deps, Take } from '../src/ports.ts'
 
-export const WORKER: AuthUser = { uid: 'worker-1', email: 'worker@example.com', assessor: false }
-export const OTHER: AuthUser = { uid: 'worker-2', email: 'other@example.com', assessor: false }
-export const ASSESSOR: AuthUser = { uid: 'assessor-1', email: 'assessor@example.com', assessor: true }
-export const ADMIN: AuthUser = { uid: 'admin-1', email: 'admin@example.com', assessor: false }
-const USERS: Record<string, AuthUser> = { worker: WORKER, other: OTHER, assessor: ASSESSOR, admin: ADMIN }
+export const WORKER: AuthUser = { uid: 'worker-1', email: 'worker@example.com', assessor: false, officer: false }
+export const OTHER: AuthUser = { uid: 'worker-2', email: 'other@example.com', assessor: false, officer: false }
+export const ASSESSOR: AuthUser = { uid: 'assessor-1', email: 'assessor@example.com', assessor: true, officer: false }
+export const ADMIN: AuthUser = { uid: 'admin-1', email: 'admin@example.com', assessor: false, officer: false }
+export const OFFICER: AuthUser = { uid: 'officer-1', email: 'officer@example.com', assessor: false, officer: true }
+const USERS: Record<string, AuthUser> = { worker: WORKER, other: OTHER, assessor: ASSESSOR, admin: ADMIN, officer: OFFICER }
 
 export const sha256 = (b: Uint8Array) => createHash('sha256').update(b).digest('hex')
 
@@ -40,6 +41,12 @@ export function setup(overrides: Partial<Deps['config']> = {}) {
         const u = Object.values(USERS).find((x) => x.email === email)
         if (!u) throw Object.assign(new Error('no user'), { code: 'auth/user-not-found' })
         claims.set(u.uid, assessor)
+        return { uid: u.uid }
+      },
+      async setOfficer(email, officer) {
+        const u = Object.values(USERS).find((x) => x.email === email)
+        if (!u) throw Object.assign(new Error('no user'), { code: 'auth/user-not-found' })
+        claims.set(u.uid, officer)
         return { uid: u.uid }
       },
     },
@@ -114,6 +121,9 @@ export function setup(overrides: Partial<Deps['config']> = {}) {
         applications.set(uid, structuredClone(next))
         return next
       },
+      async listApplications(limit) {
+        return structuredClone([...applications.values()].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, limit))
+      },
       async createAttempt(a) {
         attempts.set(a.id, structuredClone(a))
       },
@@ -132,6 +142,9 @@ export function setup(overrides: Partial<Deps['config']> = {}) {
     privateFiles: {
       async createUploadUrl(path) {
         return `https://private.test/upload/${path}`
+      },
+      async createViewUrl(path, ttl) {
+        return `https://private.test/view/${path}?ttl=${ttl}`
       },
       async download(path) {
         return objects.get(path) ?? null

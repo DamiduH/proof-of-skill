@@ -42,6 +42,18 @@ export async function sendDocument(type, file) {
 
 export const latestResult = async () => (await api('/knowledge/result')).result
 
+/** The TVEC officer's calls. The page takes this as a prop, so /preview can pass sample applications. */
+const forWorker = (uid, path = '') => `/officer/applications/${encodeURIComponent(uid)}${path}`
+export const officerClient = {
+  list: async () => (await api('/officer/applications')).applications,
+  get: (uid) => api(forWorker(uid)),
+  documentUrl: async (uid, type) => (await api(forWorker(uid, `/documents/${type}/view`))).url,
+  recordingUrl: async (uid, id) => (await api(forWorker(uid, `/test/${id}/recording`))).url,
+  answerUrl: async (uid, id, n) => (await api(forWorker(uid, `/test/${id}/answers/${n}`))).url,
+  decideDocument: (uid, type, body) => post(forWorker(uid, `/documents/${type}/decision`), body),
+  decideTest: (uid, id, body) => post(forWorker(uid, `/test/${id}/decision`), body),
+}
+
 /** The knowledge test's calls. The page takes this as a prop, so /preview can pass sample answers. */
 export const testClient = {
   start: () => post('/knowledge/attempts'),

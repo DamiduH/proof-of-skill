@@ -125,6 +125,8 @@ Every screen now uses the system; `legacy.css` is gone. What each one is built f
   `.doc-row` (a label over a camera input), and the Grama Niladhari letter (`Letter.jsx`, `/letter`, prints alone).
 - **Knowledge test** (`KnowledgeTest.jsx`, `/test`). `.kt-page` keeps one `<video>` mounted: `.kt-cam.large` for the face
   check and code, small during questions. One question per screen, one main button, `.kt-clock` for the time left.
+- **TVEC officer** (`Officer.jsx`, `OfficerApplication.jsx`, `/officer`). The assessor desk's `.as-*` layout, plus `.of-*` for the
+  document viewer, the typed details beside it and the marking points. Decisions reach the worker on Your route, Home and `/test`.
 - **Setup** (`Setup.jsx`). Two steps: the work, then the person (only with the API on). Back `.icon-btn` (signs out, returns to Sign in), `.steps`, trade as a read-only
   `.row-item`, language as `.segmented` with native-script labels, years with `inputMode="decimal"`, the
   employer letter as a disabled row marked "Soon", Continue as `.btn.lg.block`.

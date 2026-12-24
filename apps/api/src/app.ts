@@ -13,6 +13,7 @@ import { adminRoutes } from './routes/admin.ts'
 import { applicationRoutes } from './routes/application.ts'
 import { clipRoutes } from './routes/clips.ts'
 import { knowledgeRoutes } from './routes/knowledge.ts'
+import { officerRoutes } from './routes/officer.ts'
 import { takeRoutes } from './routes/takes.ts'
 
 export type AppEnv = { Variables: { user: AuthUser; deps: Deps } }
@@ -58,6 +59,7 @@ export function createApp(deps: Deps, { log = false } = {}) {
   app.route('/v1', clipRoutes)
   app.route('/v1/application', applicationRoutes)
   app.route('/v1/knowledge', knowledgeRoutes)
+  app.route('/v1/officer', officerRoutes)
   app.route('/v1/admin', adminRoutes)
 
   app.notFound((c) => c.json<ApiError>({ error: { code: 'not_found', message: 'No such endpoint.' } }, 404))

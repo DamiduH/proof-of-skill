@@ -20,7 +20,7 @@ import {
 } from '@pos/shared'
 import type { AppEnv } from '../app.ts'
 import { ApiFailure, readBody } from '../lib/errors.ts'
-import type { Application } from '../ports-rpl.ts'
+import type { Application, StoredReview } from '../ports-rpl.ts'
 
 const realDate = (s: string) => {
   const d = new Date(`${s}T00:00:00Z`)
@@ -49,16 +49,28 @@ const Details = z.object({
 })
 const Upload = z.object({ sizeBytes: z.number().int().positive() })
 
-const view = (a: Application | null): ApplicationResponse => {
+/** Everything but the storage paths and who reviewed it. */
+export const applicationView = (a: Application | null): ApplicationResponse => {
   if (!a) return { application: null }
   const { uid: _uid, pending: _pending, updatedAt: _updatedAt, documents, ...details } = a
-  const shown = Object.fromEntries(Object.entries(documents).map(([type, d]) => [type, { uploadedAt: d.uploadedAt }]))
+  const shown = Object.fromEntries(Object.entries(documents).map(([type, d]) => [type, { uploadedAt: d.uploadedAt, ...(d.review ? { review: withoutReviewer(d.review) } : {}) }]))
   return { application: { ...details, documents: shown } }
+}
+
+export function withoutReviewer<T>({ by: _by, ...review }: StoredReview<T>): T {
+  return review as T
+}
+
+/** What an officer compares with the documents. Changing any of it means they have to look again. */
+const CHECKED = ['trade', 'fullName', 'nic', 'birthDate', 'address', 'district', 'workType', 'yearsExperience', 'startYear', 'heldLevel'] as const
+function keepReviews(current: Application | null, body: z.infer<typeof Details>): Application['documents'] {
+  if (!current || CHECKED.every((k) => current[k] === body[k])) return current?.documents ?? {}
+  return Object.fromEntries(Object.entries(current.documents).map(([type, { review: _review, ...d }]) => [type, d]))
 }
 
 export const applicationRoutes = new Hono<AppEnv>()
 
-applicationRoutes.get('/', async (c) => c.json(view(await c.get('deps').rpl.getApplication(c.get('user').uid))))
+applicationRoutes.get('/', async (c) => c.json(applicationView(await c.get('deps').rpl.getApplication(c.get('user').uid))))
 
 applicationRoutes.post('/', async (c) => {
   const { rpl, now } = c.get('deps')
@@ -73,10 +85,10 @@ applicationRoutes.post('/', async (c) => {
     uid,
     route,
     updatedAt: now().toISOString(),
-    documents: current?.documents ?? {},
+    documents: keepReviews(current, body),
     pending: current?.pending ?? {},
   }))
-  return c.json(view(saved))
+  return c.json(applicationView(saved))
 })
 
 applicationRoutes.post('/documents/:type/upload-url', async (c) => {
@@ -115,7 +127,7 @@ applicationRoutes.post('/documents/:type/confirm', async (c) => {
   })
   // The old photo is no longer needed, so don't keep it. The new one is saved even if this fails.
   if (replaced) await privateFiles.remove(replaced).catch((err) => console.error('old document not deleted', err))
-  return c.json(view(saved))
+  return c.json(applicationView(saved))
 })
 
 function documentType(value: string): DocumentType {

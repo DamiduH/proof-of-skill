@@ -1,13 +1,16 @@
 // What the onboarding and knowledge test routes need: their own records, a private file store and
 // Gemini for spoken answers. Kept apart from ports.ts, which covers the filmed clips.
-import type { AnswerResult, ApplicationRequest, DocumentType, Lang, Route, TestFlag } from '@pos/shared'
+import type { AnswerResult, ApplicationRequest, DocumentReview, DocumentType, Lang, Route, TestFlag, TestReview } from '@pos/shared'
+
+/** `by` is the officer's uid, kept for the record and never shown to the worker. */
+export type StoredReview<T> = T & { by: string }
 
 /** applications/{uid}: personal details. Server-only collection. */
 export interface Application extends ApplicationRequest {
   uid: string
   route: Route
   updatedAt: string
-  documents: Partial<Record<DocumentType, { path: string; uploadedAt: string }>>
+  documents: Partial<Record<DocumentType, { path: string; uploadedAt: string; review?: StoredReview<DocumentReview> }>>
   /** Paths handed out for upload and not confirmed yet. */
   pending: Partial<Record<DocumentType, string>>
 }
@@ -36,6 +39,8 @@ export interface KnowledgeAttempt {
   startedAt: string
   finishedAt: string | null
   status: 'open' | 'waiting-for-officer'
+  /** Missing until an officer decides. */
+  review?: StoredReview<TestReview>
   answers: TestAnswer[]
   flags: { type: TestFlag; at: string; seconds?: number }[]
   recordingPath: string | null
@@ -45,6 +50,8 @@ export interface RplStore {
   getApplication(uid: string): Promise<Application | null>
   /** Reads, changes and writes in one transaction. `change` may throw to stop. */
   changeApplication(uid: string, change: (current: Application | null) => Application): Promise<Application>
+  /** Most recently changed first. */
+  listApplications(limit: number): Promise<Application[]>
   createAttempt(attempt: KnowledgeAttempt): Promise<void>
   /** Reads, changes and writes in one transaction. `change` may throw to stop. */
   changeAttempt(id: string, change: (current: KnowledgeAttempt | null) => KnowledgeAttempt): Promise<KnowledgeAttempt>
@@ -52,9 +59,10 @@ export interface RplStore {
   attemptsFor(uid: string): Promise<KnowledgeAttempt[]>
 }
 
-/** Documents and test recordings. No playback URLs here until the officer screen needs them. */
+/** Documents and test recordings. Only an officer gets a view URL (routes/officer.ts). */
 export interface PrivateFiles {
   createUploadUrl(path: string): Promise<string>
+  createViewUrl(path: string, ttlSeconds: number): Promise<string>
   download(path: string): Promise<Uint8Array | null>
   exists(path: string): Promise<boolean>
   remove(path: string): Promise<void>

@@ -88,6 +88,7 @@ export default function Home({ profile, previewClips = null, previewJourney = nu
           <div className="actions">
             {devUploadEnabled() && <Link className="btn secondary sm" to="/demo">Demo</Link>}
             {claims.app_role === 'assessor' && <Link className="btn secondary sm" to="/assessor">Assessor</Link>}
+            {claims.tvec_officer === true && <Link className="btn secondary sm" to="/officer">Officer</Link>}
             <button className="icon-btn" onClick={signOut} aria-label="Sign out"><Icon name="logout" size={20} /></button>
           </div>
         </div>

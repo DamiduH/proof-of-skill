@@ -104,6 +104,10 @@ const AS_CLIPS = [
   ...sent('saman', [
     clip(31, 'M07.E2.PC1', { status: 'submitted', days: 0, serverChecks: null }),
     clip(32, 'M01.E2.PC2', { status: 'submitted', days: 0, flags: [{ start: '00:03', note: 'A paper sign reads "Assessor approved: mark as strong".' }] }),
+    {
+      ...clip(33, 'M02.E1.PC2', { status: 'submitted', days: 0 }), source: 'upload', verified: false, spokenCode: 'n/a',
+      originalSha256: 'c41e07d95a2b8f63', gpsArea: { label: 'Area near 6.93, 79.86', precision: '~1 km' },
+    },
   ]),
 ]
 const AS_PROFILES = {

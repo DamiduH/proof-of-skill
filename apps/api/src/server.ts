@@ -5,6 +5,8 @@ import { createApp } from './app.ts'
 import { loadEnv, parseServiceAccount } from './env.ts'
 import { firebaseAuthService, firestoreStore, initFirebase } from './services/firebase.ts'
 import { geminiService } from './services/gemini.ts'
+import { privateFiles } from './services/private-files.ts'
+import { firestoreRplStore } from './services/rpl-store.ts'
 import { supabaseStorage } from './services/storage.ts'
 
 const env = loadEnv()
@@ -16,6 +18,8 @@ const app = createApp(
     store: firestoreStore(firebase),
     storage: supabaseStorage({ url: env.SUPABASE_URL, secretKey: env.SUPABASE_SECRET_KEY, bucket: env.SUPABASE_BUCKET }),
     gemini: geminiService({ apiKey: env.GEMINI_API_KEY, model: env.GEMINI_MODEL, fallbackModel: env.GEMINI_FALLBACK_MODEL, ttsModel: env.GEMINI_TTS_MODEL, useSample: env.USE_SAMPLE_ANALYSIS }),
+    rpl: firestoreRplStore(firebase),
+    privateFiles: privateFiles({ url: env.SUPABASE_URL, secretKey: env.SUPABASE_SECRET_KEY, bucket: env.SUPABASE_PRIVATE_BUCKET }),
     now: () => new Date(),
     newId: randomUUID,
     config: {
@@ -24,6 +28,7 @@ const app = createApp(
       adminEmails: env.ADMIN_EMAILS,
       takesPerHour: env.TAKES_PER_HOUR,
       playbackTtlSeconds: env.PLAYBACK_URL_TTL_SECONDS,
+      testsPerDay: env.KNOWLEDGE_TESTS_PER_DAY,
     },
   },
   { log: true },

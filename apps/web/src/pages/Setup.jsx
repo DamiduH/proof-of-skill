@@ -1,9 +1,13 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { birthDateFromNic, DISTRICTS, WORK_TYPES } from '@pos/shared'
+import { apiEnabled } from '../lib/api'
 import { signOut, useAuth } from '../lib/auth'
 import { saveProfile } from '../lib/clips'
 import { checklistFor, t, TRADES } from '../lib/checklist'
+import { getApplication, saveApplication } from '../lib/rpl'
 import Icon from '../components/Icon'
+import LoadingScreen from '../components/LoadingScreen'
 import PainStack from '../components/PainStack'
 import TradeSelect from '../components/TradeSelect'
 
@@ -24,93 +28,184 @@ const PAINS = [
   { quote: 'If I knew about RPL, I could have got a certificate with my experience.', who: 'Returned construction worker', fix: 'Your years of work count. bluetick turns them into a portfolio.' },
 ]
 
-// Step 0. The worker picks a trade (Cook or Electrician, NVQ L4); employer letter is captured but the Gemini
-// eligibility check is TODO (Antigravity): photo -> Gemini -> {employer, role, years, eligible}.
+const WORK_LABELS = {
+  'own-account': ['I work for myself', 'No registered business'],
+  'business-owner': ['I own a registered business', null],
+  contract: ['Contract or temporary work', null],
+  employee: ['I have a permanent job', null],
+  returned: ['I came back from work abroad', null],
+}
+const HELD = [[0, 'None'], [2, 'Level 2'], [3, 'Level 3']]
+
+// Join: 1) the work, 2) the person. The server then works out "Your route" (pages/YourRoute.jsx).
+// Personal details go to the API only. Without the API (browser-only mode) there is no safe place
+// for them, so step 2 is left out.
 // `preview` (dev-only /preview/setup): validation runs, nothing is saved.
-export default function Setup({ onSaved, preview = false }) {
+export default function Setup({ profile = null, onSaved, preview = false }) {
   const { user } = useAuth()
   const nav = useNavigate()
-  const [language, setLanguage] = useState('si')
-  const [trade, setTrade] = useState(TRADES[0].id)
+  const askDetails = apiEnabled || Boolean(preview)
+  const [loading, setLoading] = useState(askDetails && !preview && Boolean(profile))
+  const [step, setStep] = useState(preview?.step || 1)
+  const [language, setLanguage] = useState(profile?.language || 'si')
+  const [trade, setTrade] = useState(profile?.trade || TRADES[0].id)
+  const [years, setYears] = useState(profile?.yearsExperience ? String(profile.yearsExperience) : '')
+  const [workType, setWorkType] = useState('')
+  const [heldLevel, setHeldLevel] = useState(0)
+  const [person, setPerson] = useState({ fullName: profile?.name || user?.displayName || '', nic: '', birthDate: '', address: '', district: '' })
   const checklist = checklistFor(trade)
   const role = t(checklist.trade.name, 'en').split(' (')[0].toLowerCase()
   const aRole = `${/^[aeiou]/.test(role) ? 'an' : 'a'} ${role}`
-  const [years, setYears] = useState('')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
+  const [bad, setBad] = useState('') // the field the error is about
   const yearsRef = useRef(null)
 
+  // Coming back to change something: start from what was saved.
+  useEffect(() => {
+    if (!loading) return
+    getApplication()
+      .then((a) => {
+        if (!a) return
+        setLanguage(a.language)
+        setTrade(a.trade)
+        setYears(String(a.yearsExperience))
+        setWorkType(a.workType)
+        setHeldLevel(a.heldLevel)
+        setPerson({ fullName: a.fullName, nic: a.nic, birthDate: a.birthDate, address: a.address, district: a.district })
+      })
+      .catch(() => setError('We could not load your saved details. You can fill them in again.'))
+      .finally(() => setLoading(false))
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (loading) return <LoadingScreen />
+
   const yearsNum = Number(years) || 0
-  const yearsMissing = Boolean(error) && !years.trim()
+  const yearsMissing = bad === 'years'
+
+  function clearError() {
+    setError('')
+    setBad('')
+  }
+  function fail(field, message) {
+    setBad(field)
+    setError(message)
+    if (field === 'years') yearsRef.current?.focus()
+    else document.getElementById(field)?.focus()
+  }
 
   function bump(delta) {
     const next = Math.min(MAX_YEARS, Math.max(0, Math.floor(yearsNum) + delta))
     setYears(String(next))
-    if (error) setError('')
+    clearError()
   }
 
-  async function save(e) {
+  function setField(name, value) {
+    clearError()
+    // The NIC number already holds the birth date, so fill it in; the worker can still change it.
+    const born = name === 'nic' ? birthDateFromNic(value) : null
+    setPerson((p) => ({ ...p, [name]: value, ...(born ? { birthDate: born } : {}) }))
+  }
+
+  function next(e) {
     e.preventDefault()
-    if (!years.trim()) {
-      setError(`Enter how many years you have worked as ${aRole}.`)
-      yearsRef.current?.focus()
+    if (step === 1) {
+      if (!years.trim()) return fail('years', `Enter how many years you have worked as ${aRole}.`)
+      if (askDetails && !workType) return fail('work-type', 'Choose how you work now.')
+      if (!askDetails) return save()
+      clearError()
+      setStep(2)
+      window.scrollTo(0, 0)
       return
     }
+    if (person.fullName.trim().length < 2) return fail('fullName', 'Enter your full name, as on your NIC.')
+    if (!birthDateFromNic(person.nic)) return fail('nic', 'Check your NIC number. It has 12 digits, or 9 digits and a V or X.')
+    if (!person.birthDate) return fail('birthDate', 'Enter your date of birth.')
+    if (person.address.trim().length < 5) return fail('address', 'Enter your home address.')
+    if (!person.district) return fail('district', 'Choose your district.')
+    save()
+  }
+
+  async function save() {
     if (preview) return
     setSaving(true)
-    setError('')
+    clearError()
     try {
-      const profile = await saveProfile(user.uid, {
-        name: user.displayName || '',
+      if (askDetails) {
+        await saveApplication({
+          language, trade, workType, heldLevel, ...person,
+          yearsExperience: yearsNum,
+          startYear: new Date().getFullYear() - Math.round(yearsNum),
+        })
+      }
+      const saved = await saveProfile(user.uid, {
+        name: askDetails ? person.fullName.trim() : user.displayName || '',
         trade: checklist.trade.id,
         level: checklist.trade.nvq_level,
         language,
         yearsExperience: yearsNum,
-        eligibility: { status: 'unchecked', method: 'employer-letter' },
       })
-      onSaved?.(profile)
-      nav('/')
+      onSaved?.(saved)
+      nav(askDetails ? '/route' : '/')
     } catch (err) {
       setError(err.message || String(err))
       setSaving(false)
     }
   }
 
+  function back() {
+    if (step === 2) {
+      clearError()
+      setStep(1)
+      return
+    }
+    if (profile) return nav('/')
+    // Back to Sign in: nothing is saved yet, so signing out is the way back
+    // (e.g. the worker picked the wrong Google account).
+    nav('/', { replace: true })
+    signOut()
+  }
+
+  const field = (name, label, props, hint) => (
+    <div className="field">
+      <label className="section-label" htmlFor={name}>{label}</label>
+      <input id={name} className="input" value={person[name]} aria-invalid={bad === name} aria-describedby={hint ? `${name}-hint` : undefined} onChange={(e) => setField(name, e.target.value)} {...props} />
+      {hint && <span id={`${name}-hint`} className="hint">{hint}</span>}
+    </div>
+  )
+
   return (
     <div className="wash setup-split">
       {/* Desktop only (hidden on phones by CSS): what happens after this form. */}
       <aside className="setup-aside">
-        <h2>Your NVQ evidence in three steps</h2>
+        <h2>Your NVQ, step by step</h2>
         <ol className="setup-steps">
-          <li className="is-current"><b>Tell us about your work</b><span>Language, trade and years. About a minute.</span></li>
-          <li><b>Film each task</b><span>Short clips on your phone, checked against the NVQ list.</span></li>
-          <li><b>Share with your assessor</b><span>Your portfolio goes to the NVQ assessor, who makes the decision.</span></li>
+          <li className="is-current"><b>Join</b><span>Your work and details. We show your level and the documents you need.</span></li>
+          <li><b>Knowledge test</b><span>Hear each question and answer by speaking.</span></li>
+          <li><b>Show your skills</b><span>Film short clips of your work for the NVQ assessor.</span></li>
         </ol>
         <PainStack items={PAINS} />
       </aside>
       <main className="page form-page">
-        <form className="cascade" onSubmit={save} noValidate>
+        <form className="cascade" onSubmit={next} noValidate key={step}>
           <div className="topnav">
-            {/* Back to Sign in: nothing is saved yet, so signing out is the way back
-                (e.g. the worker picked the wrong Google account). */}
-            <button
-              type="button"
-              className="icon-btn"
-              onClick={() => { nav('/', { replace: true }); signOut() }}
-              aria-label="Back to sign in"
-            >
+            <button type="button" className="icon-btn" onClick={back} aria-label={step === 2 ? 'Back to your work' : profile ? 'Back to home' : 'Back to sign in'}>
               <Icon name="chevron-left" />
             </button>
+            {askDetails && <span className="rec-code">{step} of 2</span>}
           </div>
 
           <header style={{ marginTop: 'var(--space-8)' }}>
             <h1 className="page-title">
-              About <span className="accent">your work</span>
+              About <span className="accent">{step === 1 ? 'your work' : 'you'}</span>
             </h1>
-            <p className="page-lead">This takes a minute. You can film your first clip right after.</p>
+            <p className="page-lead">
+              {step === 1 ? 'We use this to find your NVQ level.' : 'Your application needs these. Write them as they are on your NIC.'}
+            </p>
           </header>
 
           <div className="stack-lg" style={{ marginTop: 'var(--space-10)' }}>
+            {step === 1 && <>
             <section>
               <span className="section-label" id="lang-label">Language</span>
               <div className="choices" role="group" aria-labelledby="lang-label">
@@ -149,8 +244,8 @@ export default function Setup({ onSaved, preview = false }) {
                     placeholder="0"
                     value={years}
                     aria-invalid={yearsMissing}
-                    aria-describedby="years-hint"
-                    onChange={(e) => { setYears(e.target.value); if (error) setError('') }}
+                    aria-describedby={askDetails ? undefined : 'years-hint'}
+                    onChange={(e) => { setYears(e.target.value); clearError() }}
                     required
                   />
                   <span className="unit" aria-hidden="true">{yearsNum === 1 ? 'year' : 'years'}</span>
@@ -159,22 +254,61 @@ export default function Setup({ onSaved, preview = false }) {
                   <Icon name="plus" size={26} />
                 </button>
               </div>
-              <p id="years-hint" className="form-hint">
-                For Level 4 you must be working as {aRole} now, with 4 years of direct experience (or 2 years after Level 2 or 3).
-              </p>
+              {!askDetails && (
+                <p id="years-hint" className="form-hint">
+                  For Level 4 you must be working as {aRole} now, with 4 years of direct experience (or 2 years after Level 2 or 3).
+                </p>
+              )}
             </section>
 
-            <section>
-              <span className="section-label">Employer letter</span>
-              <div className="row-item is-disabled">
-                <span className="icon-tile neutral"><Icon name="camera" /></span>
-                <span className="body">
-                  <span className="title">Photograph your letter</span>
-                  <span className="meta">A letter from your employer. You can skip this for now.</span>
-                </span>
-                <span className="pill pill-neutral no-dot">Soon</span>
-              </div>
-            </section>
+            {askDetails && <>
+              <section>
+                <span className="section-label" id="work-label">How do you work now?</span>
+                <div className="rows" role="group" aria-labelledby="work-label" id="work-type" tabIndex={-1}>
+                  {WORK_TYPES.map((id) => (
+                    <button key={id} type="button" className="row-item choice-row" aria-pressed={workType === id} onClick={() => { setWorkType(id); clearError() }}>
+                      <span className="body">
+                        <span className="title">{WORK_LABELS[id][0]}</span>
+                        {WORK_LABELS[id][1] && <span className="meta">{WORK_LABELS[id][1]}</span>}
+                      </span>
+                      <span className="tick" aria-hidden="true">{workType === id && <Icon name="check" size={18} />}</span>
+                    </button>
+                  ))}
+                </div>
+              </section>
+
+              <section>
+                <span className="section-label" id="held-label">NVQ certificate you already have</span>
+                <div className="choices" role="group" aria-labelledby="held-label">
+                  {HELD.map(([level, label]) => (
+                    <button key={level} type="button" className="choice" aria-pressed={heldLevel === level} onClick={() => setHeldLevel(level)}>
+                      <span className="native">{label}</span>
+                    </button>
+                  ))}
+                </div>
+              </section>
+            </>}
+            </>}
+
+            {step === 2 && (
+              <section>
+                {field('fullName', 'Full name', { autoComplete: 'name', maxLength: 120 })}
+                {field('nic', 'NIC number', { autoComplete: 'off', autoCapitalize: 'characters', maxLength: 14 })}
+                {field('birthDate', 'Date of birth', { type: 'date' }, birthDateFromNic(person.nic) ? 'Filled in from your NIC number. Change it if it is wrong.' : undefined)}
+                {field('address', 'Home address', { autoComplete: 'street-address', maxLength: 300 })}
+                <div className="field">
+                  <label className="section-label" htmlFor="district">District</label>
+                  <select id="district" className="select" value={person.district} aria-invalid={bad === 'district'} onChange={(e) => setField('district', e.target.value)}>
+                    <option value="" disabled>Choose</option>
+                    {DISTRICTS.map((d) => <option key={d}>{d}</option>)}
+                  </select>
+                </div>
+                <div className="rec-proof">
+                  <span className="ic"><Icon name="shield" size={18} /></span>
+                  <span><b>Kept private.</b> Your details are stored for your NVQ application and are never sent to AI.</span>
+                </div>
+              </section>
+            )}
 
             {error && (
               <div className="banner danger" role="alert" aria-live="polite">
@@ -187,7 +321,7 @@ export default function Setup({ onSaved, preview = false }) {
           <div className="sticky-cta">
             <button className="btn dark block cta" disabled={saving}>
               {saving && <span className="spinner" aria-hidden="true" />}
-              {saving ? 'Saving…' : 'Save and see my tasks'}
+              {saving ? 'Saving…' : !askDetails ? 'Save and see my tasks' : step === 1 ? 'Next' : 'Show my route'}
               {!saving && <Icon name="chevron-right" size={22} />}
             </button>
           </div>

@@ -1,5 +1,6 @@
 // What the routes need from the outside world. src/services/ implements these with
 // Firebase Admin, Supabase and Gemini; the tests pass in-memory fakes (test/fakes.ts).
+import type { PrivateFiles, RplStore, TestMarker } from './ports-rpl.ts'
 import type { Analysis, Criterion, GpsArea, Lang, ServerChecks } from '@pos/shared'
 
 export interface AuthUser {
@@ -103,7 +104,9 @@ export interface Deps {
   auth: AuthService
   store: Store
   storage: ClipStorage
-  gemini: GeminiService
+  gemini: GeminiService & TestMarker
+  rpl: RplStore
+  privateFiles: PrivateFiles
   now: () => Date
   newId: () => string
   config: {
@@ -112,5 +115,6 @@ export interface Deps {
     adminEmails: string[]
     takesPerHour: number
     playbackTtlSeconds: number
+    testsPerDay: number
   }
 }

@@ -15,3 +15,18 @@ export const extFor = (type: string | null | undefined): string => {
   const m = baseMime(type)
   return m === 'video/mp4' ? 'mp4' : m === 'video/quicktime' ? 'mov' : 'webm'
 }
+
+// The spoken knowledge test.
+export const TEST_QUESTIONS = 5
+/** From opening a question to the last moment an answer is accepted. Includes hearing the question. */
+export const QUESTION_SECONDS = 120
+/** Extra time to record an answer once more after seeing it written down. */
+export const RETAKE_SECONDS = 75
+export const MAX_ANSWER_SECONDS = 60
+/** Recordings allowed per question: the first, and one more if it was written down wrongly. */
+export const ANSWER_TAKES = 2
+export const AUDIO_MIME_TYPES = ['audio/webm', 'audio/mp4'] as const
+export const MAX_AUDIO_BYTES = 2 * 1024 * 1024
+/** The private bucket's cap (Supabase free plan). */
+export const MAX_TEST_RECORDING_BYTES = 50 * 1024 * 1024
+export const MAX_DOCUMENT_BYTES = 5 * 1024 * 1024

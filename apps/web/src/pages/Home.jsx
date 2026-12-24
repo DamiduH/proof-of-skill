@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { apiEnabled } from '../lib/api'
 import { useAuth, signOut } from '../lib/auth'
 import { myClips, submitAll } from '../lib/clips'
 import { criterionStatus, nextCriterion, totals } from '../lib/coverage'
@@ -9,6 +10,7 @@ import { itemDecision, openRetakes, RETAKE_UI, retakeHeading, reviewItems, rollu
 import ArcGauge from '../components/ArcGauge'
 import CoverageMeter from '../components/CoverageMeter'
 import Icon from '../components/Icon'
+import Journey from '../components/Journey'
 import LoadingScreen from '../components/LoadingScreen'
 import StatusPill from '../components/StatusPill'
 
@@ -26,7 +28,7 @@ function ago(ts) {
   return `${Math.round(hr / 24)}d ago`
 }
 
-export default function Home({ profile, previewClips = null }) {
+export default function Home({ profile, previewClips = null, previewJourney = null }) {
   const { user, claims } = useAuth()
   const [clips, setClips] = useState(previewClips)
   const [error, setError] = useState('')
@@ -89,6 +91,10 @@ export default function Home({ profile, previewClips = null }) {
             <button className="icon-btn" onClick={signOut} aria-label="Sign out"><Icon name="logout" size={20} /></button>
           </div>
         </div>
+
+        {(previewJourney || (apiEnabled && !previewClips)) && (
+          <Journey skillsDone={sum.covered === sum.total} preview={previewJourney} />
+        )}
 
         {/* Desktop: the gauge beside the next task and tiles, then the lists full width (see the CSS).
             The wrappers are display: contents, so on phones the single column is unchanged. */}

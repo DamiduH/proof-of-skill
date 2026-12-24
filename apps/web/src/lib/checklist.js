@@ -11,7 +11,6 @@ export let activeTrade = DEFAULT_TRADE
 export let checklist = checklistFor(DEFAULT_TRADE)
 export let criteria = criteriaFor(DEFAULT_TRADE)
 export let filmable = criteria.filter((c) => c.filmable)
-export let knowledgeQuestions = checklist.knowledge_check?.questions || []
 
 /** Switch the trade the screens show. Unknown or empty ids fall back to Cook. Cheap to call on every render. */
 export function setActiveTrade(tradeId) {
@@ -21,7 +20,6 @@ export function setActiveTrade(tradeId) {
   checklist = next
   criteria = criteriaFor(activeTrade)
   filmable = criteria.filter((c) => c.filmable)
-  knowledgeQuestions = checklist.knowledge_check?.questions || []
 }
 
 export const findUnit = (id) => TRADES.flatMap((tr) => checklistFor(tr.id).units).find((u) => u.id === id)

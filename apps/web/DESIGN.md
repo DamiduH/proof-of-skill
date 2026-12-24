@@ -121,10 +121,14 @@ Every screen now uses the system; `legacy.css` is gone. What each one is built f
 
 - **Sign in** (`SignIn.jsx`). `.screen` on `.glow`: brandmark, headline, the tagline in Sinhala and Tamil
   with `lang`, and `.btn.dark.lg.block` pinned at the bottom. Workers and assessors use the same screen.
-- **Setup** (`Setup.jsx`). Back `.icon-btn` (signs out, returns to Sign in), `.steps`, trade as a read-only
+- **Your route** (`YourRoute.jsx`, `/route`). The end of Join: `.route-card` with the level and why, documents as
+  `.doc-row` (a label over a camera input), and the Grama Niladhari letter (`Letter.jsx`, `/letter`, prints alone).
+- **Knowledge test** (`KnowledgeTest.jsx`, `/test`). `.kt-page` keeps one `<video>` mounted: `.kt-cam.large` for the face
+  check and code, small during questions. One question per screen, one main button, `.kt-clock` for the time left.
+- **Setup** (`Setup.jsx`). Two steps: the work, then the person (only with the API on). Back `.icon-btn` (signs out, returns to Sign in), `.steps`, trade as a read-only
   `.row-item`, language as `.segmented` with native-script labels, years with `inputMode="decimal"`, the
   employer letter as a disabled row marked "Soon", Continue as `.btn.lg.block`.
-- **Home** (`Home.jsx`, `CoverageMeter.jsx`). `.hero` with the trade, an Assessor button for assessors,
+- **Home** (`Home.jsx`, `Journey.jsx`, `CoverageMeter.jsx`). `.journey` at the top shows the five RPL steps and the next thing to do. `.hero` with the trade, an Assessor button for assessors,
   sign out and a `.ring`; `.sheet-over` with re-take `.banner.warning`s first, then the next-clip
   `.action-tile`, then units as expandable rows with a `.meter`, then clips and "Send to assessor". The
   `.tabbar` (Home · Film · Portfolio) appears on Home only.

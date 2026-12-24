@@ -72,7 +72,7 @@ trust to a place the worker doesn't control:
 | Time | Firestore server time on save | server time at code issue and at the check |
 | Gemini key | key in the browser bundle | server-held AI Studio key, never shipped to phones |
 | Upload | phone writes to Supabase with its Firebase token | one-time signed URL for one path; can't overwrite |
-| Playback | Supabase RLS on a custom claim | API checks owner or assessor, then signs a short-lived URL |
+| Playback | Supabase RLS on a custom claim | API checks owner or assessor, then signs a URL that works for 5 minutes; the assessor page renews it |
 | Assessors | local script sets a claim | `POST /v1/admin/assessors`, for `ADMIN_EMAILS` only |
 
 Clips saved through the API carry `serverVerified` and `serverChecks`. Firestore rules stop a browser

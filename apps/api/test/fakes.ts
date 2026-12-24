@@ -102,7 +102,7 @@ export function setup(overrides: Partial<Deps['config']> = {}) {
       appCheckEnforce: false,
       adminEmails: ['admin@example.com'],
       takesPerHour: 5,
-      playbackTtlSeconds: 600,
+      playbackTtlSeconds: 300,
       ...overrides,
     },
   }

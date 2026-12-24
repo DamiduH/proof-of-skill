@@ -214,12 +214,13 @@ live app sends tokens locks everyone out.
 2. **Register the app.** Firebase console → Security → App Check → Apps → the web app → reCAPTCHA → paste the key.
    Set the token lifetime to **1 day**: each new token uses one of the 10,000 free checks a month, and when they
    run out nobody gets a token until the next month.
-3. **Send tokens.** Set `VITE_RECAPTCHA_SITE_KEY` and deploy the web app. Nothing is refused yet.
+3. **Send tokens.** Put the key in `apps/web/.env.production` as `VITE_RECAPTCHA_SITE_KEY` and deploy the web app. It is
+   public, so it can be committed. Nothing is refused yet.
 4. **Check.** Use the live app: calls to the API should carry an `X-Firebase-AppCheck` header (browser dev tools →
    Network), and App Check → APIs should show Firestore requests as verified.
 5. **Enforce on the API.** Set `APP_CHECK_ENFORCE` to `"true"` in `render.yaml`.
 6. **Enforce on Firestore.** App Check → APIs → Cloud Firestore → Enforce. The browser reads Firestore directly, so
-   the API setting doesn't cover it. After this, local dev also needs `VITE_RECAPTCHA_SITE_KEY` and a debug token:
+   the API setting doesn't cover it. After this, local dev also needs `VITE_RECAPTCHA_SITE_KEY` in `apps/web/.env.local` and a debug token:
    copy the one the browser console prints and add it under App Check → Apps → Manage debug tokens.
 
 To undo, reverse steps 5 and 6.

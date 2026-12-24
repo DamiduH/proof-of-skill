@@ -1,12 +1,13 @@
 // Firestore records for onboarding and the knowledge test. Times are stored as ISO strings.
 import type { App } from 'firebase-admin/app'
 import { getFirestore } from 'firebase-admin/firestore'
-import type { Application, KnowledgeAttempt, RplStore } from '../ports-rpl.ts'
+import type { Application, FinalAssessment, KnowledgeAttempt, RplStore } from '../ports-rpl.ts'
 
 export function firestoreRplStore(app: App): RplStore {
   const db = getFirestore(app)
   const applications = db.collection('applications')
   const attempts = db.collection('knowledgeAttempts')
+  const finals = db.collection('finals')
 
   async function change<T extends object>(ref: FirebaseFirestore.DocumentReference, fn: (current: T | null) => T): Promise<T> {
     return db.runTransaction(async (tx) => {
@@ -37,6 +38,24 @@ export function firestoreRplStore(app: App): RplStore {
     async attemptsFor(uid) {
       // One worker has a handful, so the caller filters by date and no composite index is needed.
       return (await attempts.where('uid', '==', uid).get()).docs.map((d) => d.data() as KnowledgeAttempt)
+    },
+    async createFinal(final) {
+      await finals.doc(final.id).create(final)
+    },
+    changeFinal: (id, fn) => change<FinalAssessment>(finals.doc(id), fn),
+    async getFinal(id) {
+      const snap = await finals.doc(id).get()
+      return snap.exists ? (snap.data() as FinalAssessment) : null
+    },
+    async finalsFor(uid) {
+      return (await finals.where('uid', '==', uid).get()).docs.map((d) => d.data() as FinalAssessment)
+    },
+    async listFinals(limit) {
+      return (await finals.orderBy('slot', 'desc').limit(limit).get()).docs.map((d) => d.data() as FinalAssessment)
+    },
+    async finalByCertificate(code) {
+      const snap = await finals.where('certificate.code', '==', code).limit(1).get()
+      return snap.empty ? null : (snap.docs[0]!.data() as FinalAssessment)
     },
   }
 }

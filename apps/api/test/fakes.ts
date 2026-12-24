@@ -2,15 +2,17 @@
 import { createHash } from 'node:crypto'
 import { normaliseAnalysis, sampleAnalysis } from '@pos/shared'
 import { createApp } from '../src/app.ts'
-import type { Application, KnowledgeAttempt } from '../src/ports-rpl.ts'
+import type { Application, FinalAssessment, KnowledgeAttempt } from '../src/ports-rpl.ts'
 import type { AuthUser, ClipRecord, Deps, Take } from '../src/ports.ts'
 
 export const WORKER: AuthUser = { uid: 'worker-1', email: 'worker@example.com', assessor: false, officer: false }
 export const OTHER: AuthUser = { uid: 'worker-2', email: 'other@example.com', assessor: false, officer: false }
 export const ASSESSOR: AuthUser = { uid: 'assessor-1', email: 'assessor@example.com', assessor: true, officer: false }
 export const ADMIN: AuthUser = { uid: 'admin-1', email: 'admin@example.com', assessor: false, officer: false }
+export const ASSESSOR2: AuthUser = { uid: 'assessor-2', email: 'assessor2@example.com', assessor: true, officer: false }
+export const ASSESSOR3: AuthUser = { uid: 'assessor-3', email: 'assessor3@example.com', assessor: true, officer: false }
 export const OFFICER: AuthUser = { uid: 'officer-1', email: 'officer@example.com', assessor: false, officer: true }
-const USERS: Record<string, AuthUser> = { worker: WORKER, other: OTHER, assessor: ASSESSOR, admin: ADMIN, officer: OFFICER }
+const USERS: Record<string, AuthUser> = { worker: WORKER, other: OTHER, assessor: ASSESSOR, admin: ADMIN, officer: OFFICER, assessor2: ASSESSOR2, assessor3: ASSESSOR3 }
 
 export const sha256 = (b: Uint8Array) => createHash('sha256').update(b).digest('hex')
 
@@ -24,6 +26,7 @@ export function setup(overrides: Partial<Deps['config']> = {}) {
   const geminiCalls: unknown[] = []
   const applications = new Map<string, Application>()
   const attempts = new Map<string, KnowledgeAttempt>()
+  const finals = new Map<string, FinalAssessment>()
   // Tests set these to control what Gemini "hears" and how it marks.
   const voice = { transcript: 'switch off the main switch first', mark: null as null | (() => unknown) }
 
@@ -138,6 +141,27 @@ export function setup(overrides: Partial<Deps['config']> = {}) {
       async attemptsFor(uid) {
         return structuredClone([...attempts.values()].filter((a) => a.uid === uid))
       },
+      async createFinal(f) {
+        if (finals.has(f.id)) throw new Error('already exists')
+        finals.set(f.id, structuredClone(f))
+      },
+      async changeFinal(id, change) {
+        const next = change(structuredClone(finals.get(id) ?? null))
+        finals.set(id, structuredClone(next))
+        return next
+      },
+      async getFinal(id) {
+        return structuredClone(finals.get(id) ?? null)
+      },
+      async finalsFor(uid) {
+        return structuredClone([...finals.values()].filter((f) => f.uid === uid))
+      },
+      async listFinals(limit) {
+        return structuredClone([...finals.values()].sort((a, b) => b.slot.localeCompare(a.slot)).slice(0, limit))
+      },
+      async finalByCertificate(code) {
+        return structuredClone([...finals.values()].find((f) => f.certificate?.code === code) ?? null)
+      },
     },
     privateFiles: {
       async createUploadUrl(path) {
@@ -194,6 +218,7 @@ export function setup(overrides: Partial<Deps['config']> = {}) {
     geminiCalls,
     applications,
     attempts,
+    finals,
     voice,
     advance(seconds: number) {
       clock = new Date(clock.getTime() + seconds * 1000)

@@ -20,6 +20,7 @@ npm workspaces monorepo. Read README.md → Architecture first.
 - `@pos/shared/knowledge` (questions and marking points) is server only. Never import it from `apps/web` or re-export it from `index.ts`.
 - Only accounts with the `tvec_officer` claim can open documents and test recordings (`routes/officer.ts`). Assessors can't. What an officer sends back is a fixed, translated sentence from `packages/shared/src/officer.ts`, so no note about a person goes to Gemini.
 - The app never says a knowledge test is passed or failed: it shows marks, and an official decides. Keep the "Simulation" labels.
+- Final assessment: two assessors mark separately and the API hides each sheet until both are sent. They see only the face an officer cropped from the NIC, never the card, number, birth date or address. The certificate stays marked "Sample", with no TVEC logo.
 - NVQ level and document rules live in `packages/shared/src/route.ts` with the TVEC circular each one comes from.
 - New API routes get a test in `apps/api/test` using the fakes in `test/fakes.ts`.
 - Never weaken integrity: uploads (Record screen) always "Uploaded: not verified", hash wording "unchanged since recorded in the app", coarse location only, `serverVerified`/`serverChecks` written by the API only (Firestore rules enforce it).

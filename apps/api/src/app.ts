@@ -12,6 +12,7 @@ import type { AuthUser, Deps } from './ports.ts'
 import { adminRoutes } from './routes/admin.ts'
 import { applicationRoutes } from './routes/application.ts'
 import { clipRoutes } from './routes/clips.ts'
+import { finalRoutes, finalsRoutes, portfolioRoutes, publicRoutes } from './routes/final.ts'
 import { knowledgeRoutes } from './routes/knowledge.ts'
 import { officerRoutes } from './routes/officer.ts'
 import { takeRoutes } from './routes/takes.ts'
@@ -38,6 +39,13 @@ export function createApp(deps: Deps, { log = false } = {}) {
   // Health check: Render's probe, and the web app's warm-up ping when it opens.
   app.get('/healthz', (c) => c.json({ ok: true, time: deps.now().toISOString() }))
 
+  // The certificate check behind a QR code. No sign-in.
+  app.use('/public/*', async (c, next) => {
+    c.set('deps', deps)
+    await next()
+  })
+  app.route('/public', publicRoutes)
+
   // Everything under /v1 needs a Firebase ID token, and an App Check token when enforced.
   app.use('/v1/*', async (c, next) => {
     c.set('deps', deps)
@@ -60,6 +68,9 @@ export function createApp(deps: Deps, { log = false } = {}) {
   app.route('/v1/application', applicationRoutes)
   app.route('/v1/knowledge', knowledgeRoutes)
   app.route('/v1/officer', officerRoutes)
+  app.route('/v1/final', finalRoutes)
+  app.route('/v1/finals', finalsRoutes)
+  app.route('/v1/portfolios', portfolioRoutes)
   app.route('/v1/admin', adminRoutes)
 
   app.notFound((c) => c.json<ApiError>({ error: { code: 'not_found', message: 'No such endpoint.' } }, 404))

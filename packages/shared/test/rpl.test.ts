@@ -114,3 +114,11 @@ describe('marking', () => {
     assert.equal(p.match(/<\/answer>/g)!.length, 1)
   })
 })
+
+test('final assessment times are weekdays at 9, 11 and 2 in Sri Lanka', async () => {
+  const { finalSlots } = await import('../src/final.ts')
+  // Friday 1 am in Sri Lanka, still Thursday in UTC.
+  const slots = finalSlots(new Date('2026-12-10T19:30:00Z'))
+  assert.equal(slots.length, 15)
+  assert.deepEqual(slots.slice(0, 3), ['2026-12-14T03:30:00.000Z', '2026-12-14T05:30:00.000Z', '2026-12-14T08:30:00.000Z'])
+})

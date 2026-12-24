@@ -126,6 +126,7 @@ Every screen now uses the system; `legacy.css` is gone. What each one is built f
 - **Knowledge test** (`KnowledgeTest.jsx`, `/test`). `.kt-page` keeps one `<video>` mounted: `.kt-cam.large` for the face
   check and code, small during questions. One question per screen, one main button, `.kt-clock` for the time left.
 - **TVEC officer** (`Officer.jsx`, `OfficerApplication.jsx`, `/officer`). The assessor desk's `.as-*` layout, plus `.of-*` for the
+- **Final assessment** (`Final.jsx` for the worker; `Finals.jsx`, `FinalMarking.jsx` for assessors). Reuses the route page and the `.as-*` desk; `.fa-*` holds the few extras and `.fc-*` the officer's face crop. **Certificate** (`Certificate.jsx`, `/check/:code`, no sign-in) reuses `.letter`, so it prints alone, plus `.cert-*`.
   document viewer, the typed details beside it and the marking points. Decisions reach the worker on Your route, Home and `/test`.
 - **Setup** (`Setup.jsx`). Two steps: the work, then the person (only with the API on). Back `.icon-btn` (signs out, returns to Sign in), `.steps`, trade as a read-only
   `.row-item`, language as `.segmented` with native-script labels, years with `inputMode="decimal"`, the

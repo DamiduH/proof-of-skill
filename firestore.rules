@@ -49,5 +49,9 @@ service cloud.firestore {
     match /knowledgeAttempts/{attemptId} {
       allow read, write: if false;
     }
+    // Final assessments: marks, results and certificates.
+    match /finals/{finalId} {
+      allow read, write: if false;
+    }
   }
 }

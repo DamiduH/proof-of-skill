@@ -52,7 +52,7 @@ const Upload = z.object({ sizeBytes: z.number().int().positive() })
 /** Everything but the storage paths and who reviewed it. */
 export const applicationView = (a: Application | null): ApplicationResponse => {
   if (!a) return { application: null }
-  const { uid: _uid, pending: _pending, updatedAt: _updatedAt, documents, ...details } = a
+  const { uid: _uid, pending: _pending, updatedAt: _updatedAt, portfolio: _portfolio, face: _face, pendingFace: _pendingFace, documents, ...details } = a
   const shown = Object.fromEntries(Object.entries(documents).map(([type, d]) => [type, { uploadedAt: d.uploadedAt, ...(d.review ? { review: withoutReviewer(d.review) } : {}) }]))
   return { application: { ...details, documents: shown } }
 }
@@ -86,6 +86,8 @@ applicationRoutes.post('/', async (c) => {
     route,
     updatedAt: now().toISOString(),
     documents: keepReviews(current, body),
+    ...(current?.portfolio ? { portfolio: current.portfolio } : {}),
+    ...(current?.face ? { face: current.face } : {}),
     pending: current?.pending ?? {},
   }))
   return c.json(applicationView(saved))
@@ -117,16 +119,20 @@ applicationRoutes.post('/documents/:type/confirm', async (c) => {
     throw new ApiFailure(415, 'unsupported_type', 'This is not a photo we can keep. Please take it again in the app.')
   }
 
-  let replaced: string | undefined
+  let replaced: (string | undefined)[] = []
   const saved = await rpl.changeApplication(uid, (current) => {
     const a = joined(current)
     if (a.pending[type] !== path) throw new ApiFailure(409, 'photo_replaced', 'A newer photo was sent. Please try again.')
-    replaced = a.documents[type]?.path
+    replaced = [a.documents[type]?.path]
     const { [type]: _done, ...pending } = a.pending
-    return { ...a, pending, documents: { ...a.documents, [type]: { path, uploadedAt: now().toISOString() } } }
+    const { face, pendingFace, ...rest } = a
+    // A face cropped from the old NIC photo goes with it.
+    if (type === 'nic') replaced.push(face?.path)
+    const kept = type === 'nic' ? rest : { ...rest, ...(face ? { face } : {}), ...(pendingFace ? { pendingFace } : {}) }
+    return { ...kept, pending, documents: { ...a.documents, [type]: { path, uploadedAt: now().toISOString() } } }
   })
   // The old photo is no longer needed, so don't keep it. The new one is saved even if this fails.
-  if (replaced) await privateFiles.remove(replaced).catch((err) => console.error('old document not deleted', err))
+  for (const old of replaced) if (old) await privateFiles.remove(old).catch((err) => console.error('old document not deleted', err))
   return c.json(applicationView(saved))
 })
 
@@ -142,7 +148,7 @@ function joined(a: Application | null): Application {
 }
 
 /** A JPEG with no EXIF block, which could hold the place it was taken. The app strips it; this makes sure. */
-function isPlainJpeg(bytes: Uint8Array): boolean {
+export function isPlainJpeg(bytes: Uint8Array): boolean {
   if (bytes.byteLength > MAX_DOCUMENT_BYTES || bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes[2] !== 0xff) return false
   return !Buffer.from(bytes.buffer, bytes.byteOffset, Math.min(bytes.byteLength, 128 * 1024)).includes('Exif\0\0')
 }

@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { OPTIONAL_DOCUMENTS } from '@pos/shared'
-import { getApplication, latestResult } from '../lib/rpl'
+import { finalClient, getApplication, latestResult, slotDay, slotTime } from '../lib/rpl'
 import Icon from './Icon'
 
 const STEPS = ['Join', 'Test', 'Skills', 'Final', 'Certificate']
 
 /** Which steps are done, and what the worker should do before filming (null when nothing is waiting). */
-export function journeyState({ application, result, skillsDone }) {
+export function journeyState({ application, result, final: state, skillsDone }) {
   const route = application?.route
   const docs = application?.documents || {}
   const asked = route?.level ? route.documents : []
@@ -16,9 +16,17 @@ export function journeyState({ application, result, skillsDone }) {
   const joined = Boolean(route?.level) && !missing.length && !sentBack.length
   const testAgain = result?.review?.decision === 'again'
   const tested = Boolean(result) && !testAgain
-  const done = [joined, tested, skillsDone, false, false]
+  // The assessor's approval of the filmed tasks finishes step 3, even with tasks left to film.
+  const ready = state && !state.missing.length
+  const final = state?.final
+  const outcome = final?.result?.outcome
+  const done = [joined, tested, skillsDone || Boolean(ready) || Boolean(final), outcome === 'competent', Boolean(final?.certificateCode)]
   let next = null
-  if (!application) next = { to: '/setup', title: 'Add your details', text: 'See your NVQ level and the documents you need.' }
+  if (final?.certificateCode) next = { to: '/final', title: 'See your result', text: 'Both assessors marked you competent. Open your certificate.' }
+  else if (outcome) next = { to: '/final', title: 'See your final result', text: 'The units you passed and what to practise.' }
+  else if (final) next = { to: '/final', title: 'Your final assessment', text: `${slotDay(final.slot)}, ${slotTime(final.slot)}` }
+  else if (ready) next = { to: '/final', title: 'Book your final assessment', text: 'Pick a time and see what to have ready.' }
+  else if (!application) next = { to: '/setup', title: 'Add your details', text: 'See your NVQ level and the documents you need.' }
   else if (sentBack.length) next = { to: '/route', title: `Take ${sentBack.length === 1 ? 'a document photo' : `${sentBack.length} document photos`} again`, text: 'An officer checked it. See what to change.' }
   else if (testAgain) next = { to: '/test', title: 'Take the knowledge test again', text: 'An officer checked your test. See why.' }
   else if (route.needsKnowledgeTest && !tested) next = { to: '/test', title: 'Take the knowledge test', text: 'Hear 5 questions and answer by speaking.' }
@@ -33,8 +41,8 @@ export default function Journey({ skillsDone, preview = null }) {
   useEffect(() => {
     if (preview) return
     let active = true
-    Promise.all([getApplication(), latestResult()])
-      .then(([application, result]) => { if (active) setData({ application, result }) })
+    Promise.all([getApplication(), latestResult(), finalClient.get().catch(() => null)])
+      .then(([application, result, final]) => { if (active) setData({ application, result, final }) })
       .catch(() => {}) // the server may be asleep; Home works without this card
     return () => { active = false }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
@@ -55,7 +63,7 @@ export default function Journey({ skillsDone, preview = null }) {
       {data.result && !data.result.review && <p className="journey-note">Knowledge test sent: {data.result.marks} of {data.result.outOf} marks. A TVEC officer decides.</p>}
       {next && (
         <Link className="upnext-row" to={next.to}>
-          <span className="ic"><Icon name={next.to === '/test' ? 'mic' : next.to === '/route' ? 'camera' : 'user'} size={20} /></span>
+          <span className="ic"><Icon name={next.to === '/test' ? 'mic' : next.to === '/final' ? 'users' : next.to === '/route' ? 'camera' : 'user'} size={20} /></span>
           <span className="body"><span className="title">{next.title}</span><span className="label">{next.text}</span></span>
           <Icon name="chevron-right" size={20} />
         </Link>

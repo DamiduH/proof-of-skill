@@ -1,5 +1,6 @@
 // Request and response shapes of apps/api, shared with the web client (apps/web/src/lib/api.js).
 // Bump API_VERSION and the /v1 prefix together if a change is not backwards compatible.
+import type { Marks } from './final.ts'
 import type { DocumentReason, TestReason } from './officer.ts'
 import type { DocumentType, HeldLevel, Route, WorkType } from './route.ts'
 import type { Analysis, Lang } from './types.ts'
@@ -178,6 +179,8 @@ export interface OfficerApplication {
   uid: string
   /** When the details were last saved. Sent back with a decision, so it can't land on details the officer hasn't seen. */
   updatedAt: string
+  /** The face cropped from the NIC, for the final's assessors. Null until an officer crops it. */
+  faceAt: string | null
   application: NonNullable<ApplicationResponse['application']>
   test: OfficerTest | null
 }
@@ -198,6 +201,62 @@ export interface OfficerTest {
 export type DocumentDecisionRequest = { uploadedAt: string; updatedAt: string } & ({ decision: 'accepted' } | { decision: 'again'; reason: DocumentReason })
 /** POST /v1/officer/applications/:uid/test/:attemptId/decision */
 export type TestDecisionRequest = { decision: 'approved' } | { decision: 'again'; reason: TestReason }
+
+/** GET /v1/final and POST /v1/final/book */
+export type FinalMissing = 'route' | 'documents' | 'test' | 'portfolio'
+export interface FinalResult {
+  /** The official wording: "Competent" or "Not yet competent". */
+  outcome: 'competent' | 'not-yet'
+  at: string
+  units: Marks
+}
+export interface WorkerFinal {
+  missing: FinalMissing[]
+  /** ISO start times. */
+  slots: string[]
+  final: { id: string; slot: string; canChange: boolean; result: FinalResult | null; certificateCode: string | null } | null
+}
+/** GET /v1/finals (assessor only) */
+export interface FinalListItem {
+  id: string
+  fullName: string
+  trade: string
+  slot: string
+  /** `differ`: both sent marks and disagree on at least one unit. */
+  state: 'booked' | 'marking' | 'differ' | 'finished'
+  seatsTaken: number
+  mine: boolean
+  sent: boolean
+  outcome: FinalResult['outcome'] | null
+}
+/** GET /v1/finals/:id. No NIC number, birth date or address: assessors compare the face photo only. */
+export interface AssessorFinal {
+  id: string
+  uid: string
+  fullName: string
+  trade: string
+  language: Lang
+  slot: string
+  state: FinalListItem['state']
+  seated: boolean
+  seatsTaken: number
+  hasFace: boolean
+  mine: Marks | null
+  otherSent: boolean
+  /** The other assessor's marks, only after both have sent theirs. */
+  theirs: Marks | null
+  result: FinalResult | null
+}
+/** GET /public/certificates/:code. Anyone with the code can read it, so nothing more than the certificate says. */
+export interface PublicCertificate {
+  sample: true
+  code: string
+  fullName: string
+  trade: string
+  level: number
+  issuedAt: string
+  units: string[]
+}
 
 /** POST /v1/admin/officers (admin only). */
 export interface SetOfficerRequest {

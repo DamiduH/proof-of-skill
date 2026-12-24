@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
+import { apiEnabled } from '../lib/api'
 import { allSubmittedClips, getProfile } from '../lib/clips'
 import { LANGUAGE_NAMES } from '../lib/gemini'
 import { TRADES, checklistFor } from '../lib/checklist'
@@ -85,7 +86,8 @@ export default function Assessor({ preview = null }) {
       <header className="as-topbar">
         <img className="brand-logo" src="/logo.png" alt="bluetick" width={109} height={24} />
         <span className="as-crumb">Assessor desk</span>
-        <Link className="btn secondary sm" to="/" style={{ marginLeft: 'auto' }}><Icon name="home" size={16} />Worker home</Link>
+        {(preview || apiEnabled) && <Link className="btn secondary sm" to={preview ? '/preview/finals' : '/finals'} style={{ marginLeft: 'auto' }}><Icon name="users" size={16} />Final assessments</Link>}
+        <Link className="btn secondary sm" to="/" style={preview || apiEnabled ? undefined : { marginLeft: 'auto' }}><Icon name="home" size={16} />Worker home</Link>
       </header>
 
       <main className="as-main">

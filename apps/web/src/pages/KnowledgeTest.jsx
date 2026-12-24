@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { MAX_ANSWER_SECONDS } from '@pos/shared'
+import { MAX_ANSWER_SECONDS, t, TEST_REASONS } from '@pos/shared'
 import { apiEnabled } from '../lib/api'
 import { cameraSupported, inAppBrowser } from '../lib/integrity'
 import { AUDIO_CANDIDATES, openCamera, startRecording, stopStream } from '../lib/recorder'
-import { testClient } from '../lib/rpl'
+import { latestResult, testClient } from '../lib/rpl'
 import Icon from '../components/Icon'
 
 const fmt = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
@@ -22,12 +22,12 @@ function TestResultView({ result, lang }) {
     <main className="wash">
       <div className="page kt-page cascade">
         <div className="topnav">
-          <span className="pill pill-pending">Waiting for a TVEC officer</span>
+          <span className={`pill ${result.review ? 'pill-approved' : 'pill-pending'}`}>{result.review ? 'Approved by a TVEC officer' : 'Waiting for a TVEC officer'}</span>
           <Link className="icon-btn" to="/" aria-label="Close" style={{ marginLeft: 'auto' }}><Icon name="close" /></Link>
         </div>
         <header>
           <p className="progress-big"><b>{result.marks}</b><span>of {result.outOf} marks</span></p>
-          <p className="page-lead">AI compared your answers with the marking points. An officer checks them and decides.</p>
+          <p className="page-lead">AI compared your answers with the marking points. {result.review ? 'An officer checked them and approved your test.' : 'An officer checks them and decides.'}</p>
         </header>
         <p className="kt-sim"><span className="pill pill-neutral no-dot">Simulation</span>This is not yet an official TVEC test.</p>
 
@@ -35,7 +35,7 @@ function TestResultView({ result, lang }) {
           <div className="banner warning">
             <Icon name="alert" size={20} />
             <div className="body">
-              <strong>The officer will also see</strong>
+              <strong>{result.review ? 'The officer also saw' : 'The officer will also see'}</strong>
               <ul className="lines compact small">
                 {result.flags.map((f, i) => <li key={i}>{FLAG_TEXT[f.type](f)}</li>)}
               </ul>
@@ -82,6 +82,21 @@ export default function KnowledgeTest({ profile, client = testClient, preview = 
   const [playing, setPlaying] = useState('idle') // idle | loading | playing | error
   const [faceOk, setFaceOk] = useState(false)
   const [leaving, setLeaving] = useState(false)
+
+  const [sentBack, setSentBack] = useState(preview?.sentBack || null) // the officer asked for a new test
+
+  // A test already sent shows its result. One the officer sent back shows why, above Start.
+  useEffect(() => {
+    if (preview || !apiEnabled) return
+    let active = true
+    latestResult().then((r) => {
+      if (!active || !r) return
+      if (r.review?.decision === 'again') return setSentBack(r.review)
+      setPhase((p) => (p === 'intro' ? 'result' : p))
+      setResult(r)
+    }).catch(() => {}) // the server checks again when the test starts
+    return () => { active = false }
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const videoRef = useRef(null)
   const streamRef = useRef(null)
@@ -342,6 +357,15 @@ export default function KnowledgeTest({ profile, client = testClient, preview = 
 
         {phase === 'intro' && (
           <div className="cascade">
+            {sentBack && (
+              <div className="banner warning">
+                <Icon name="retake" size={20} />
+                <div className="body">
+                  <strong>A TVEC officer asked for a new test</strong>
+                  <span className="small" lang={lang}>{t(TEST_REASONS[sentBack.reason], lang)}</span>
+                </div>
+              </div>
+            )}
             <header>
               <h1 className="rec-title">Knowledge test</h1>
               <p className="page-lead">Listen to 5 questions and answer by speaking. No reading or writing needed.</p>

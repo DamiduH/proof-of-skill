@@ -1560,3 +1560,34 @@ button.stamp:active:not(:disabled), button.timestamp:active:not(:disabled) { tra
   .home-page:has(> .journey) .tile-row { grid-row: 4; }
   .kt-page, .route-page, .letter-page .page { max-width: calc(var(--page-max) + 2 * var(--worker-desk-gutter)); padding-inline: var(--worker-desk-gutter); }
 }
+
+/* TVEC officer (/officer, /officer/:uid): the assessor desk's layout with a document viewer. */
+.of-scroll { overflow-x: auto; }
+.of-photo { position: relative; aspect-ratio: 4 / 3; }
+.of-photo img { width: 100%; height: 100%; display: block; object-fit: contain; }
+.of-full { position: absolute; right: var(--space-3); bottom: var(--space-3); }
+.of-facts { margin: 0; display: flex; flex-direction: column; }
+.of-facts > div { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: var(--space-3); padding: var(--space-3) 0; border-bottom: 1px solid var(--border); }
+.of-facts dt { font-size: var(--text-sm); color: var(--text-muted); }
+.of-facts dd { margin: 0; font-weight: var(--weight-bold); overflow-wrap: anywhere; }
+.of-checks, .of-points { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--space-2); font-size: var(--text-sm); }
+.of-checks li, .of-points li { display: flex; align-items: flex-start; gap: var(--space-2); }
+.of-checks svg, .of-points svg { flex: none; margin-top: 2px; }
+.of-checks .is-flag { color: var(--warning-text); }
+.of-points li { color: var(--text-muted); }
+.of-points .is-covered { color: var(--text); }
+.of-points .is-covered svg { color: var(--success-text); }
+.of-answers { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--space-3); }
+.of-answers .as-crit { cursor: default; }
+.of-answers .spread { align-items: flex-start; }
+.of-answers p { margin: 0; }
+.of-said { font-weight: var(--weight-medium); overflow-wrap: anywhere; }
+.of-listen { align-self: flex-start; }
+.of-audio { width: 100%; height: 40px; }
+.of-reason { margin: var(--space-2) 0 0; }
+.of-reasons { margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.of-reasons label { display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-2) 0; font-size: var(--text-sm); cursor: pointer; }
+.of-reasons label > span { display: flex; flex-direction: column; gap: 2px; }
+.of-reasons input { flex: none; margin-top: 3px; accent-color: var(--brand); }
+.of-actions { align-items: center; flex-wrap: wrap; }
+@media (max-width: 1023px) { .of-table th:nth-child(n), .of-table td:nth-child(n) { display: table-cell; } }

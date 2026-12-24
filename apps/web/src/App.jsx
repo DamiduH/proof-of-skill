@@ -10,6 +10,8 @@ import Record from './pages/Record'
 import LoadingScreen from './components/LoadingScreen'
 const Assessor = lazy(() => import('./pages/Assessor'))
 const AssessorCandidate = lazy(() => import('./pages/AssessorCandidate'))
+const Officer = lazy(() => import('./pages/Officer'))
+const OfficerApplication = lazy(() => import('./pages/OfficerApplication'))
 const YourRoute = lazy(() => import('./pages/YourRoute'))
 const Letter = lazy(() => import('./pages/Letter'))
 const KnowledgeTest = lazy(() => import('./pages/KnowledgeTest'))
@@ -61,6 +63,8 @@ function Routed() {
         <Route path="/test" element={needsSetup ? <Navigate to="/setup" /> : <KnowledgeTest profile={profile} />} />
         <Route path="/assessor" element={<Assessor />} />
         <Route path="/assessor/:uid" element={<AssessorCandidate />} />
+        <Route path="/officer" element={<Officer />} />
+        <Route path="/officer/:uid" element={<OfficerApplication />} />
         <Route path="/export/:uid" element={<Export />} />
         <Route path="/demo" element={needsSetup ? <Navigate to="/setup" /> : <Demo profile={profile} />} />
         <Route path="/record" element={needsSetup ? <Navigate to="/setup" /> : <Record profile={profile} />} />

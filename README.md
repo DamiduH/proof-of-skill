@@ -24,7 +24,7 @@ Built by team Division Zero for AI Kasthiram (GDG DevFest Sri Lanka 2026), Track
 - **Listen**: each task read aloud by Gemini TTS in the worker's language.
 - Coverage meter, assessor review per criterion with clickable timestamps, re-take requests in Sinhala or Tamil, and an RPL evidence portfolio PDF.
 
-**Not built yet:** the TVEC officer screen, the final assessment, the certificate and the DS division lookup. The knowledge test is a simulation, not an official TVEC test, and its face check is not real. Sinhala and Tamil text needs a native-speaker check. Portfolios go to our own assessor queue, not to VTA or NAITA.
+**Not built yet:** the final assessment, the certificate and the DS division lookup. The knowledge test is a simulation, not an official TVEC test, and its face check is not real. Sinhala and Tamil text needs a native-speaker check. Portfolios go to our own assessor queue, not to VTA or NAITA.
 
 ## How it works
 
@@ -144,6 +144,8 @@ Errors look like `{ "error": { "code", "message" } }`. Types: `packages/shared/s
 | `GET /v1/clips/:id/playback` | owner, assessor | `{url, expiresInSec}` |
 | `POST /v1/retake-message` | assessor | `{reason, criterionId, language}` → `{text, method}` |
 | `POST /v1/admin/assessors` | `ADMIN_EMAILS` | `{email, assessor}` sets or clears `app_role=assessor` |
+| `POST /v1/admin/officers` | `ADMIN_EMAILS` | `{email, officer}` sets or clears `tvec_officer`. Officers can open ID documents and test recordings, so give it to few people. |
+| `/v1/officer/*` | officer | applications, documents, the knowledge test and the decisions on them (`routes/officer.ts`) |
 
 ## Setup
 

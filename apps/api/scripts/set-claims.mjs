@@ -10,6 +10,7 @@
 //
 //   npm run claims -w apps/api                              -> every user gets role=authenticated
 //   npm run claims -w apps/api -- --assessor <email>        -> that user also gets app_role=assessor
+//   npm run claims -w apps/api -- --officer <email>         -> that user also gets tvec_officer=true
 //   npm run claims -w apps/api -- --watch                   -> re-run every 30 s (testing)
 //
 // After claims change, the app must refresh the ID token (it calls getIdToken(true) on sign-in).
@@ -27,6 +28,7 @@ const auth = getAuth()
 
 const args = process.argv.slice(2)
 const assessorEmail = args.includes('--assessor') ? args[args.indexOf('--assessor') + 1] : null
+const officerEmail = args.includes('--officer') ? args[args.indexOf('--officer') + 1] : null
 
 async function setAll() {
   let pageToken
@@ -53,7 +55,15 @@ async function makeAssessor(email) {
   console.log(`app_role=assessor -> ${email}`)
 }
 
-if (assessorEmail) {
+async function makeOfficer(email) {
+  const user = await auth.getUserByEmail(email)
+  await auth.setCustomUserClaims(user.uid, { ...(user.customClaims || {}), role: 'authenticated', tvec_officer: true })
+  console.log(`tvec_officer -> ${email}`)
+}
+
+if (officerEmail) {
+  await makeOfficer(officerEmail)
+} else if (assessorEmail) {
   await makeAssessor(assessorEmail)
 } else if (args.includes('--watch')) {
   console.log('Watching for new users every 30 s. Ctrl+C to stop.')

@@ -9,12 +9,18 @@ const STEPS = ['Join', 'Test', 'Skills', 'Final', 'Certificate']
 /** Which steps are done, and what the worker should do before filming (null when nothing is waiting). */
 export function journeyState({ application, result, skillsDone }) {
   const route = application?.route
-  const missing = route?.level ? route.documents.filter((d) => !OPTIONAL_DOCUMENTS.includes(d) && !application.documents[d]) : []
-  const joined = Boolean(route?.level) && !missing.length
-  const tested = Boolean(result)
+  const docs = application?.documents || {}
+  const asked = route?.level ? route.documents : []
+  const sentBack = asked.filter((d) => docs[d]?.review?.decision === 'again')
+  const missing = asked.filter((d) => !OPTIONAL_DOCUMENTS.includes(d) && !docs[d])
+  const joined = Boolean(route?.level) && !missing.length && !sentBack.length
+  const testAgain = result?.review?.decision === 'again'
+  const tested = Boolean(result) && !testAgain
   const done = [joined, tested, skillsDone, false, false]
   let next = null
   if (!application) next = { to: '/setup', title: 'Add your details', text: 'See your NVQ level and the documents you need.' }
+  else if (sentBack.length) next = { to: '/route', title: `Take ${sentBack.length === 1 ? 'a document photo' : `${sentBack.length} document photos`} again`, text: 'An officer checked it. See what to change.' }
+  else if (testAgain) next = { to: '/test', title: 'Take the knowledge test again', text: 'An officer checked your test. See why.' }
   else if (route.needsKnowledgeTest && !tested) next = { to: '/test', title: 'Take the knowledge test', text: 'Hear 5 questions and answer by speaking.' }
   else if (missing.length) next = { to: '/route', title: `Add ${missing.length} document${missing.length === 1 ? '' : 's'}`, text: 'Take a photo of each one.' }
   return { done, current: done.indexOf(false), next }
@@ -45,7 +51,8 @@ export default function Journey({ skillsDone, preview = null }) {
           </li>
         ))}
       </ol>
-      {data.result && <p className="journey-note">Knowledge test sent: {data.result.marks} of {data.result.outOf} marks. A TVEC officer decides.</p>}
+      {data.result?.review?.decision === 'approved' && <p className="journey-note">A TVEC officer approved your knowledge test.</p>}
+      {data.result && !data.result.review && <p className="journey-note">Knowledge test sent: {data.result.marks} of {data.result.outOf} marks. A TVEC officer decides.</p>}
       {next && (
         <Link className="upnext-row" to={next.to}>
           <span className="ic"><Icon name={next.to === '/test' ? 'mic' : next.to === '/route' ? 'camera' : 'user'} size={20} /></span>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { DOCUMENTS, OPTIONAL_DOCUMENTS, t } from '@pos/shared'
+import { DOCUMENT_REASONS, DOCUMENTS, OPTIONAL_DOCUMENTS, t } from '@pos/shared'
 import { checklistFor } from '../lib/checklist'
 import { getApplication, sendDocument } from '../lib/rpl'
 import Icon from '../components/Icon'
@@ -44,7 +44,7 @@ export default function YourRoute({ profile, preview = null }) {
   const { route, documents } = application
   const trade = t(checklistFor(application.trade).trade.name, lang)
   const needed = route.documents.filter((d) => !OPTIONAL_DOCUMENTS.includes(d))
-  const added = needed.filter((d) => documents[d]).length
+  const added = needed.filter((d) => documents[d] && documents[d].review?.decision !== 'again').length
 
   async function onPhoto(type, input) {
     const file = input.files?.[0]
@@ -99,19 +99,23 @@ export default function YourRoute({ profile, preview = null }) {
             <ul className="rows">
               {route.documents.map((type) => {
                 const doc = DOCUMENTS[type]
-                const done = documents[type]
+                const again = documents[type]?.review?.decision === 'again' && documents[type].review
+                const accepted = documents[type]?.review?.decision === 'accepted'
+                const done = documents[type] && !again
                 return (
                   <li key={type}>
                     <label className="row-item doc-row" aria-busy={sending === type}>
-                      <span className={`icon-tile ${done ? 'success' : 'soft'}`}>
-                        {sending === type ? <span className="spinner" aria-hidden="true" /> : <Icon name={done ? 'check' : 'camera'} />}
+                      <span className={`icon-tile ${done ? 'success' : again ? 'warning' : 'soft'}`}>
+                        {sending === type ? <span className="spinner" aria-hidden="true" /> : <Icon name={done ? 'check' : again ? 'retake' : 'camera'} />}
                       </span>
                       <span className="body">
                         <span className="title" lang={lang}>{t(doc.title, lang)}</span>
-                        <span className="meta">{sending === type ? 'Sending…' : done ? 'Added. An official will check it.' : doc.hint}</span>
-                        {sending !== type && <span className="act">{done ? 'Replace' : OPTIONAL_DOCUMENTS.includes(type) ? 'Take photo, if you have it' : 'Take photo'}</span>}
+                        <span className="meta" lang={again && sending !== type ? lang : undefined}>
+                          {sending === type ? 'Sending…' : again ? t(DOCUMENT_REASONS[again.reason], lang) : accepted ? 'Accepted by a TVEC officer.' : done ? 'Added. A TVEC officer will check it.' : doc.hint}
+                        </span>
+                        {sending !== type && !accepted && <span className="act">{again ? 'Take it again' : done ? 'Replace' : OPTIONAL_DOCUMENTS.includes(type) ? 'Take photo, if you have it' : 'Take photo'}</span>}
                       </span>
-                      <input type="file" accept="image/*" capture="environment" className="sr-only" disabled={Boolean(sending)} onChange={(e) => onPhoto(type, e.target)} aria-label={`${done ? 'Replace' : 'Take a photo of'} ${doc.title.en}`} />
+                      <input type="file" accept="image/*" capture="environment" className="sr-only" disabled={Boolean(sending) || accepted} onChange={(e) => onPhoto(type, e.target)} aria-label={`${done ? 'Replace' : 'Take a photo of'} ${doc.title.en}`} />
                     </label>
                     {type === 'gn-certificate' && !done && (
                       <Link className="btn tonal block letter-link" to={preview ? '/preview/letter' : '/letter'}>

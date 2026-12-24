@@ -6,6 +6,8 @@ import Record from './Record'
 import Export from './Export'
 import KnowledgeTest from './KnowledgeTest'
 import Letter from './Letter'
+import Officer from './Officer'
+import OfficerApplication from './OfficerApplication'
 import SignIn from './SignIn'
 import YourRoute from './YourRoute'
 import Assessor from './Assessor'
@@ -157,8 +159,52 @@ function sampleClient() {
     finish: async () => sampleResult(flags),
   }
 }
-const sampleResult = (flags) => ({ attemptId: 'sample', status: 'waiting-for-officer', finishedAt: new Date().toISOString(), marks: 3, outOf: 5, answers: SAMPLE_QA.map(answerFor), flags })
+const sampleResult = (flags) => ({ attemptId: 'sample', review: null, finishedAt: new Date().toISOString(), marks: 3, outOf: 5, answers: SAMPLE_QA.map(answerFor), flags })
 const SAMPLE_CLIENT = sampleClient()
+
+// TVEC officer: three invented workers. Decisions change this copy until the page reloads.
+const sampleDoc = (title, lines) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" font-family="sans-serif"><rect width="800" height="520" fill="#fff"/><text x="50" y="90" font-size="36" font-weight="700">${title}</text>${lines.map((x, i) => `<text x="50" y="${170 + i * 54}" font-size="27">${x}</text>`).join('')}<text x="50" y="480" font-size="24" fill="#888">SAMPLE, not a real document</text></svg>`)}`
+const ago = (h) => new Date(Date.now() - h * 3600000).toISOString()
+const officerTest = (review = null) => ({
+  attemptId: 'sample', startedAt: ago(5), finishedAt: ago(4.8), spokenCode: '4821', hasRecording: true, marks: 3, outOf: 5, review,
+  flags: [{ type: 'left-app', seconds: 6, at: ago(4.9) }],
+  answers: [
+    { question: SAMPLE_QA[0][0], questionEn: 'What do you do first if you find a person still touching a live conductor?', transcript: SAMPLE_QA[0][1], marks: 2, outOf: 3, hasAudio: true, points: [...SAMPLE_QA[0][3].map((point) => ({ point, quote: SAMPLE_QA[0][1] })), { point: 'Call for help', quote: null }] },
+    { question: SAMPLE_QA[1][0], questionEn: 'Why is a phase failure relay fitted to a three-phase motor?', transcript: SAMPLE_QA[1][1], marks: 1, outOf: 2, hasAudio: true, points: [{ point: SAMPLE_QA[1][3][0], quote: SAMPLE_QA[1][1] }, { point: 'A motor that loses a phase draws too much current', quote: null }] },
+  ],
+})
+const accepted = { decision: 'accepted', at: ago(20) }
+const OFFICER_DATA = {
+  sunil: { application: joined({}, { nic: { uploadedAt: ago(30) }, 'gn-certificate': { uploadedAt: ago(6) } }), test: officerTest() },
+  kavitha: { application: joined({ fullName: 'Kavitha Rajan', nic: '907201234V', birthDate: '1990-07-08', language: 'ta', district: 'Jaffna', address: '4 Station Road, Jaffna', workType: 'employee', yearsExperience: 7, startYear: 2019 }, { nic: { uploadedAt: ago(50), review: accepted }, 'employer-letter': { uploadedAt: ago(49), review: { decision: 'again', reason: 'not-signed', at: ago(20) } } }), test: null },
+  saman: { application: joined({ fullName: 'Saman Kumara', trade: 'cook', language: 'en' }, { nic: { uploadedAt: ago(70), review: accepted }, 'gn-certificate': { uploadedAt: ago(70), review: accepted } }), test: officerTest({ decision: 'approved', at: ago(3) }) },
+}
+const officerSample = {
+  list: async () => Object.entries(OFFICER_DATA).map(([uid, { application: a, test }]) => ({
+    uid, fullName: a.fullName, trade: a.trade, district: a.district, level: a.route.level, updatedAt: ago(72), test: !test ? 'none' : test.review?.decision || 'waiting',
+    documentsWaiting: a.route.documents.filter((d) => a.documents[d] && !a.documents[d].review).length,
+    documentsMissing: a.route.documents.filter((d) => (d !== 'epf-etf' && !a.documents[d]) || a.documents[d]?.review?.decision === 'again').length,
+  })),
+  get: async (uid) => structuredClone({ uid, updatedAt: ago(72), ...OFFICER_DATA[uid] }),
+  documentUrl: async (uid, type) => {
+    const a = OFFICER_DATA[uid].application
+    return type === 'nic'
+      ? sampleDoc('National Identity Card', [a.fullName, a.nic, `Born ${a.birthDate}`, a.address])
+      : sampleDoc('Grama Niladhari certificate', [`I certify that ${a.fullName}`, `of ${a.address}`, `has worked in this trade since ${a.startYear}.`, 'Signed: G.N.     Countersigned: D.S.'])
+  },
+  recordingUrl: async () => DUMMY_VIDEO,
+  answerUrl: async () => { throw new Error('No audio in the preview') },
+  decideDocument: async (uid, type, { decision, reason }) => {
+    OFFICER_DATA[uid].application.documents[type].review = { decision, reason, at: new Date().toISOString() }
+    return officerSample.get(uid)
+  },
+  decideTest: async (uid, _id, body) => {
+    OFFICER_DATA[uid].test.review = { ...body, at: new Date().toISOString() }
+    return officerSample.get(uid)
+  },
+}
+const officerPage = (uid) => () => <OfficerApplication client={officerSample} preview={{ uid, back: '/preview/officer' }} />
+const testAgain = { decision: 'again', reason: 'interrupted', at: ago(2) }
 
 const SCREENS = {
   signin: { label: 'Sign in', render: () => <SignIn /> },
@@ -171,8 +217,15 @@ const SCREENS = {
   letter: { label: 'Grama Niladhari request letter', render: () => <Letter profile={ELECTRICIAN} preview={{ application: joined() }} /> },
   test: { label: 'Knowledge test (sample answers, real camera)', render: () => <KnowledgeTest profile={ELECTRICIAN} client={SAMPLE_CLIENT} preview={{}} /> },
   'test-result': { label: 'Knowledge test result', render: () => <KnowledgeTest profile={ELECTRICIAN} preview={{ result: sampleResult([{ type: 'left-app', seconds: 6, at: '' }]) }} /> },
+  'test-again': { label: 'Knowledge test, sent back by the officer', render: () => <KnowledgeTest profile={ELECTRICIAN} client={SAMPLE_CLIENT} preview={{ sentBack: testAgain }} /> },
+  'route-again': { label: 'Your route: one accepted, one sent back', render: routePage(joined({}, { nic: { ...added, review: accepted }, 'gn-certificate': { ...added, review: { decision: 'again', reason: 'not-signed', at: ago(2) } } })) },
+  officer: { label: 'TVEC officer desk (3 workers, PC)', render: () => <Officer client={officerSample} preview={{ linkFor: (uid) => `/preview/officer-${uid}` }} /> },
+  'officer-sunil': { label: 'TVEC officer: check Sunil', render: officerPage('sunil') },
+  'officer-kavitha': { label: 'TVEC officer: Kavitha (letter sent back, no test)', render: officerPage('kavitha') },
+  'officer-saman': { label: 'TVEC officer: Saman (all accepted)', render: officerPage('saman') },
   'home-journey': { label: 'Home with the five steps', render: () => <Home profile={{ language: 'en' }} previewClips={SAMPLE_CLIPS} previewJourney={{ application: joined({}, { nic: added }), result: null }} /> },
   'home-tested': { label: 'Home, test sent', render: () => <Home profile={{ language: 'en' }} previewClips={SAMPLE_CLIPS} previewJourney={{ application: joined({}, { nic: added, 'gn-certificate': added }), result: { marks: 3, outOf: 5 } }} /> },
+  'home-again': { label: 'Home, document sent back', render: () => <Home profile={{ language: 'en' }} previewClips={SAMPLE_CLIPS} previewJourney={{ application: joined({}, { nic: added, 'gn-certificate': { ...added, review: { decision: 'again', reason: 'unclear', at: ago(2) } } }), result: { marks: 3, outOf: 5, review: accepted } }} /> },
   home: { label: 'Home (sample clips)', render: () => <Home profile={{ language: 'en' }} previewClips={SAMPLE_CLIPS} /> },
   'home-si': { label: 'Home in Sinhala (sample clips)', render: () => <Home profile={{ language: 'si' }} previewClips={SAMPLE_CLIPS} /> },
   'home-noredo': { label: 'Home, nothing to redo', render: () => <Home profile={{ language: 'en' }} previewClips={SAMPLE_CLIPS.slice(0, 4)} /> },

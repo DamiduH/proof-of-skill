@@ -9,7 +9,7 @@
 //   POST /v1/knowledge/attempts/:id/flags                   the worker left the app, or the camera stopped
 //   POST /v1/knowledge/attempts/:id/recording-url           one-time URL for the camera recording
 //   POST /v1/knowledge/attempts/:id/finish                  close the test and add up the marks
-//   GET  /v1/knowledge/result                               the worker's latest finished test
+//   GET  /v1/knowledge/result                               the worker's test that counts, with the officer's decision
 import { randomInt } from 'node:crypto'
 import { Hono } from 'hono'
 import { z } from 'zod'
@@ -32,6 +32,7 @@ import {
 } from '@pos/shared'
 import { findQuestion, pickQuestions, scoreAnswer } from '@pos/shared/knowledge'
 import type { AppEnv } from '../app.ts'
+import { withoutReviewer } from './application.ts'
 import { ApiFailure, readBody } from '../lib/errors.ts'
 import type { KnowledgeAttempt, TestAnswer } from '../ports-rpl.ts'
 import type { Deps } from '../ports.ts'
@@ -52,8 +53,16 @@ knowledgeRoutes.post('/attempts', async (c) => {
   if (!application) throw new ApiFailure(409, 'join_first', 'Fill in your details first.')
   if (!application.route.needsKnowledgeTest) throw new ApiFailure(409, 'not_level_4', 'The knowledge test is for Level 4.')
 
+  const attempts = await rpl.attemptsFor(uid)
+  // One result at a time: a new test only after the officer asks for it.
+  const sent = currentTest(attempts, application.trade)
+  if (sent && sent.review?.decision !== 'again') {
+    throw sent.review
+      ? new ApiFailure(409, 'already_approved', 'An officer has already approved your knowledge test.')
+      : new ApiFailure(409, 'already_sent', 'Your test is with a TVEC officer. Please wait for their decision.')
+  }
   const dayAgo = now().getTime() - 24 * 3600_000
-  const recent = (await rpl.attemptsFor(uid)).filter((a) => Date.parse(a.startedAt) > dayAgo)
+  const recent = attempts.filter((a) => Date.parse(a.startedAt) > dayAgo)
   if (recent.length >= config.testsPerDay) throw new ApiFailure(429, 'too_many_tests', 'You have used all your tests for today. Try again tomorrow.')
 
   const questions = pickQuestions(application.trade, TEST_QUESTIONS, randomInt)
@@ -247,10 +256,18 @@ knowledgeRoutes.post('/attempts/:id/finish', async (c) => {
 })
 
 knowledgeRoutes.get('/result', async (c) => {
-  const finished = (await c.get('deps').rpl.attemptsFor(c.get('user').uid)).filter((a) => a.finishedAt)
-  const latest = finished.sort((a, b) => b.finishedAt!.localeCompare(a.finishedAt!))[0]
+  const { rpl } = c.get('deps')
+  const { uid } = c.get('user')
+  const application = await rpl.getApplication(uid)
+  const latest = application && currentTest(await rpl.attemptsFor(uid), application.trade)
   return c.json<{ result: TestResult | null }>({ result: latest ? testResult(latest) : null })
 })
+
+/** The finished test that counts for a trade: the approved one if there is one, otherwise the newest. */
+export function currentTest(attempts: KnowledgeAttempt[], trade: string): KnowledgeAttempt | null {
+  const finished = attempts.filter((a) => a.finishedAt && a.trade === trade).sort((a, b) => b.finishedAt!.localeCompare(a.finishedAt!))
+  return finished.find((a) => a.review?.decision === 'approved') ?? finished[0] ?? null
+}
 
 /** Same answer for "missing" and "someone else's", so ids can't be probed. */
 function own(attempt: KnowledgeAttempt | null, uid: string): KnowledgeAttempt {
@@ -287,7 +304,7 @@ function testResult(a: KnowledgeAttempt): TestResult {
   const answers = a.answers.map((x) => answerResult(x, a.language))
   return {
     attemptId: a.id,
-    status: 'waiting-for-officer',
+    review: a.review ? withoutReviewer(a.review) : null,
     finishedAt: a.finishedAt!,
     marks: answers.reduce((sum, x) => sum + x.marks, 0),
     outOf: answers.reduce((sum, x) => sum + x.outOf, 0),

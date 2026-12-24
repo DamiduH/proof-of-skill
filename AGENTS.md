@@ -18,6 +18,7 @@ npm workspaces monorepo. Read README.md → Architecture first.
 - The checklist JSON (`packages/shared/src/data/cook-l4-checklist.json`) is owned by the content role. Read it through `@pos/shared` / `apps/web/src/lib/checklist.js`; don't hard-code criteria. `packages/shared/test` checks its ids and translations.
 - Personal details (name, NIC, birth date, address), document photos and the knowledge test's camera video never go to Gemini. They live in `applications`, `knowledgeAttempts` and the `private` bucket, which only the API can open.
 - `@pos/shared/knowledge` (questions and marking points) is server only. Never import it from `apps/web` or re-export it from `index.ts`.
+- Only accounts with the `tvec_officer` claim can open documents and test recordings (`routes/officer.ts`). Assessors can't. What an officer sends back is a fixed, translated sentence from `packages/shared/src/officer.ts`, so no note about a person goes to Gemini.
 - The app never says a knowledge test is passed or failed: it shows marks, and an official decides. Keep the "Simulation" labels.
 - NVQ level and document rules live in `packages/shared/src/route.ts` with the TVEC circular each one comes from.
 - New API routes get a test in `apps/api/test` using the fakes in `test/fakes.ts`.

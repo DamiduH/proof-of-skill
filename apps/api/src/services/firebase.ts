@@ -16,7 +16,7 @@ export function firebaseAuthService(app: App): AuthService {
   return {
     async verifyIdToken(token) {
       const decoded = await auth.verifyIdToken(token)
-      return { uid: decoded.uid, email: decoded.email ?? null, assessor: decoded.app_role === 'assessor' }
+      return { uid: decoded.uid, email: decoded.email ?? null, assessor: decoded.app_role === 'assessor', officer: decoded.tvec_officer === true }
     },
     async verifyAppCheck(token) {
       try {
@@ -31,6 +31,14 @@ export function firebaseAuthService(app: App): AuthService {
       const claims = { ...(user.customClaims || {}) }
       if (assessor) claims.app_role = 'assessor'
       else delete claims.app_role
+      await auth.setCustomUserClaims(user.uid, claims)
+      return { uid: user.uid }
+    },
+    async setOfficer(email, officer) {
+      const user = await auth.getUserByEmail(email)
+      const claims = { ...(user.customClaims || {}) }
+      if (officer) claims.tvec_officer = true
+      else delete claims.tvec_officer
       await auth.setCustomUserClaims(user.uid, claims)
       return { uid: user.uid }
     },

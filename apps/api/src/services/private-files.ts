@@ -14,6 +14,11 @@ export function privateFiles({ url, secretKey, bucket }: { url: string; secretKe
       if (error) throw error
       return data.signedUrl
     },
+    async createViewUrl(path, ttlSeconds) {
+      const { data, error } = await files().createSignedUrl(path, ttlSeconds)
+      if (error) throw error
+      return data.signedUrl
+    },
     async download(path) {
       const { data, error } = await files().download(path)
       if (error) {

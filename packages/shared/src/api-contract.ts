@@ -1,5 +1,6 @@
 // Request and response shapes of apps/api, shared with the web client (apps/web/src/lib/api.js).
 // Bump API_VERSION and the /v1 prefix together if a change is not backwards compatible.
+import type { DocumentReason, TestReason } from './officer.ts'
 import type { DocumentType, HeldLevel, Route, WorkType } from './route.ts'
 import type { Analysis, Lang } from './types.ts'
 
@@ -97,9 +98,12 @@ export interface ApplicationRequest {
   startYear: number
   heldLevel: HeldLevel
 }
+/** What an officer decided. `again` always carries a reason, `accepted` and `approved` never do. */
+export type DocumentReview = { decision: 'accepted'; at: string } | { decision: 'again'; reason: DocumentReason; at: string }
+export type TestReview = { decision: 'approved'; at: string } | { decision: 'again'; reason: TestReason; at: string }
 /** GET and POST /v1/application. The worker's own details only. */
 export interface ApplicationResponse {
-  application: (ApplicationRequest & { route: Route; documents: Partial<Record<DocumentType, { uploadedAt: string }>> }) | null
+  application: (ApplicationRequest & { route: Route; documents: Partial<Record<DocumentType, { uploadedAt: string; review?: DocumentReview }>> }) | null
 }
 /** POST /v1/application/documents/:type/upload-url, then PUT the JPEG, then POST .../confirm. */
 export interface DocumentUploadRequest {
@@ -147,13 +151,58 @@ export interface FlagRequest {
 /** POST /v1/knowledge/attempts/:id/finish and GET /v1/knowledge/result */
 export interface TestResult {
   attemptId: string
-  /** An official decides; the app never says pass or fail. */
-  status: 'waiting-for-officer'
+  /** An official decides; the app never says pass or fail. Null while the test waits for an officer. */
+  review: TestReview | null
   finishedAt: string
   marks: number
   outOf: number
   answers: AnswerResult[]
   flags: { type: TestFlag; at: string; seconds?: number }[]
+}
+
+/** GET /v1/officer/applications (officer only). No NIC number, address or birth date in the list. */
+export interface OfficerListItem {
+  uid: string
+  fullName: string
+  trade: string
+  district: string
+  level: Route['level']
+  documentsWaiting: number
+  /** Asked for and not added yet, or sent back and not replaced. */
+  documentsMissing: number
+  test: 'none' | 'waiting' | 'approved' | 'again'
+  updatedAt: string
+}
+/** GET /v1/officer/applications/:uid (officer only) */
+export interface OfficerApplication {
+  uid: string
+  /** When the details were last saved. Sent back with a decision, so it can't land on details the officer hasn't seen. */
+  updatedAt: string
+  application: NonNullable<ApplicationResponse['application']>
+  test: OfficerTest | null
+}
+export interface OfficerTest {
+  attemptId: string
+  startedAt: string
+  finishedAt: string
+  spokenCode: string
+  hasRecording: boolean
+  marks: number
+  outOf: number
+  flags: TestResult['flags']
+  review: TestReview | null
+  /** Unlike the worker, the officer sees every marking point, with the worker's words where one was covered. */
+  answers: { question: string; questionEn: string; transcript: string | null; marks: number; outOf: number; hasAudio: boolean; points: { point: string; quote: string | null }[] }[]
+}
+/** POST /v1/officer/applications/:uid/documents/:type/decision. `uploadedAt` and `updatedAt` name the photo and details that were looked at. */
+export type DocumentDecisionRequest = { uploadedAt: string; updatedAt: string } & ({ decision: 'accepted' } | { decision: 'again'; reason: DocumentReason })
+/** POST /v1/officer/applications/:uid/test/:attemptId/decision */
+export type TestDecisionRequest = { decision: 'approved' } | { decision: 'again'; reason: TestReason }
+
+/** POST /v1/admin/officers (admin only). */
+export interface SetOfficerRequest {
+  email: string
+  officer: boolean
 }
 
 export interface ApiError {

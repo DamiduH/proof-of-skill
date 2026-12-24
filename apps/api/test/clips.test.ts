@@ -20,7 +20,7 @@ describe('GET /v1/clips/:id/playback', () => {
     const id = await savedClip(t)
     const own = await t.call('GET', `/v1/clips/${id}/playback`, { as: 'worker' })
     assert.equal(own.status, 200)
-    assert.match(own.json.url, /ttl=600$/)
+    assert.match(own.json.url, /ttl=300$/)
     assert.equal((await t.call('GET', `/v1/clips/${id}/playback`, { as: 'assessor' })).status, 200)
     assert.equal((await t.call('GET', `/v1/clips/${id}/playback`, { as: 'other' })).status, 404)
   })

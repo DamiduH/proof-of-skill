@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
+import { CONSENT_VERSION } from '@pos/shared'
 import { filmable, fixture } from './helpers.ts'
 import { setup, sha256 } from './fakes.ts'
 
@@ -59,6 +60,18 @@ describe('POST /v1/takes', () => {
       assert.equal(res.status, 201)
       assert.equal(res.json.spokenCode, 'n/a')
     }
+  })
+
+  test('no filming before the worker agrees to the current consent text', async () => {
+    const t = setup({ consentEnforce: true })
+    const start = () => t.call('POST', '/v1/takes', { as: 'worker', body: { criterionId: CRITERION } })
+    t.consents.add(`worker-1/an-older-text`).add(`worker-2/${CONSENT_VERSION}`)
+    const refused = await start()
+    assert.equal(refused.status, 403)
+    assert.equal(refused.json.error.code, 'consent_needed')
+    assert.equal(t.takes.size, 0)
+    t.consents.add(`worker-1/${CONSENT_VERSION}`)
+    assert.equal((await start()).status, 201)
   })
 
   test('limits takes per hour', async () => {

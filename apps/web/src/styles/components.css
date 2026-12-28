@@ -897,6 +897,13 @@ a.row-item:active, button.row-item:active { transform: scale(0.985); background:
 .rec-brief .banner { margin-top: var(--space-4); }
 .rec-brief .sticky-cta, .rec-result .sticky-cta { margin-top: var(--space-8); }
 
+/* Consent, before the first film: Record's brief layout, with a language switch and what "I agree" means. */
+.consent > .segmented { margin-top: var(--space-6); }
+.consent > .rec-steps { margin-top: var(--space-5); }
+.consent-statement { margin-top: var(--space-6); font-size: var(--text-sm); font-weight: var(--weight-bold); line-height: 1.5; text-wrap: pretty; }
+.consent > .cta { margin-top: var(--space-5); }
+.consent > .link { justify-content: center; width: 100%; min-height: 48px; margin: var(--space-2) 0 var(--space-6); }
+
 .rec-notice .page { min-height: 100dvh; display: flex; flex-direction: column; }
 .notice-body { margin-top: var(--space-10); display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--space-2); }
 .notice-body .page-lead { max-width: 32ch; }
@@ -1411,6 +1418,10 @@ button.stamp:active:not(:disabled), button.timestamp:active:not(:disabled) { tra
   .rec-brief > header .slot-kicker { color: var(--hero-muted); }
   .rec-brief > header .rec-title { margin-top: var(--space-3); color: inherit; font-size: clamp(2rem, 2.8vw, 2.75rem); line-height: 1.12; }
   .rec-brief .rec-steps { margin-top: var(--space-6); }
+
+  .consent > header { grid-row: 1 / span 8; margin-top: 0; }
+  .consent > header .page-lead { color: var(--hero-muted); }
+  .consent > .segmented { margin-top: 0; }
 
   .rec-result { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
   .rec-result > :not(.topnav):not(.rec-clip) { grid-column: 2; }

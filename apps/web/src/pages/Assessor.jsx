@@ -135,43 +135,45 @@ export default function Assessor({ preview = null }) {
               {[0, 1, 2].map((i) => <div key={i} className="skeleton" style={{ height: 44 }} />)}
             </div>
           ) : shown.length ? (
-            <table className="as-table">
-              <thead>
-                <tr>
-                  <th>{x.desk.worker}</th>
-                  <th>{x.desk.id}</th>
-                  <th>{x.language}</th>
-                  <th className="num">{x.desk.experience}</th>
-                  <th className="num">{x.desk.clips}</th>
-                  <th className="num">{x.status.pending}</th>
-                  <th className="num">{x.status.approved}</th>
-                  <th className="num">{x.status.rejected}</th>
-                  <th>{x.desk.lastSent}</th>
-                  <th aria-label={x.open} />
-                </tr>
-              </thead>
-              <tbody>
-                {shown.map((r) => (
-                  <tr key={r.uid} onClick={() => nav(linkFor(r.uid))}>
-                    <td>
-                      <Link className="as-person" to={linkFor(r.uid)} onClick={(e) => e.stopPropagation()}>
-                        <span className="as-avatar" aria-hidden="true">{firstChar(r.name)}</span>
-                        <span className="name">{r.name}</span>
-                      </Link>
-                    </td>
-                    <td className="as-ref">{candidateRef(r.uid)}</td>
-                    <td>{x.languages[r.profile?.language] || '–'}</td>
-                    <td className="num">{r.profile?.yearsExperience != null ? x.desk.years(r.profile.yearsExperience) : '–'}</td>
-                    <td className="num">{r.clips}</td>
-                    <td className="num">{r.pending ? <span className="as-count brand">{r.pending}</span> : <span className="muted">0</span>}</td>
-                    <td className="num">{r.approved}</td>
-                    <td className="num">{r.rejected}</td>
-                    <td className="muted">{fmtDay(r.last, lang)}</td>
-                    <td className="as-chev"><Icon name="chevron-right" size={18} /></td>
+            <div className="of-scroll">
+              <table className="as-table">
+                <thead>
+                  <tr>
+                    <th>{x.desk.worker}</th>
+                    <th>{x.desk.id}</th>
+                    <th>{x.language}</th>
+                    <th className="num">{x.desk.experience}</th>
+                    <th className="num">{x.desk.clips}</th>
+                    <th className="num">{x.status.pending}</th>
+                    <th className="num">{x.status.approved}</th>
+                    <th className="num">{x.status.rejected}</th>
+                    <th>{x.desk.lastSent}</th>
+                    <th aria-label={x.open} />
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {shown.map((r) => (
+                    <tr key={r.uid} onClick={() => nav(linkFor(r.uid))}>
+                      <td>
+                        <Link className="as-person" to={linkFor(r.uid)} onClick={(e) => e.stopPropagation()}>
+                          <span className="as-avatar" aria-hidden="true">{firstChar(r.name)}</span>
+                          <span className="name">{r.name}</span>
+                        </Link>
+                      </td>
+                      <td className="as-ref">{candidateRef(r.uid)}</td>
+                      <td>{x.languages[r.profile?.language] || '–'}</td>
+                      <td className="num">{r.profile?.yearsExperience != null ? x.desk.years(r.profile.yearsExperience) : '–'}</td>
+                      <td className="num">{r.clips}</td>
+                      <td className="num">{r.pending ? <span className="as-count brand">{r.pending}</span> : <span className="muted">0</span>}</td>
+                      <td className="num">{r.approved}</td>
+                      <td className="num">{r.rejected}</td>
+                      <td className="muted">{fmtDay(r.last, lang)}</td>
+                      <td className="as-chev"><Icon name="chevron-right" size={18} /></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           ) : (
             <div className="as-empty">
               <span className="icon-orb" aria-hidden="true"><Icon name="users" size={26} /></span>

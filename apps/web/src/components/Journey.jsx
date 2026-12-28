@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { OPTIONAL_DOCUMENTS } from '@pos/shared'
 import { finalClient, getApplication, latestResult, slotDay, slotTime } from '../lib/rpl'
+import { rplText } from '../lib/rplText'
 import Icon from './Icon'
 
-const STEPS = ['Join', 'Test', 'Skills', 'Final', 'Certificate']
+const step = (to, [title, text]) => ({ to, title, text })
 
 /** Which steps are done, and what the worker should do before filming (null when nothing is waiting). */
-export function journeyState({ application, result, final: state, skillsDone }) {
+export function journeyState({ application, result, final: state, skillsDone }, lang) {
+  const x = rplText(lang).journey
   const route = application?.route
   const docs = application?.documents || {}
   const asked = route?.level ? route.documents : []
@@ -22,21 +24,21 @@ export function journeyState({ application, result, final: state, skillsDone }) 
   const outcome = final?.result?.outcome
   const done = [joined, tested, skillsDone || Boolean(ready) || Boolean(final), outcome === 'competent', Boolean(final?.certificateCode)]
   let next = null
-  if (final?.certificateCode) next = { to: '/final', title: 'See your result', text: 'Both assessors marked you competent. Open your certificate.' }
-  else if (outcome) next = { to: '/final', title: 'See your final result', text: 'The units you passed and what to practise.' }
-  else if (final) next = { to: '/final', title: 'Your final assessment', text: `${slotDay(final.slot)}, ${slotTime(final.slot)}` }
-  else if (ready) next = { to: '/final', title: 'Book your final assessment', text: 'Pick a time and see what to have ready.' }
-  else if (!application) next = { to: '/setup', title: 'Add your details', text: 'See your NVQ level and the documents you need.' }
-  else if (sentBack.length) next = { to: '/route', title: `Take ${sentBack.length === 1 ? 'a document photo' : `${sentBack.length} document photos`} again`, text: 'An officer checked it. See what to change.' }
-  else if (testAgain) next = { to: '/test', title: 'Take the knowledge test again', text: 'An officer checked your test. See why.' }
-  else if (route.needsKnowledgeTest && !tested) next = { to: '/test', title: 'Take the knowledge test', text: 'Hear 5 questions and answer by speaking.' }
-  else if (missing.length) next = { to: '/route', title: `Add ${missing.length} document${missing.length === 1 ? '' : 's'}`, text: 'Take a photo of each one.' }
+  if (final?.certificateCode) next = step('/final', x.certificate)
+  else if (outcome) next = step('/final', x.result)
+  else if (final) next = step('/final', [x.booked, `${slotDay(final.slot, lang)}, ${slotTime(final.slot)}`])
+  else if (ready) next = step('/final', x.book)
+  else if (!application) next = step('/setup', x.details)
+  else if (sentBack.length) next = step('/route', x.photosAgain(sentBack.length))
+  else if (testAgain) next = step('/test', x.testAgain)
+  else if (route.needsKnowledgeTest && !tested) next = step('/test', x.test)
+  else if (missing.length) next = step('/route', x.addDocuments(missing.length))
   return { done, current: done.indexOf(false), next }
 }
 
 // The whole RPL route on Home: five steps and, before filming, the next thing to do.
 // `preview` (dev-only): { application, result }, nothing loaded.
-export default function Journey({ skillsDone, preview = null }) {
+export default function Journey({ skillsDone, lang, preview = null }) {
   const [data, setData] = useState(preview)
   useEffect(() => {
     if (preview) return
@@ -48,19 +50,20 @@ export default function Journey({ skillsDone, preview = null }) {
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
   if (!data) return null
 
-  const { done, current, next } = journeyState({ ...data, skillsDone })
+  const { done, current, next } = journeyState({ ...data, skillsDone }, lang)
+  const x = rplText(lang).journey
   return (
-    <section className="journey" aria-label="Your NVQ route">
+    <section className="journey" aria-label={x.label} lang={lang}>
       <ol>
-        {STEPS.map((label, i) => (
+        {x.steps.map((label, i) => (
           <li key={label} className={done[i] ? 'is-done' : i === current ? 'is-current' : ''} aria-current={i === current ? 'step' : undefined}>
             <span className="dot">{done[i] ? <Icon name="check" size={16} strokeWidth={3} /> : i + 1}</span>
-            <span className="name">{label}{done[i] && <span className="sr-only"> (done)</span>}</span>
+            <span className="name">{label}{done[i] && <span className="sr-only"> ({x.done})</span>}</span>
           </li>
         ))}
       </ol>
-      {data.result?.review?.decision === 'approved' && <p className="journey-note">A TVEC officer approved your knowledge test.</p>}
-      {data.result && !data.result.review && <p className="journey-note">Knowledge test sent: {data.result.marks} of {data.result.outOf} marks. A TVEC officer decides.</p>}
+      {data.result?.review?.decision === 'approved' && <p className="journey-note">{x.testApproved}</p>}
+      {data.result && !data.result.review && <p className="journey-note">{x.testSent(data.result.marks, data.result.outOf)}</p>}
       {next && (
         <Link className="upnext-row" to={next.to}>
           <span className="ic"><Icon name={next.to === '/test' ? 'mic' : next.to === '/final' ? 'users' : next.to === '/route' ? 'camera' : 'user'} size={20} /></span>

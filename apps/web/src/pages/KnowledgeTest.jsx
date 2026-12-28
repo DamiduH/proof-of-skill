@@ -1,60 +1,60 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { MAX_ANSWER_SECONDS, t, TEST_REASONS } from '@pos/shared'
 import { apiEnabled } from '../lib/api'
 import { cameraSupported, inAppBrowser } from '../lib/integrity'
 import { AUDIO_CANDIDATES, openCamera, startRecording, stopStream } from '../lib/recorder'
 import { latestResult, testClient } from '../lib/rpl'
+import { errorText, rplText } from '../lib/rplText'
 import Icon from '../components/Icon'
 
 const fmt = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 /** Low, so a whole test fits the 50 MB storage limit. */
 const TEST_VIDEO_BPS = 200_000
 const MAX_TEST_SECONDS = 25 * 60
-const FLAG_TEXT = {
-  'left-app': (f) => `You left the app${f.seconds ? ` for ${f.seconds} second${f.seconds === 1 ? '' : 's'}` : ''}`,
-  'camera-stopped': () => 'The camera stopped',
-  'no-recording': () => 'The camera recording was not saved',
-}
+const TIP_ICONS = ['mic', 'clock', 'video', 'check', 'shield']
+/** The server already has a test from this worker, so there is a result to show instead of a new test. */
+const HAS_RESULT = ['test_quit', 'already_sent', 'already_approved']
 
 function TestResultView({ result, lang }) {
+  const x = rplText(lang)
   return (
-    <main className="wash">
+    <main className="wash" lang={lang}>
       <div className="page kt-page cascade">
         <div className="topnav">
-          <span className={`pill ${result.review ? 'pill-approved' : 'pill-pending'}`}>{result.review ? 'Approved by a TVEC officer' : 'Waiting for a TVEC officer'}</span>
-          <Link className="icon-btn" to="/" aria-label="Close" style={{ marginLeft: 'auto' }}><Icon name="close" /></Link>
+          <span className={`pill ${result.review ? 'pill-approved' : 'pill-pending'}`}>{result.review ? x.test.approved : x.test.waiting}</span>
+          <Link className="icon-btn" to="/" aria-label={x.close} style={{ marginLeft: 'auto' }}><Icon name="close" /></Link>
         </div>
         <header>
-          <p className="progress-big"><b>{result.marks}</b><span>of {result.outOf} marks</span></p>
-          <p className="page-lead">AI compared your answers with the marking points. {result.review ? 'An officer checked them and approved your test.' : 'An officer checks them and decides.'}</p>
+          <p className="progress-big"><b>{result.marks}</b><span>{x.test.ofMarks(result.outOf)}</span></p>
+          <p className="page-lead">{result.review ? x.test.resultApproved : x.test.resultWaiting}</p>
         </header>
-        <p className="kt-sim"><span className="pill pill-neutral no-dot">Simulation</span>This is not yet an official TVEC test.</p>
+        <p className="kt-sim"><span className="pill pill-neutral no-dot">{x.simulation}</span>{x.test.notOfficial}</p>
 
         {result.flags.length > 0 && (
           <div className="banner warning">
             <Icon name="alert" size={20} />
             <div className="body">
-              <strong>{result.review ? 'The officer also saw' : 'The officer will also see'}</strong>
+              <strong>{result.review ? x.test.officerSaw : x.test.officerWillSee}</strong>
               <ul className="lines compact small">
-                {result.flags.map((f, i) => <li key={i}>{FLAG_TEXT[f.type](f)}</li>)}
+                {result.flags.map((f, i) => <li key={i}>{x.test.flags[f.type](f.seconds)}</li>)}
               </ul>
             </div>
           </div>
         )}
 
         <section className="home-section">
-          <h2 className="section-label">Your answers</h2>
+          <h2 className="section-label">{x.test.yourAnswers}</h2>
           <ol className="kt-answers">
             {result.answers.map((a, i) => (
               <li key={i}>
-                <div className="spread"><strong lang={lang}>{a.question}</strong><span className="num">{a.marks}/{a.outOf}</span></div>
-                <p className="muted small" lang={lang}>{a.transcript ? `“${a.transcript}”` : 'No answer'}</p>
+                <div className="spread"><strong>{a.question}</strong><span className="num">{a.marks}/{a.outOf}</span></div>
+                <p className="muted small">{a.transcript ? `“${a.transcript}”` : x.test.noAnswer}</p>
               </li>
             ))}
           </ol>
         </section>
-        <div className="sticky-cta"><Link className="btn dark block cta" to="/">Back to home</Link></div>
+        <div className="sticky-cta"><Link className="btn dark block cta" to="/">{x.backHome}</Link></div>
       </div>
     </main>
   )
@@ -67,6 +67,8 @@ function TestResultView({ result, lang }) {
 // `client`: the API calls; /preview/test passes sample answers.
 export default function KnowledgeTest({ profile, client = testClient, preview = null }) {
   const lang = profile.language || 'en'
+  const x = rplText(lang)
+  const nav = useNavigate()
   const [phase, setPhase] = useState(preview?.result ? 'result' : 'intro')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -85,7 +87,7 @@ export default function KnowledgeTest({ profile, client = testClient, preview = 
 
   const [sentBack, setSentBack] = useState(preview?.sentBack || null) // the officer asked for a new test
 
-  // A test already sent shows its result. One the officer sent back shows why, above Start.
+  // A test already sent, or left halfway, shows its result. One the officer sent back shows why, above Start.
   useEffect(() => {
     if (preview || !apiEnabled) return
     let active = true
@@ -170,7 +172,7 @@ export default function KnowledgeTest({ profile, client = testClient, preview = 
     try {
       await step()
     } catch (e) {
-      setError(e.message || String(e))
+      setError(errorText(e, lang))
       retryRef.current = () => run(step)
     }
     setBusy(false)
@@ -187,7 +189,7 @@ export default function KnowledgeTest({ profile, client = testClient, preview = 
       setPhase('face')
       await videoRef.current.play()
     } catch (e) {
-      setError(e.name === 'NotAllowedError' ? 'The test needs your camera and microphone. Allow access in your browser settings and try again.' : e.message)
+      setError(errorText(e, lang))
     }
   }
 
@@ -201,7 +203,14 @@ export default function KnowledgeTest({ profile, client = testClient, preview = 
   }
 
   const begin = () => run(async () => {
-    const started = await client.start()
+    const started = await client.start().catch(async (e) => {
+      const sent = HAS_RESULT.includes(e.code) && (await latestResult().catch(() => null))
+      if (!sent) throw e
+      stopStream(streamRef.current)
+      setResult(sent)
+      setPhase('result')
+    })
+    if (!started) return
     setTest(started)
     cameraRef.current = startRecording(streamRef.current, { maxSeconds: MAX_TEST_SECONDS, videoBps: TEST_VIDEO_BPS })
     cameraRef.current.done.catch(() => {})
@@ -253,7 +262,7 @@ export default function KnowledgeTest({ profile, client = testClient, preview = 
     try {
       answerRef.current = startRecording(voice, { onTick: setSecs, maxSeconds: MAX_ANSWER_SECONDS, candidates: AUDIO_CANDIDATES })
     } catch {
-      return setError('The microphone stopped. Leave the test and start again.')
+      return setError(x.test.micStopped)
     }
     setPhase('recording')
     answerRef.current.done.then(({ blob, mimeType }) => {
@@ -275,7 +284,7 @@ export default function KnowledgeTest({ profile, client = testClient, preview = 
       })
     }).catch(() => {
       setPhase('question')
-      setError('The recording did not work. Please try again.')
+      setError(x.test.recordFailed)
     })
   }
 
@@ -306,6 +315,14 @@ export default function KnowledgeTest({ profile, client = testClient, preview = 
     })
   }
 
+  // Once a question was shown the test counts, so leaving sends it to the officer as it is. If this call
+  // is lost, the server closes the test itself, on the next start or after a while.
+  async function leave() {
+    setBusy(true)
+    await client.leave(test.attemptId).catch(() => {})
+    nav('/')
+  }
+
   if (phase === 'result') return <TestResultView result={result} lang={lang} />
 
   const blocked = !preview && (!apiEnabled || inAppBrowser() || !cameraSupported())
@@ -313,15 +330,15 @@ export default function KnowledgeTest({ profile, client = testClient, preview = 
   const camClass = phase === 'intro' || phase === 'finishing' ? 'sr-only' : phase === 'face' || phase === 'code' ? 'kt-cam large' : 'kt-cam'
 
   return (
-    <main className="wash">
+    <main className="wash" lang={lang}>
       <div className="page kt-page">
         <div className="topnav">
           {testing ? (
-            <button type="button" className="icon-btn" onClick={() => setLeaving(true)} aria-label="Leave the test"><Icon name="close" /></button>
+            <button type="button" className="icon-btn" onClick={() => setLeaving(true)} aria-label={x.test.leaveLabel}><Icon name="close" /></button>
           ) : (
-            <Link className="icon-btn back" to="/" aria-label="Back to home"><Icon name="chevron-left" /></Link>
+            <Link className="icon-btn back" to="/" aria-label={x.backHome}><Icon name="chevron-left" /></Link>
           )}
-          {testing && question && phase !== 'finishing' && <span className="kt-count">Question {n + 1} of {test.questions}</span>}
+          {testing && question && phase !== 'finishing' && <span className="kt-count">{x.test.count(n + 1, test.questions)}</span>}
           {clockOn && <span className={`kt-clock num ${left <= 15 ? 'is-low' : ''}`} role="timer"><Icon name="clock" size={18} />{fmt(left)}</span>}
         </div>
 
@@ -329,11 +346,11 @@ export default function KnowledgeTest({ profile, client = testClient, preview = 
           <div className="banner warning" role="alert">
             <Icon name="alert" size={20} />
             <div className="body">
-              <strong>Leave the test?</strong>
-              <span className="small">Your answers so far will not count. You would start again with new questions.</span>
+              <strong>{x.test.leaveTitle}</strong>
+              <span className="small">{question ? x.test.leaveCounts : x.test.leaveFree}</span>
               <span className="cluster">
-                <button type="button" className="btn dark sm" onClick={() => setLeaving(false)}>Keep going</button>
-                <Link className="btn ghost sm" to="/">Leave</Link>
+                <button type="button" className="btn dark sm" onClick={() => setLeaving(false)}>{x.test.keepGoing}</button>
+                <button type="button" className="btn ghost sm" disabled={busy} onClick={leave}>{x.test.leave}</button>
               </span>
             </div>
           </div>
@@ -342,8 +359,8 @@ export default function KnowledgeTest({ profile, client = testClient, preview = 
           <div className="banner warning" role="alert">
             <Icon name="alert" size={20} />
             <div className="body">
-              <strong>You left the app</strong>
-              <span className="small">This is saved with your test. Please stay on this screen.</span>
+              <strong>{x.test.leftTitle}</strong>
+              <span className="small">{x.test.leftText}</span>
             </div>
           </div>
         )}
@@ -351,7 +368,7 @@ export default function KnowledgeTest({ profile, client = testClient, preview = 
         {/* One video node for the whole test, so the camera keeps its stream between screens. */}
         <div className={camClass}>
           <video ref={videoRef} playsInline autoPlay muted />
-          {testing && <span className="rec-badge">Recording</span>}
+          {testing && <span className="rec-badge">{x.test.recording}</span>}
           {phase === 'face' && <span className={`kt-oval ${faceOk ? 'is-ok' : ''}`} aria-hidden="true" />}
         </div>
 
@@ -361,80 +378,80 @@ export default function KnowledgeTest({ profile, client = testClient, preview = 
               <div className="banner warning">
                 <Icon name="retake" size={20} />
                 <div className="body">
-                  <strong>A TVEC officer asked for a new test</strong>
-                  <span className="small" lang={lang}>{t(TEST_REASONS[sentBack.reason], lang)}</span>
+                  <strong>{x.test.newTestAsked}</strong>
+                  <span className="small">{t(TEST_REASONS[sentBack.reason], lang)}</span>
                 </div>
               </div>
             )}
             <header>
-              <h1 className="rec-title">Knowledge test</h1>
-              <p className="page-lead">Listen to 5 questions and answer by speaking. No reading or writing needed.</p>
+              <h1 className="rec-title">{x.test.title}</h1>
+              <p className="page-lead">{x.test.lead}</p>
             </header>
             <ul className="rec-steps">
-              <li><span className="ic"><Icon name="mic" size={20} /></span><span className="body"><span className="label">Speak in your own words</span><span className="text">Sinhala, Tamil or English. Mixing them is fine.</span></span></li>
-              <li><span className="ic"><Icon name="clock" size={20} /></span><span className="body"><span className="label">2 minutes for each question</span><span className="text">If we write your answer down wrongly, you can say it once more.</span></span></li>
-              <li><span className="ic"><Icon name="video" size={20} /></span><span className="body"><span className="label">The camera films you</span><span className="text">Only a TVEC officer can watch it. Stay in the app: leaving is noted.</span></span></li>
-              <li><span className="ic"><Icon name="shield" size={20} /></span><span className="body"><span className="label">What AI gets</span><span className="text">Google’s Gemini gets your spoken answers, without your name or video. Please don’t say your name in an answer.</span></span></li>
+              {x.test.tips.map(([label, text], i) => (
+                <li key={label}><span className="ic"><Icon name={TIP_ICONS[i]} size={20} /></span><span className="body"><span className="label">{label}</span><span className="text">{text}</span></span></li>
+              ))}
             </ul>
-            <p className="kt-sim"><span className="pill pill-neutral no-dot">Simulation</span>This is not yet an official TVEC test.</p>
+            <p className="kt-sim"><span className="pill pill-neutral no-dot">{x.simulation}</span>{x.test.notOfficial}</p>
           </div>
         )}
 
         {phase === 'face' && (
           <header className="kt-center">
-            <h1 className="rec-title">{faceOk ? 'Face check done' : 'Look at the camera'}</h1>
-            <p className="page-lead">In a live version, this compares your face with your NIC photo.</p>
-            <p className="kt-sim"><span className="pill pill-neutral no-dot">Simulation</span>No face matching happens here.</p>
+            <h1 className="rec-title">{faceOk ? x.test.faceDone : x.lookAtCamera}</h1>
+            <p className="page-lead">{x.faceLive}</p>
+            <p className="kt-sim"><span className="pill pill-neutral no-dot">{x.simulation}</span>{x.noFaceMatch}</p>
           </header>
         )}
 
         {phase === 'code' && (
           <header className="kt-center">
-            <h1 className="rec-title">Read this number aloud</h1>
+            <h1 className="rec-title">{x.test.readNumber}</h1>
             <strong className="kt-code num">{test.spokenCode}</strong>
-            <p className="page-lead">It shows that this recording was made now.</p>
+            <p className="page-lead">{x.test.readWhy}</p>
           </header>
         )}
 
         {['question', 'recording', 'writing', 'check', 'marking', 'marked'].includes(phase) && (
-          <h1 className={`rec-title kt-question ${phase === 'question' || phase === 'recording' ? '' : 'small'}`} lang={lang}>{question}</h1>
+          <h1 className={`rec-title kt-question ${phase === 'question' || phase === 'recording' ? '' : 'small'}`}>{question}</h1>
         )}
 
         {phase === 'question' && (
           <button type="button" className="btn secondary sm listen-btn" onClick={() => (playing === 'playing' ? stopAudio() : play())} disabled={playing === 'loading'}>
             {playing === 'loading' ? <span className="spinner" aria-hidden="true" /> : <Icon name={playing === 'playing' ? 'close' : 'volume'} size={18} />}
-            {playing === 'loading' ? 'Getting the audio…' : playing === 'playing' ? 'Stop' : playing === 'error' ? 'Try the audio again' : 'Listen again'}
+            {playing === 'loading' ? x.test.audioLoading : playing === 'playing' ? x.test.stop : playing === 'error' ? x.test.audioAgain : x.test.listenAgain}
           </button>
         )}
 
         {phase === 'recording' && (
-          <p className="kt-status" aria-live="polite"><span className="kt-wave" aria-hidden="true"><i /><i /><i /><i /><i /></span>Listening… {fmt(secs)}</p>
+          <p className="kt-status" aria-live="polite"><span className="kt-wave" aria-hidden="true"><i /><i /><i /><i /><i /></span>{x.test.listening} {fmt(secs)}</p>
         )}
         {(phase === 'writing' || phase === 'marking' || phase === 'finishing') && !error && (
           <p className="kt-status" role="status">
             <span className="spinner" aria-hidden="true" />
-            {phase === 'writing' ? 'Writing down your answer…' : phase === 'marking' ? 'Checking your answer…' : 'Saving your test…'}
+            {phase === 'writing' ? x.test.writing : phase === 'marking' ? x.test.marking : x.test.saving}
           </p>
         )}
 
         {phase === 'marked' && marked && (
           <section className="kt-marked" aria-live="polite">
-            <p className="progress-big"><b>{marked.marks}</b><span>of {marked.outOf} marks</span></p>
+            <p className="progress-big"><b>{marked.marks}</b><span>{x.test.ofMarks(marked.outOf)}</span></p>
+            {/* The marking points are in English only, so other languages see their own words that earned the marks. */}
             {marked.covered.length > 0 && (
               <ul>
-                {marked.covered.map((c) => (
-                  <li key={c.point}><Icon name="check" size={18} /><span>{c.point}</span></li>
+                {[...new Set(marked.covered.map((c) => (lang === 'en' ? c.point : `“${c.quote}”`)))].map((text) => (
+                  <li key={text}><Icon name="check" size={18} /><span>{text}</span></li>
                 ))}
               </ul>
             )}
-            {!marked.transcript && <p className="muted small">No answer was recorded.</p>}
+            {!marked.transcript && <p className="muted small">{x.test.noAnswerRecorded}</p>}
           </section>
         )}
 
         {(phase === 'check' || phase === 'marking' || phase === 'marked') && heard && (
           <section className="kt-said">
-            <span className="section-label">{phase === 'check' ? 'Is this what you said?' : 'Your answer'}</span>
-            <p lang={lang}>{heard.transcript ? `“${heard.transcript}”` : 'We didn’t hear an answer.'}</p>
+            <span className="section-label">{phase === 'check' ? x.test.isThisIt : x.test.yourAnswer}</span>
+            <p>{heard.transcript ? `“${heard.transcript}”` : x.test.notHeard}</p>
           </section>
         )}
 
@@ -442,41 +459,41 @@ export default function KnowledgeTest({ profile, client = testClient, preview = 
           <div className="banner danger" role="alert">
             <Icon name="alert" size={20} />
             <div className="body small">
-              {error || (!apiEnabled ? 'The knowledge test needs the bluetick server, which is not connected here.' : 'Open this page in Chrome (or Safari on iPhone) to use your camera.')}
+              {error || (!apiEnabled ? x.test.noServer : x.useChrome)}
             </div>
           </div>
         )}
 
         <div className="sticky-cta kt-actions">
           {error && retryRef.current ? (
-            <button type="button" className="btn dark block cta" disabled={busy} onClick={() => retryRef.current()}>Try again</button>
+            <button type="button" className="btn dark block cta" disabled={busy} onClick={() => retryRef.current()}>{x.tryAgain}</button>
           ) : phase === 'intro' ? (
-            <button type="button" className="btn dark block cta" disabled={blocked} onClick={openFace}><Icon name="video" size={22} />Open camera</button>
+            <button type="button" className="btn dark block cta" disabled={blocked} onClick={openFace}><Icon name="video" size={22} />{x.openCamera}</button>
           ) : phase === 'face' ? (
             <button type="button" className="btn dark block cta" disabled={busy} onClick={faceOk ? begin : checkFace}>
               {busy && <span className="spinner" aria-hidden="true" />}
-              {faceOk ? 'Start the test' : busy ? 'Checking…' : 'Check my face'}
+              {faceOk ? x.test.start : busy ? x.checking : x.checkFace}
             </button>
           ) : phase === 'code' ? (
-            <button type="button" className="btn dark block cta" disabled={busy} onClick={() => openQuestion(0)}>I’ve read it. First question<Icon name="chevron-right" size={22} /></button>
+            <button type="button" className="btn dark block cta" disabled={busy} onClick={() => openQuestion(0)}>{x.test.firstQuestion}<Icon name="chevron-right" size={22} /></button>
           ) : phase === 'question' ? (
             <>
-              <button type="button" className="btn dark block cta" onClick={record}><Icon name="mic" size={22} />{heard ? 'Say it again' : 'Answer'}</button>
-              {!heard && <button type="button" className="btn ghost block" onClick={confirm}>I don’t know this one</button>}
+              <button type="button" className="btn dark block cta" onClick={record}><Icon name="mic" size={22} />{heard ? x.test.sayAgain : x.test.answer}</button>
+              {!heard && <button type="button" className="btn ghost block" onClick={confirm}>{x.test.dontKnow}</button>}
             </>
           ) : phase === 'recording' ? (
-            <button type="button" className="btn dark block cta" onClick={() => answerRef.current.stop()}><Icon name="check" size={22} />I’m done</button>
+            <button type="button" className="btn dark block cta" onClick={() => answerRef.current.stop()}><Icon name="check" size={22} />{x.test.done}</button>
           ) : phase === 'check' ? (
             <>
-              <button type="button" className="btn dark block cta" onClick={confirm}><Icon name="check" size={22} />{heard.transcript ? 'Yes, that’s what I said' : 'Go on without an answer'}</button>
+              <button type="button" className="btn dark block cta" onClick={confirm}><Icon name="check" size={22} />{heard.transcript ? x.test.yes : x.test.goOn}</button>
               {heard.canRetake && Date.now() < deadlineRef.current && (
-                <button type="button" className="btn ghost block" onClick={() => setPhase('question')}>No, let me say it again</button>
+                <button type="button" className="btn ghost block" onClick={() => setPhase('question')}>{x.test.no}</button>
               )}
             </>
           ) : phase === 'marked' ? (
             <button type="button" className="btn dark block cta" disabled={busy} onClick={() => (last ? finish() : openQuestion(n + 1))}>
               {busy && <span className="spinner" aria-hidden="true" />}
-              {last ? 'Finish the test' : 'Next question'}{!busy && <Icon name="chevron-right" size={22} />}
+              {last ? x.test.finish : x.test.next}{!busy && <Icon name="chevron-right" size={22} />}
             </button>
           ) : null}
         </div>

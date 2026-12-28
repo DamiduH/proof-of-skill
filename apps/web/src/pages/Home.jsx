@@ -94,7 +94,7 @@ export default function Home({ profile, previewClips = null, previewJourney = nu
         </div>
 
         {(previewJourney || (apiEnabled && !previewClips)) && (
-          <Journey skillsDone={sum.covered === sum.total} preview={previewJourney} />
+          <Journey lang={lang} skillsDone={sum.covered === sum.total} preview={previewJourney} />
         )}
 
         {/* Desktop: the gauge beside the next task and tiles, then the lists full width (see the CSS).

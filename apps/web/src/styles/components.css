@@ -567,7 +567,8 @@ button.group-row:active, a.group-row:active { background: var(--surface-pressed)
   margin: 0 calc(-1 * var(--gutter)); padding: var(--space-6) var(--gutter) calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
   background: linear-gradient(to top, var(--bg) 70%, transparent);
 }
-.btn.cta { min-height: 60px; font-size: 1.125rem; } /* = --form-value */
+/* Sinhala and Tamil labels can need two lines. */
+.btn.cta { min-height: 60px; padding-block: var(--space-3); font-size: 1.125rem; line-height: 1.25; white-space: normal; } /* = --form-value */
 
 /* Illustration parts: each class sets a colour; shapes fill with it, open paths stroke with it. */
 .illo * { fill: currentColor; }
@@ -1478,6 +1479,7 @@ button.stamp:active:not(:disabled), button.timestamp:active:not(:disabled) { tra
 .journey .is-done .dot { background: var(--brand); color: var(--text-on-brand); }
 .journey .is-current .dot { background: var(--gray-900); color: var(--text-on-brand); }
 .journey .is-current .name { color: var(--text); font-weight: var(--weight-bold); }
+.journey:lang(ta) li { font-size: 0.6875rem; } /* five long words side by side */
 .journey .upnext-row { margin-top: var(--space-4); }
 .journey-note { margin-top: var(--space-4); font-size: var(--text-sm); color: var(--text-muted); }
 
@@ -1577,7 +1579,7 @@ button.stamp:active:not(:disabled), button.timestamp:active:not(:disabled) { tra
 @media (max-width: 1023px) { .of-table th:nth-child(n), .of-table td:nth-child(n) { display: table-cell; } }
 
 /* Final assessment: booking and result reuse the route page; the rest is here. */
-.fa-page .group-row .title { display: block; overflow: visible; }
+.route-page .group-row .title { display: block; overflow: visible; }
 .fa-self { align-self: center; width: 100%; max-width: 420px; aspect-ratio: 4 / 3; border-radius: var(--radius-xl); margin-top: var(--space-4); }
 .fa-practise { align-items: flex-start; }
 .fa-practise .lines { margin-top: var(--space-2); }

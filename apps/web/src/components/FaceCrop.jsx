@@ -13,7 +13,7 @@ function cropRect({ x, y, size }, width, height) {
 
 /**
  * An officer cuts the face out of the NIC photo by hand, in the browser. No face detection.
- * Only this crop goes to the final's assessors. `load` gives the NIC photo's URL; `onSave` gets a JPEG blob.
+ * Only this crop goes to the final's assessors. `load` gives a link to the NIC photo; `onSave` gets a JPEG blob.
  */
 export default function FaceCrop({ load, savedAt, busy, onSave }) {
   const [src, setSrc] = useState('')
@@ -27,7 +27,7 @@ export default function FaceCrop({ load, savedAt, busy, onSave }) {
     setError('')
     try {
       // As a blob, so the canvas may read it back.
-      const res = await fetch(await load())
+      const res = await fetch((await load()).url)
       if (!res.ok) throw new Error()
       setSrc(URL.createObjectURL(await res.blob()))
     } catch {

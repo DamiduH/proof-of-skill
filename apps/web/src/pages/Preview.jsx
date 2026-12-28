@@ -144,7 +144,7 @@ const joined = (patch, documents = {}) => {
 }
 const added = { uploadedAt: new Date().toISOString() }
 const ELECTRICIAN = { language: 'si', trade: 'electrician' }
-const routePage = (application) => () => <YourRoute profile={ELECTRICIAN} preview={{ application }} />
+const routePage = (application, language = 'si') => () => <YourRoute profile={{ ...ELECTRICIAN, language }} preview={{ application }} />
 
 // Stands in for the server, so the whole test can be clicked through with a real camera and no API.
 const SAMPLE_QA = [
@@ -166,6 +166,7 @@ function sampleClient() {
     flag: async (_id, type, seconds) => { flags.push({ type, seconds, at: new Date().toISOString() }) },
     saveRecording: async () => {},
     finish: async () => sampleResult(flags),
+    leave: async () => ({ counts: true }),
   }
 }
 const sampleResult = (flags) => ({ attemptId: 'sample', review: null, finishedAt: new Date().toISOString(), marks: 3, outOf: 5, answers: SAMPLE_QA.map(answerFor), flags })
@@ -195,14 +196,15 @@ const officerSample = {
     documentsMissing: a.route.documents.filter((d) => (d !== 'epf-etf' && !a.documents[d]) || a.documents[d]?.review?.decision === 'again').length,
   })),
   get: async (uid) => structuredClone({ uid, updatedAt: ago(72), ...OFFICER_DATA[uid] }),
-  documentUrl: async (uid, type) => {
+  documentLink: async (uid, type) => {
     const a = OFFICER_DATA[uid].application
-    return type === 'nic'
+    const url = type === 'nic'
       ? sampleDoc('National Identity Card', [a.fullName, a.nic, `Born ${a.birthDate}`, a.address])
       : sampleDoc('Grama Niladhari certificate', [`I certify that ${a.fullName}`, `of ${a.address}`, `has worked in this trade since ${a.startYear}.`, 'Signed: G.N.     Countersigned: D.S.'])
+    return { url, expiresInSec: Infinity }
   },
-  recordingUrl: async () => DUMMY_VIDEO,
-  answerUrl: async () => { throw new Error('No audio in the preview') },
+  recordingLink: async () => ({ url: DUMMY_VIDEO, expiresInSec: Infinity }),
+  answerLink: async () => { throw new Error('No audio in the preview') },
   saveFace: async (uid) => {
     OFFICER_DATA[uid].faceAt = new Date().toISOString()
     return officerSample.get(uid)
@@ -271,6 +273,10 @@ const SCREENS = {
   signin: { label: 'Sign in', render: () => <SignIn /> },
   setup: { label: 'Setup (About your work)', render: () => <Setup preview /> },
   'setup-details': { label: 'Setup, step 2 (About you)', render: () => <Setup preview={{ step: 2 }} /> },
+  'setup-ta': { label: 'Setup in Tamil', render: () => <Setup profile={{ ...ELECTRICIAN, language: 'ta' }} preview /> },
+  'route-ta': { label: 'Your route in Tamil: Level 3 for now', render: routePage(joined({ yearsExperience: 2 }), 'ta') },
+  'test-quit': { label: 'Knowledge test left halfway (Tamil)', render: () => <KnowledgeTest profile={{ ...ELECTRICIAN, language: 'ta' }} preview={{ result: { ...sampleResult([{ type: 'quit', at: '' }]), marks: 2 } }} /> },
+  'home-ta': { label: 'Home with the five steps in Tamil', render: () => <Home profile={{ language: 'ta' }} previewClips={SAMPLE_CLIPS} previewJourney={{ application: joined({}, { nic: added }), result: null }} /> },
   route: { label: 'Your route: Level 4, informal electrician', render: routePage(joined()) },
   'route-added': { label: 'Your route: documents added', render: routePage(joined({}, { nic: added, 'gn-certificate': added })) },
   'route-l3': { label: 'Your route: Level 3 for now', render: routePage(joined({ yearsExperience: 2, workType: 'employee' })) },

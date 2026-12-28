@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { DOCUMENT_REASONS, DOCUMENTS, OPTIONAL_DOCUMENTS, t } from '@pos/shared'
 import { checklistFor } from '../lib/checklist'
 import { getApplication, sendDocument } from '../lib/rpl'
+import { errorText, rplText } from '../lib/rplText'
 import Icon from '../components/Icon'
 import LoadingScreen from '../components/LoadingScreen'
 
@@ -14,27 +15,28 @@ export default function YourRoute({ profile, preview = null }) {
   const [error, setError] = useState('')
   const [sending, setSending] = useState('')
   const lang = profile.language || 'en'
+  const x = rplText(lang)
 
-  const load = () => getApplication().then(setApplication).catch((e) => setError(e.message))
+  const load = () => getApplication().then(setApplication).catch((e) => setError(errorText(e, lang)))
   useEffect(() => { if (!preview) load() }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (application === undefined && !error) return <LoadingScreen />
   if (!application) {
     return (
-      <main className="wash rec-notice">
+      <main className="wash rec-notice" lang={lang}>
         <div className="page cascade">
           <div className="topnav">
-            <Link className="icon-btn back" to="/" aria-label="Back to home"><Icon name="chevron-left" /></Link>
+            <Link className="icon-btn back" to="/" aria-label={x.backHome}><Icon name="chevron-left" /></Link>
           </div>
           <div className="notice-body">
             <span className="icon-orb" aria-hidden="true"><Icon name={error ? 'alert' : 'user'} size={28} /></span>
-            <h1 className="rec-title">{error ? 'We couldn’t load your route' : 'Tell us about you first'}</h1>
-            <p className="page-lead">{error || 'We need a few details to find your NVQ level and documents.'}</p>
+            <h1 className="rec-title">{error ? x.route.failed : x.route.detailsFirst}</h1>
+            <p className="page-lead">{error || x.route.detailsLead}</p>
           </div>
           <div className="sticky-cta">
             {error
-              ? <button type="button" className="btn dark block cta" onClick={() => { setError(''); load() }}>Try again</button>
-              : <Link className="btn dark block cta" to="/setup">Fill in my details</Link>}
+              ? <button type="button" className="btn dark block cta" onClick={() => { setError(''); load() }}>{x.tryAgain}</button>
+              : <Link className="btn dark block cta" to="/setup">{x.route.fillIn}</Link>}
           </div>
         </div>
       </main>
@@ -57,44 +59,42 @@ export default function YourRoute({ profile, preview = null }) {
         ? { ...application, documents: { ...documents, [type]: { uploadedAt: new Date().toISOString() } } }
         : await sendDocument(type, file))
     } catch (e) {
-      setError(e.message || String(e))
+      setError(errorText(e, lang))
     }
     setSending('')
   }
 
   return (
-    <main className="wash">
+    <main className="wash" lang={lang}>
       <div className="page cascade route-page">
         <div className="topnav">
-          <Link className="icon-btn back" to="/" aria-label="Back to home"><Icon name="chevron-left" /></Link>
-          <Link className="rec-code link" to="/setup">Change my details</Link>
+          <Link className="icon-btn back" to="/" aria-label={x.backHome}><Icon name="chevron-left" /></Link>
+          <Link className="rec-code link" to="/setup">{x.route.change}</Link>
         </div>
 
         <header className="route-card">
-          <p className="route-kicker">Your route · <span lang={lang}>{trade}</span></p>
-          <h1>{route.level ? `NVQ Level ${route.level}` : 'Not open yet'}</h1>
-          <p>{route.reason}</p>
+          <p className="route-kicker">{x.route.kicker} · {trade}</p>
+          <h1>{route.level ? x.route.level(route.level) : x.route.notOpen}</h1>
+          <p>{t(route.reason, lang)}</p>
         </header>
 
         {route.toLevel4.length > 0 && (
           <section className="home-section">
-            <h2 className="section-label">What Level 4 still needs</h2>
+            <h2 className="section-label">{x.route.level4Needs}</h2>
             <ul className="group-list">
-              {route.toLevel4.map((x) => (
-                <li key={x} className="group-row"><Icon name="clock" size={20} /><span className="body"><span className="title">{x}</span></span></li>
+              {route.toLevel4.map((need) => (
+                <li key={need.en} className="group-row"><Icon name="clock" size={20} /><span className="body"><span className="title">{t(need, lang)}</span></span></li>
               ))}
             </ul>
-            <p className="form-hint">
-              The filming tasks here are for Level 4. You can still use them to practise{route.level === 3 ? ', and an RPL centre can take your Level 3 application' : ''}.
-            </p>
+            <p className="form-hint">{route.level === 3 ? x.route.practise3 : x.route.practise}</p>
           </section>
         )}
 
         {route.level && (
           <section className="home-section" aria-labelledby="docs-title">
             <div className="head">
-              <h2 id="docs-title" className="section-label">Documents you need</h2>
-              <span className="count">{added} of {needed.length} added</span>
+              <h2 id="docs-title" className="section-label">{x.route.documents}</h2>
+              <span className="count">{x.route.added(added, needed.length)}</span>
             </div>
             <ul className="rows">
               {route.documents.map((type) => {
@@ -109,17 +109,17 @@ export default function YourRoute({ profile, preview = null }) {
                         {sending === type ? <span className="spinner" aria-hidden="true" /> : <Icon name={done ? 'check' : again ? 'retake' : 'camera'} />}
                       </span>
                       <span className="body">
-                        <span className="title" lang={lang}>{t(doc.title, lang)}</span>
-                        <span className="meta" lang={again && sending !== type ? lang : undefined}>
-                          {sending === type ? 'Sending…' : again ? t(DOCUMENT_REASONS[again.reason], lang) : accepted ? 'Accepted by a TVEC officer.' : done ? 'Added. A TVEC officer will check it.' : doc.hint}
+                        <span className="title">{t(doc.title, lang)}</span>
+                        <span className="meta">
+                          {sending === type ? x.route.sending : again ? t(DOCUMENT_REASONS[again.reason], lang) : accepted ? x.route.accepted : done ? x.route.waiting : t(doc.hint, lang)}
                         </span>
-                        {sending !== type && !accepted && <span className="act">{again ? 'Take it again' : done ? 'Replace' : OPTIONAL_DOCUMENTS.includes(type) ? 'Take photo, if you have it' : 'Take photo'}</span>}
+                        {sending !== type && !accepted && <span className="act">{again ? x.route.takeAgain : done ? x.route.replace : OPTIONAL_DOCUMENTS.includes(type) ? x.route.takeOptional : x.route.takePhoto}</span>}
                       </span>
-                      <input type="file" accept="image/*" capture="environment" className="sr-only" disabled={Boolean(sending) || accepted} onChange={(e) => onPhoto(type, e.target)} aria-label={`${done ? 'Replace' : 'Take a photo of'} ${doc.title.en}`} />
+                      <input type="file" accept="image/*" capture="environment" className="sr-only" disabled={Boolean(sending) || accepted} onChange={(e) => onPhoto(type, e.target)} aria-label={`${t(doc.title, lang)}: ${done ? x.route.replace : x.route.takePhoto}`} />
                     </label>
                     {type === 'gn-certificate' && !done && (
                       <Link className="btn tonal block letter-link" to={preview ? '/preview/letter' : '/letter'}>
-                        <Icon name="doc" size={20} />Get your request letter
+                        <Icon name="doc" size={20} />{x.route.letter}
                       </Link>
                     )}
                   </li>
@@ -128,7 +128,7 @@ export default function YourRoute({ profile, preview = null }) {
             </ul>
             <div className="rec-proof">
               <span className="ic"><Icon name="shield" size={18} /></span>
-              <span><b>Kept private.</b> An official checks your documents. They are never sent to AI.</span>
+              <span><b>{x.keptPrivate}</b> {x.route.privacy}</span>
             </div>
           </section>
         )}
@@ -143,13 +143,13 @@ export default function YourRoute({ profile, preview = null }) {
         <div className="sticky-cta">
           {route.needsKnowledgeTest ? (
             <Link className="btn dark block cta" to={preview ? '/preview/test' : '/test'}>
-              Go to the knowledge test<Icon name="chevron-right" size={22} />
+              {x.route.goTest}<Icon name="chevron-right" size={22} />
             </Link>
           ) : (
-            <Link className="btn dark block cta" to="/">Go to my tasks<Icon name="chevron-right" size={22} /></Link>
+            <Link className="btn dark block cta" to="/">{x.route.goTasks}<Icon name="chevron-right" size={22} /></Link>
           )}
           {route.needsKnowledgeTest && added < needed.length && (
-            <p className="form-hint" style={{ textAlign: 'center' }}>You can add documents later.</p>
+            <p className="form-hint" style={{ textAlign: 'center' }}>{x.route.later}</p>
           )}
         </div>
       </div>

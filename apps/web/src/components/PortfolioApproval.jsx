@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { criteriaFor } from '@pos/shared'
+import { criteriaFor, MIN_APPROVED_TASKS } from '@pos/shared'
 import { approvedByCriterion } from '../lib/review'
 import { portfolioClient } from '../lib/rpl'
 import Icon from './Icon'
@@ -29,7 +29,7 @@ export default function PortfolioApproval({ uid, pending, clips, trade }) {
     return <span className="as-chip success"><Icon name="check" size={14} />Portfolio approved <button type="button" className="link xsmall" disabled={busy} onClick={() => decide(false)}>Undo</button></span>
   }
   return (
-    <button type="button" className="btn success sm" disabled={busy || pending > 0 || !approved} title={error || (pending > 0 ? 'Decide on every clip first' : 'Lets the worker book the final assessment')} onClick={() => decide(true)}>
+    <button type="button" className="btn success sm" disabled={busy || pending > 0 || approved < MIN_APPROVED_TASKS} title={error || (pending > 0 ? 'Decide on every clip first' : approved < MIN_APPROVED_TASKS ? `Approve at least ${MIN_APPROVED_TASKS} task${MIN_APPROVED_TASKS === 1 ? '' : 's'} first` : 'Lets the worker book the final assessment')} onClick={() => decide(true)}>
       <Icon name={error ? 'alert' : 'check'} size={16} />{error ? 'Not saved. Try again' : `Approve portfolio (${approved} of ${total} tasks)`}
     </button>
   )

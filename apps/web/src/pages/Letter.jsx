@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { t } from '@pos/shared'
 import { checklistFor } from '../lib/checklist'
 import { getApplication } from '../lib/rpl'
+import { errorText, rplText } from '../lib/rplText'
 import Icon from '../components/Icon'
 import LoadingScreen from '../components/LoadingScreen'
 
@@ -44,9 +45,11 @@ const TEXT = {
 export default function Letter({ profile, preview = null }) {
   const [application, setApplication] = useState(preview?.application)
   const [error, setError] = useState('')
-  const [lang, setLang] = useState(profile.language || 'si')
+  const [lang, setLang] = useState(profile.language || 'si') // the letter's language; the page keeps the worker's
+  const mine = profile.language || 'en'
+  const page = rplText(mine)
 
-  useEffect(() => { if (!preview) getApplication().then(setApplication).catch((e) => setError(e.message)) }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!preview) getApplication().then(setApplication).catch((e) => setError(errorText(e, mine))) }, []) // eslint-disable-line react-hooks/exhaustive-deps
   if (application === undefined && !error) return <LoadingScreen />
 
   const x = TEXT[lang]
@@ -54,15 +57,15 @@ export default function Letter({ profile, preview = null }) {
   const name = application && t(checklistFor(application.trade).trade.name, lang).split(' (')[0]
   const trade = lang === 'en' && name ? `${/^[aeiou]/i.test(name) ? 'an' : 'a'} ${name.toLowerCase()}` : name
   return (
-    <main className="wash letter-page">
+    <main className="wash letter-page" lang={mine}>
       <div className="page">
         <div className="no-print">
           <div className="topnav">
-            <Link className="icon-btn back" to={back} aria-label="Back to your route"><Icon name="chevron-left" /></Link>
+            <Link className="icon-btn back" to={back} aria-label={page.back}><Icon name="chevron-left" /></Link>
           </div>
-          <h1 className="rec-title">Your request letter</h1>
-          <p className="page-lead">Sign it and take it to your Grama Niladhari. Then get the certificate countersigned at the Divisional Secretariat, and photograph it here.</p>
-          <div className="segmented" role="group" aria-label="Letter language" style={{ marginTop: 'var(--space-5)' }}>
+          <h1 className="rec-title">{page.letter.title}</h1>
+          <p className="page-lead">{page.letter.lead}</p>
+          <div className="segmented" role="group" aria-label={page.letter.language} style={{ marginTop: 'var(--space-5)' }}>
             {LANGS.map(([code, label]) => (
               <button key={code} type="button" aria-pressed={lang === code} lang={code} onClick={() => setLang(code)}>{label}</button>
             ))}
@@ -87,13 +90,13 @@ export default function Letter({ profile, preview = null }) {
               <div className="letter-sign"><span>{x.labels.date}</span><span>{x.labels.sign}</span></div>
             </article>
             <div className="sticky-cta no-print">
-              <button type="button" className="btn dark block cta" onClick={() => window.print()}><Icon name="download" size={20} />Print or save as PDF</button>
+              <button type="button" className="btn dark block cta" onClick={() => window.print()}><Icon name="download" size={20} />{page.letter.print}</button>
             </div>
           </>
         ) : (
           <div className="banner danger" role="alert" style={{ marginTop: 'var(--space-6)' }}>
             <Icon name="alert" size={20} />
-            <div className="body small">{error || 'Fill in your details first.'}</div>
+            <div className="body small">{error || page.letter.detailsFirst}</div>
           </div>
         )}
       </div>

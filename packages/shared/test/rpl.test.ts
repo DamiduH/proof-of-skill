@@ -16,6 +16,17 @@ describe('route', () => {
     assert.deepEqual(r.documents, ['nic', 'gn-certificate'])
   })
 
+  test('every reason and missing item comes in all three languages', () => {
+    const results = [{}, { heldLevel: 2 }, { yearsExperience: 2 }, { yearsExperience: 1 }, { yearsExperience: 1, heldLevel: 3 }, { birthDate: '2010-01-01' }] as const
+    for (const r of results.map(route)) {
+      for (const text of [r.reason, ...r.toLevel4]) {
+        assert.match(text.en, /[a-z]/)
+        assert.match(text.si ?? '', /[\u0D80-\u0DFF]/)
+        assert.match(text.ta ?? '', /[\u0B80-\u0BFF]/)
+      }
+    }
+  })
+
   test('experience limits: 4 years, 2 with a certificate, 1.5 for Level 3', () => {
     assert.equal(route({ yearsExperience: 4 }).level, 4)
     assert.equal(route({ yearsExperience: 3.5 }).level, 3)

@@ -72,7 +72,7 @@ trust to a place the worker doesn't control:
 | Time | Firestore server time on save | server time at code issue and at the check |
 | Gemini key | key in the browser bundle | server-held AI Studio key, never shipped to phones |
 | Upload | phone writes to Supabase with its Firebase token | one-time signed URL for one path; can't overwrite |
-| Playback | Supabase RLS on a custom claim | API checks owner or assessor, then signs a URL that works for 5 minutes; the assessor page renews it |
+| Playback | Supabase RLS on a custom claim | API checks owner or assessor, then signs a URL that works for 5 minutes; the pages that play video renew it |
 | Assessors | local script sets a claim | `POST /v1/admin/assessors`, for `ADMIN_EMAILS` only |
 
 Clips saved through the API carry `serverVerified` and `serverChecks`. Firestore rules stop a browser
@@ -149,7 +149,7 @@ Errors look like `{ "error": { "code", "message" } }`. Types: `packages/shared/s
 | `POST /v1/admin/officers` | `ADMIN_EMAILS` | `{email, officer}` sets or clears `tvec_officer`. Officers can open ID documents and test recordings, so give it to few people. |
 | `/v1/officer/*` | officer | applications, documents, the knowledge test and the decisions on them (`routes/officer.ts`) |
 | `/v1/final` | signed in | the worker's final assessment: what is still missing, times, booking, result (`routes/final.ts`) |
-| `/v1/finals/*`, `/v1/portfolios/:uid` | assessor | approve a portfolio, join a final, mark it. Each final needs two different assessor accounts; neither sees the other's marks until both are sent |
+| `/v1/finals/*`, `/v1/portfolios/:uid` | assessor | approve a portfolio (every sent clip decided, at least `MIN_APPROVED_TASKS` approved), join a final, mark it. Each final needs two different assessor accounts; neither sees the other's marks until both are sent |
 | `GET /public/certificates/:code` | anyone | what a sample certificate says, for its QR code (`/check/:code`) |
 
 ## Setup

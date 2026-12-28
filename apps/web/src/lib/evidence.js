@@ -65,7 +65,7 @@ export async function checkAndSave({ take, blob, mimeType, durationSec, gpsArea,
     headers: { 'Content-Type': type, 'x-upsert': 'false', 'cache-control': 'max-age=3600' },
     body: blob,
   }).catch(() => null)
-  if (!put?.ok) throw new Error('Upload failed. Check your connection and record again.')
+  if (!put?.ok) throw Object.assign(new Error('Upload failed. Check your connection and record again.'), { code: 'upload_failed' })
 
   onStage('analyze')
   const res = await api(`/takes/${take.takeId}/analyze`, {

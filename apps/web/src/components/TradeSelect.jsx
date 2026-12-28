@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { t } from '../lib/checklist'
+import { workText } from '../lib/workText'
 import Icon from './Icon'
 import TradeMark from './TradeMark'
 
@@ -67,7 +68,7 @@ export default function TradeSelect({ id, labelId, trades, value, onChange, lang
         <TradeMark trade={current.id} />
         <span className="grow">
           <span className="name" lang={language}>{t(current.name, language)}</span>
-          <span className="meta">NVQ Level {current.nvq_level}</span>
+          <span className="meta">{workText(language).common.level(current.nvq_level)}</span>
         </span>
         <Icon name="chevron-down" size={22} className="chev" />
       </button>
@@ -97,7 +98,7 @@ export default function TradeSelect({ id, labelId, trades, value, onChange, lang
               <TradeMark trade={tr.id} />
               <span className="grow">
                 <span className="name" lang={language}>{t(tr.name, language)}</span>
-                <span className="meta">NVQ Level {tr.nvq_level}</span>
+                <span className="meta">{workText(language).common.level(tr.nvq_level)}</span>
               </span>
               {tr.id === value && <Icon name="check" size={20} strokeWidth={2.5} className="tick" />}
             </li>

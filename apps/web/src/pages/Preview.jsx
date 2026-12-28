@@ -1,4 +1,4 @@
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { PreviewAuthProvider } from '../lib/auth'
 import Setup from './Setup'
 import Consent from './Consent'
@@ -92,7 +92,7 @@ const SAMPLE_RESULT = {
   },
   sha256: 'a3f9c2e81b7d4405e6c1f0b2d9a8e7c6', source: 'in-app', serverChecks: { hashMatches: true }, videoUrl: DUMMY_VIDEO,
 }
-const rec = (phase, result) => () => <Record profile={{ language: 'en' }} preview={{ criterionId: REC, phase, result, video: DUMMY_VIDEO }} />
+const rec = (phase, result) => (lang = 'en') => <Record profile={{ language: lang }} preview={{ criterionId: REC, phase, result, video: DUMMY_VIDEO }} />
 
 // Portfolio: the accepted clips above plus two more, across three units.
 const PF_CLIPS = [
@@ -101,7 +101,7 @@ const PF_CLIPS = [
   clip(12, 'M05.E1.PC1', { status: 'submitted', decision: approved('M05.E1.PC1', 1), days: 3 }),
 ]
 const PF_PROFILE = { name: 'Nimal Perera', language: 'si', yearsExperience: 6 }
-const pf = (clips) => () => <Export preview={{ uid: 'preview-worker', clips, profile: PF_PROFILE }} />
+const pf = (clips) => (lang = 'si') => <Export preview={{ uid: 'preview-worker', clips, profile: { ...PF_PROFILE, language: lang } }} />
 
 // Assessor desk: three candidates' sent clips, some already decided, the rest waiting.
 const sent = (uid, list) => list.filter((c) => c.status === 'submitted').map((c) => ({ ...c, uid, docId: `${uid}-${c.docId}` }))
@@ -268,7 +268,7 @@ const FINALS_LIST = [
 const finalsPage = (list) => () => <Finals client={{ list: async () => list }} preview={{ back: '/preview/assessor', linkFor: (id) => `/preview/final-${id}` }} />
 const CERTIFICATE = { sample: true, code: CODE, fullName: 'Sunil Perera', trade: 'Electrician', level: 4, issuedAt: ago(1), units: checklistFor('electrician').units.map((u) => u.title.en) }
 const allIn = { application: joined({}, { nic: { ...added, review: accepted }, 'gn-certificate': { ...added, review: accepted } }), result: { marks: 9, outOf: 12, review: { decision: 'approved', at: ago(30) } } }
-const homeFinal = (final) => () => <Home profile={{ language: 'en' }} previewClips={SAMPLE_CLIPS} previewJourney={{ ...allIn, final: { missing: [], slots: SLOTS, final } }} />
+const homeFinal = (final) => (lang = 'en') => <Home profile={{ language: lang }} previewClips={SAMPLE_CLIPS} previewJourney={{ ...allIn, final: { missing: [], slots: SLOTS, final } }} />
 
 const SCREENS = {
   signin: { label: 'Sign in', render: () => <SignIn /> },
@@ -291,9 +291,9 @@ const SCREENS = {
   'officer-sunil': { label: 'TVEC officer: check Sunil', render: officerPage('sunil') },
   'officer-kavitha': { label: 'TVEC officer: Kavitha (letter sent back, no test)', render: officerPage('kavitha') },
   'officer-saman': { label: 'TVEC officer: Saman (all accepted)', render: officerPage('saman') },
-  'home-journey': { label: 'Home with the five steps', render: () => <Home profile={{ language: 'en' }} previewClips={SAMPLE_CLIPS} previewJourney={{ application: joined({}, { nic: added }), result: null }} /> },
-  'home-tested': { label: 'Home, test sent', render: () => <Home profile={{ language: 'en' }} previewClips={SAMPLE_CLIPS} previewJourney={{ application: joined({}, { nic: added, 'gn-certificate': added }), result: { marks: 3, outOf: 5 } }} /> },
-  'home-again': { label: 'Home, document sent back', render: () => <Home profile={{ language: 'en' }} previewClips={SAMPLE_CLIPS} previewJourney={{ application: joined({}, { nic: added, 'gn-certificate': { ...added, review: { decision: 'again', reason: 'unclear', at: ago(2) } } }), result: { marks: 3, outOf: 5, review: accepted } }} /> },
+  'home-journey': { label: 'Home with the five steps', render: (lang = 'en') => <Home profile={{ language: lang }} previewClips={SAMPLE_CLIPS} previewJourney={{ application: joined({}, { nic: added }), result: null }} /> },
+  'home-tested': { label: 'Home, test sent', render: (lang = 'en') => <Home profile={{ language: lang }} previewClips={SAMPLE_CLIPS} previewJourney={{ application: joined({}, { nic: added, 'gn-certificate': added }), result: { marks: 3, outOf: 5 } }} /> },
+  'home-again': { label: 'Home, document sent back', render: (lang = 'en') => <Home profile={{ language: lang }} previewClips={SAMPLE_CLIPS} previewJourney={{ application: joined({}, { nic: added, 'gn-certificate': { ...added, review: { decision: 'again', reason: 'unclear', at: ago(2) } } }), result: { marks: 3, outOf: 5, review: accepted } }} /> },
   final: { label: 'Final assessment: not open yet', render: finalPage(['test', 'portfolio'], null) },
   'final-book': { label: 'Final assessment: pick a time', render: finalPage([], null) },
   'final-booked': { label: 'Final assessment: booked (simulated call, real camera)', render: finalPage([], finalOf()) },
@@ -314,36 +314,37 @@ const SCREENS = {
   consent: { label: 'Consent (after sign-in)', render: () => <Consent language="en" preview /> },
   'consent-si': { label: 'Consent in Sinhala', render: () => <Consent language="si" preview /> },
   'consent-ta': { label: 'Consent in Tamil', render: () => <Consent language="ta" preview /> },
-  home: { label: 'Home (sample clips)', render: () => <Home profile={{ language: 'en' }} previewClips={SAMPLE_CLIPS} /> },
+  home: { label: 'Home (sample clips)', render: (lang = 'en') => <Home profile={{ language: lang }} previewClips={SAMPLE_CLIPS} /> },
   'home-si': { label: 'Home in Sinhala (sample clips)', render: () => <Home profile={{ language: 'si' }} previewClips={SAMPLE_CLIPS} /> },
-  'home-noredo': { label: 'Home, nothing to redo', render: () => <Home profile={{ language: 'en' }} previewClips={SAMPLE_CLIPS.slice(0, 4)} /> },
+  'home-noredo': { label: 'Home, nothing to redo', render: (lang = 'en') => <Home profile={{ language: lang }} previewClips={SAMPLE_CLIPS.slice(0, 4)} /> },
   'record': { label: 'Record: brief before filming', render: rec('idle') },
   'record-cam': { label: 'Record: camera open', render: rec('preview') },
   'record-rec': { label: 'Record: recording', render: rec('recording') },
   'record-checking': { label: 'Record: checking the clip', render: rec('checking') },
   'record-nocam': { label: 'Record: open in Chrome (WhatsApp, Facebook)', render: rec('nocam') },
-  'record-notfound': { label: 'Record: task not found', render: () => <Record profile={{ language: 'en' }} preview={{ criterionId: 'NONE', phase: 'idle' }} /> },
+  'record-notfound': { label: 'Record: task not found', render: (lang = 'en') => <Record profile={{ language: lang }} preview={{ criterionId: 'NONE', phase: 'idle' }} /> },
   'record-result': { label: 'Record: result', render: rec('result', SAMPLE_RESULT) },
-  portfolio: { label: 'Portfolio (5 accepted clips, 3 units)', render: pf(PF_CLIPS) },
-  'portfolio-empty': { label: 'Portfolio, nothing accepted yet', render: pf([]) },
-  assessor: { label: 'Assessor desk (3 candidates, PC)', render: desk(AS_CLIPS) },
+  portfolio: { label: 'Portfolio (5 approved clips, 3 units)', render: pf(PF_CLIPS) },
+  'portfolio-empty': { label: 'Portfolio, nothing approved yet', render: pf([]) },
+  assessor: { label: 'Assessor desk (3 workers, PC)', render: desk(AS_CLIPS) },
   'assessor-nimal': { label: 'Assessor: review Nimal (video + chat)', render: candidatePage('nimal') },
   'assessor-kavitha': { label: 'Assessor: review Kavitha (Tamil)', render: candidatePage('kavitha') },
   'assessor-saman': { label: 'Assessor: review Saman', render: candidatePage('saman') },
   'assessor-empty': { label: 'Assessor desk, nothing sent yet', render: desk([]) },
   'portfolio-assessor': { label: 'Portfolio as the assessor sees it', render: () => <Export preview={{ uid: 'preview-worker', clips: PF_CLIPS, profile: PF_PROFILE, assessor: true, back: '/preview/assessor' }} /> },
-  'home-empty': { label: 'Home, first visit (no clips)', render: () => <Home profile={{ language: 'en' }} previewClips={[]} /> },
+  'home-empty': { label: 'Home, first visit (no clips)', render: (lang = 'en') => <Home profile={{ language: lang }} previewClips={[]} /> },
 }
 
 export default function Preview() {
   const { screen } = useParams()
+  const [params] = useSearchParams()
   const entry = SCREENS[screen]
 
   if (!entry) {
     return (
       <main className="page stack">
         <h1>Screen previews</h1>
-        <p className="muted">Dev only. Nothing is saved.</p>
+        <p className="muted">Dev only. Nothing is saved. Add ?lang=si or ?lang=ta to Home, Record and Portfolio screens; assessor screens have their own language buttons.</p>
         {Object.entries(SCREENS).map(([key, { label }]) => (
           <Link key={key} className="row-item" to={`/preview/${key}`}>
             <span className="body"><span className="title">{label}</span></span>
@@ -353,5 +354,5 @@ export default function Preview() {
     )
   }
 
-  return <PreviewAuthProvider user={FAKE_USER}>{entry.render()}</PreviewAuthProvider>
+  return <PreviewAuthProvider user={FAKE_USER}>{entry.render(params.get('lang') || undefined)}</PreviewAuthProvider>
 }

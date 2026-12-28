@@ -8,10 +8,14 @@ import {
   clipPromptArgs,
   criteria,
   LANGUAGE_NAMES,
+  languageOf,
   normaliseAnalysis,
   PROMPT_VERSION,
+  readTranslatedNotes,
   retakeMessagePrompt,
   sampleAnalysis,
+  translatedNotesSchema,
+  translateNotesPrompt,
 } from '@pos/shared'
 import { markPrompt, markSchema, transcribePrompt, transcriptSchema } from '@pos/shared/knowledge'
 import type { TestMarker } from '../ports-rpl.ts'
@@ -91,13 +95,23 @@ export function geminiService({
     },
 
     async retakeMessage({ reason, criterion, language }) {
-      if (!client || language === 'en') return null
+      if (!client || languageOf(reason) === language) return null
       const { res } = await generate({
         model,
         contents: retakeMessagePrompt({ reason, criterionText: criterion.text, languageName: LANGUAGE_NAMES[language] }),
         config: { temperature: 0.3 },
       })
       return res.text?.trim() || null
+    },
+
+    async translateNotes({ texts, language }) {
+      if (!client) return null
+      const { res } = await generate({
+        model,
+        contents: translateNotesPrompt({ texts, languageName: LANGUAGE_NAMES[language] }),
+        config: { responseMimeType: 'application/json', responseJsonSchema: translatedNotesSchema, temperature: 0 },
+      })
+      return readTranslatedNotes(JSON.parse(res.text || '{}'), texts.length)
     },
 
     // Knowledge test. Only the question, the marking points and the voice or its text go to Gemini:

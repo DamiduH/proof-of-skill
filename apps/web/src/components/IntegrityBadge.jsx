@@ -1,14 +1,9 @@
 import { isManipulated } from '@pos/shared/analysis'
+import { deskText } from '../lib/deskText'
+import { fmtMoment } from '../lib/assessor'
 import Icon from './Icon'
 
-// Wording is deliberate: the hash shows the file is unchanged since recording, not that it is real.
-const HASH_LABEL = {
-  checking: 'checking…',
-  match: 'matches the stored video',
-  changed: 'stored video differs from the recording',
-  error: 'could not check',
-}
-
+// Wording (lib/deskText.js, `proof`) is deliberate: the hash shows the file is unchanged since recording, not that it is real.
 const fmtDuration = (s) => (s ? `${Math.floor(s / 60)}:${String(Math.round(s) % 60).padStart(2, '0')}` : '?')
 
 // One fact. ok=true shows a green check, ok=false a red alert and red bold text, ok=undefined plain.
@@ -22,17 +17,18 @@ function Fact({ ok, children, ...rest }) {
   )
 }
 
-export default function IntegrityBadge({ clip, hashCheck = null, onCheckHash = null }) {
+export default function IntegrityBadge({ clip, hashCheck = null, onCheckHash = null, lang = 'en' }) {
+  const x = deskText(lang).proof
   if (!clip.verified || clip.source !== 'in-app') {
     return (
       <div className="banner danger">
         <Icon name="alert" size={20} />
         <div className="body">
-          <strong>Uploaded: not verified</strong>
+          <strong>{x.uploaded}</strong>
           {clip.originalSha256 && (
             <ul className="lines compact small">
-              <Fact>Area saved in the video file: {clip.gpsArea?.label ? `${clip.gpsArea.label} (${clip.gpsArea.precision || 'coarse'})` : 'none'}</Fact>
-              <Fact>The server removed the exact place and phone details from the file</Fact>
+              <Fact>{x.fileArea}: {clip.gpsArea?.label ? `${clip.gpsArea.label} (${clip.gpsArea.precision || x.coarse})` : x.noArea}</Fact>
+              <Fact>{x.removed}</Fact>
             </ul>
           )}
         </div>
@@ -40,7 +36,7 @@ export default function IntegrityBadge({ clip, hashCheck = null, onCheckHash = n
     )
   }
 
-  const when = clip.recordedAt?.toDate ? clip.recordedAt.toDate().toLocaleString() : ''
+  const when = fmtMoment(clip.recordedAt, lang)
   const q = clip.analysis?.quality || {}
   const sc = clip.serverChecks
   const cut = q.continuity === 'cut_suspected'
@@ -52,33 +48,33 @@ export default function IntegrityBadge({ clip, hashCheck = null, onCheckHash = n
     <div className={`banner ${failed ? 'warning' : 'success'}`}>
       <Icon name={failed ? 'alert' : 'shield'} size={20} />
       <div className="body">
-        <strong>Recorded in the app{failed ? ': some checks failed' : ''}</strong>
+        <strong>{x.inApp}{failed ? `: ${x.someFailed}` : ''}</strong>
         <ul className="lines compact small">
           <Fact ok={Boolean(q.spoken_code_match)}>
-            Spoken code <span className="num">{clip.spokenCode}</span>:{' '}
-            {q.spoken_code_match ? 'heard' : `not heard${q.spoken_code_heard ? ` (heard ${q.spoken_code_heard})` : ''}`}
+            {x.code} <span className="num">{clip.spokenCode}</span>:{' '}
+            {q.spoken_code_match ? x.heard : x.notHeard(q.spoken_code_heard)}
           </Fact>
-          <Fact>Area: {clip.gpsArea?.label ? `${clip.gpsArea.label} (${clip.gpsArea.precision || 'coarse'})` : 'not shared'}</Fact>
-          {flagged && <Fact ok={false}>Gemini flagged speech or text aimed at the review</Fact>}
-          {cut && <Fact ok={false}>Gemini suspects a cut in the video</Fact>}
-          <Fact><span className="num">Server time: {when}, length {fmtDuration(clip.durationSec)}</span></Fact>
-          {!sc && <Fact ok={false}>Not checked by the server: the AI result was saved by the worker's browser</Fact>}
-          {sc && <Fact ok>Code issued by the server</Fact>}
-          {sc && <Fact ok={Boolean(sc.hashMatches)}>{sc.hashMatches ? "Stored file matches the phone's hash" : 'Hash differs'}</Fact>}
+          <Fact>{x.area}: {clip.gpsArea?.label ? `${clip.gpsArea.label} (${clip.gpsArea.precision || x.coarse})` : x.notShared}</Fact>
+          {flagged && <Fact ok={false}>{x.aimed}</Fact>}
+          {cut && <Fact ok={false}>{x.cut}</Fact>}
+          <Fact><span className="num">{x.time(when, fmtDuration(clip.durationSec))}</span></Fact>
+          {!sc && <Fact ok={false}>{x.noServer}</Fact>}
+          {sc && <Fact ok>{x.codeIssued}</Fact>}
+          {sc && <Fact ok={Boolean(sc.hashMatches)}>{sc.hashMatches ? x.fileMatches : x.fileDiffers}</Fact>}
           {sc && (
             <Fact ok={Boolean(sc.withinTimeWindow)}>
-              {sc.withinTimeWindow ? `Checked ${sc.secondsFromIssueToCheck}s after the code was issued` : 'Checked after the code expired'}
+              {sc.withinTimeWindow ? x.inTime(sc.secondsFromIssueToCheck) : x.late}
             </Fact>
           )}
           <Fact ok={hashCheck === 'match' ? true : hashCheck === 'changed' || hashCheck === 'error' ? false : undefined} title={clip.sha256}>
-            SHA-256: <span className="num" style={{ fontFamily: 'var(--font-mono)' }}>{clip.sha256?.slice(0, 16)}…</span> (unchanged since recorded in the app)
+            SHA-256: <span className="num" style={{ fontFamily: 'var(--font-mono)' }}>{clip.sha256?.slice(0, 16)}…</span> {x.unchanged}
             {hashCheck ? (
-              <> — {HASH_LABEL[hashCheck]}</>
+              <> — {x.hash[hashCheck]}</>
             ) : (
               onCheckHash && (
                 <>
                   {' '}
-                  <button type="button" className="link small" onClick={onCheckHash}>Check now</button>
+                  <button type="button" className="link small" onClick={onCheckHash}>{x.checkNow}</button>
                 </>
               )
             )}

@@ -73,6 +73,15 @@ export interface RetakeMessageResponse {
   method: 'gemini' | 'english-note'
 }
 
+/** POST /v1/translate (assessor only): the AI's notes on a clip in the assessor's language, in the same order. */
+export interface TranslateRequest {
+  texts: string[]
+  language: Lang
+}
+export interface TranslateResponse {
+  texts: string[]
+}
+
 /** GET /v1/clips/:clipDocId/playback (owner or assessor). */
 export interface PlaybackResponse {
   url: string

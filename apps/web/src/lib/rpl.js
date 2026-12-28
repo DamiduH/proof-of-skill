@@ -14,7 +14,12 @@ async function put(url, blob, type) {
 /** Final assessment times are shown in Sri Lanka time wherever the page is opened. */
 const inColombo = (options) => (iso) => new Date(iso).toLocaleString('en-GB', { timeZone: 'Asia/Colombo', ...options })
 const englishDay = inColombo({ weekday: 'long', day: 'numeric', month: 'long' })
-export const slotTime = inColombo({ hour: 'numeric', minute: '2-digit', hour12: true })
+const englishTime = inColombo({ hour: 'numeric', minute: '2-digit', hour12: true })
+const HALF_DAY = { si: { am: 'පෙ.ව.', pm: 'ප.ව.' }, ta: { am: 'மு.ப.', pm: 'பி.ப.' } }
+export function slotTime(iso, lang) {
+  const [clock, half] = englishTime(iso).split(/\s/)
+  return HALF_DAY[lang] ? `${HALF_DAY[lang][half.toLowerCase()]} ${clock}` : `${clock} ${half}`
+}
 
 /** Written out here because many browsers have no Sinhala or Tamil dates and fall back to English. Sunday and January first. */
 const DAYS = {
@@ -30,6 +35,12 @@ export function slotDay(iso, lang) {
   if (!DAYS[lang]) return englishDay(iso)
   const d = new Date(new Date(iso).getTime() + COLOMBO_MS)
   return `${DAYS[lang][d.getUTCDay()]}, ${MONTHS[lang][d.getUTCMonth()]} ${d.getUTCDate()}`
+}
+
+/** "28 Dec", with the month written out in Sinhala and Tamil. In the reader's own time zone. */
+export function shortDay(ms, lang) {
+  const d = new Date(ms)
+  return MONTHS[lang] ? `${MONTHS[lang][d.getMonth()]} ${d.getDate()}` : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
 }
 
 export const getApplication = async () => (await api('/application')).application

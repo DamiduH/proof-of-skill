@@ -33,3 +33,7 @@ export const MAX_AUDIO_BYTES = 2 * 1024 * 1024
 /** The private bucket's cap (Supabase free plan). */
 export const MAX_TEST_RECORDING_BYTES = 50 * 1024 * 1024
 export const MAX_DOCUMENT_BYTES = 5 * 1024 * 1024
+
+/** The AI's notes on one clip, sent together to be translated for the assessor. */
+export const MAX_NOTES = 60
+export const MAX_NOTE_LENGTH = 1000

@@ -5,6 +5,8 @@ import { findCriterion, instructionFor } from '../lib/checklist'
 import { checkAndSave, startTake, takeUsable } from '../lib/evidence'
 import { MAX_INLINE_BYTES, MAX_SECONDS, openCamera, startRecording, stopStream } from '../lib/recorder'
 import { cameraSupported, getCoarseLocation, inAppBrowser } from '../lib/integrity'
+import { errorText } from '../lib/rplText'
+import { workText } from '../lib/workText'
 import AnalysisView from '../components/AnalysisView'
 import { isManipulated } from '@pos/shared/analysis'
 import Icon from '../components/Icon'
@@ -19,6 +21,8 @@ export default function Record({ profile, preview = null }) {
   const nav = useNavigate()
   const criterion = findCriterion(preview?.criterionId || params.get('c'))
   const lang = profile.language || 'en'
+  const text = workText(lang)
+  const x = text.record
 
   const videoRef = useRef(null)
   const streamRef = useRef(null)
@@ -52,18 +56,18 @@ export default function Record({ profile, preview = null }) {
 
   if (!criterion) {
     return (
-      <main className="wash rec-notice">
+      <main className="wash rec-notice" lang={lang}>
         <div className="page cascade">
           <div className="topnav">
-            <Link className="icon-btn back" to="/" aria-label="Back to home"><Icon name="chevron-left" /></Link>
+            <Link className="icon-btn back" to="/" aria-label={text.common.backHome}><Icon name="chevron-left" /></Link>
           </div>
           <div className="notice-body">
             <span className="icon-orb" aria-hidden="true"><Icon name="search" size={28} /></span>
-            <h1 className="rec-title">We couldn’t find this task</h1>
-            <p className="page-lead">Pick a task from Home to film it.</p>
+            <h1 className="rec-title">{x.notFound}</h1>
+            <p className="page-lead">{x.notFoundText}</p>
           </div>
           <div className="sticky-cta">
-            <Link className="btn dark block cta" to="/">Back to home</Link>
+            <Link className="btn dark block cta" to="/">{text.common.backHome}</Link>
           </div>
         </div>
       </main>
@@ -80,35 +84,35 @@ export default function Record({ profile, preview = null }) {
       }).catch(() => {})
     }
     return (
-      <main className="wash rec-notice">
+      <main className="wash rec-notice" lang={lang}>
         <div className="page cascade">
           <div className="topnav">
-            <Link className="icon-btn back" to="/" aria-label="Back to home"><Icon name="chevron-left" /></Link>
+            <Link className="icon-btn back" to="/" aria-label={text.common.backHome}><Icon name="chevron-left" /></Link>
             <span className="rec-code">{criterion.id}</span>
           </div>
           <div className="notice-body">
             <span className="icon-orb warn" aria-hidden="true"><Icon name="globe" size={28} /></span>
-            <h1 className="rec-title">Open in Chrome to film</h1>
-            <p className="page-lead">WhatsApp and Facebook block the camera. Open this page in Chrome (or Safari on iPhone).</p>
+            <h1 className="rec-title">{x.openChrome}</h1>
+            <p className="page-lead">{x.openChromeText}</p>
           </div>
           <ol className="rec-steps how">
             <li>
               <span className="ic">1</span>
-              <span className="body"><span className="label">Tap the menu</span><span className="text">The ⋮ or ⋯ button at the top of this screen.</span></span>
+              <span className="body"><span className="label">{x.tapMenu}</span><span className="text">{x.tapMenuText}</span></span>
             </li>
             <li>
               <span className="ic">2</span>
-              <span className="body"><span className="label">Choose “Open in Chrome”</span><span className="text">Or copy the link below and paste it into Chrome.</span></span>
+              <span className="body"><span className="label">{x.chooseChrome}</span><span className="text">{x.chooseChromeText}</span></span>
             </li>
           </ol>
-          <div className="notice-langs">
+          {lang === 'en' && <div className="notice-langs">
             <p lang="si">WhatsApp/Facebook තුළ කැමරාව වැඩ නොකරයි. Chrome තුළ විවෘත කරන්න.</p>
             <p lang="ta">WhatsApp/Facebook-இல் கேமரா வேலை செய்யாது. Chrome-இல் திறக்கவும்.</p>
-          </div>
+          </div>}
           <div className="sticky-cta">
             <button type="button" className="btn dark block cta" onClick={copyLink}>
               <Icon name={copied ? 'check' : 'doc'} size={20} />
-              {copied ? 'Link copied' : 'Copy link'}
+              {copied ? x.linkCopied : x.copyLink}
             </button>
           </div>
         </div>
@@ -130,7 +134,7 @@ export default function Record({ profile, preview = null }) {
       gpsRef.current = getCoarseLocation() // ask early; resolves in background
       await prepareTake()
     } catch (e) {
-      setError(e.name === 'NotAllowedError' ? 'Camera and microphone access is needed to record. Allow access in your browser settings and try again.' : e.message)
+      setError(errorText(e, lang))
       setPhase('error')
     }
   }
@@ -164,7 +168,7 @@ export default function Record({ profile, preview = null }) {
     stopStream(streamRef.current)
     setPhase('checking')
     try {
-      if (blob.size > MAX_INLINE_BYTES) throw new Error('This take is too large. Please record a shorter clip.')
+      if (blob.size > MAX_INLINE_BYTES) throw Object.assign(new Error('This clip is too large. Please record a shorter one.'), { code: 'too_large' })
       const gpsArea = await gpsRef.current
       const { analysis, sha256, serverChecks } = await checkAndSave({
         take, blob, mimeType, durationSec, gpsArea, criterion, profile, uid: user.uid,
@@ -178,7 +182,7 @@ export default function Record({ profile, preview = null }) {
 
   function fail(e) {
     stopStream(streamRef.current)
-    setError(e.message || String(e))
+    setError(errorText(e, lang))
     setPhase('error')
   }
 
@@ -193,37 +197,37 @@ export default function Record({ profile, preview = null }) {
   const match = result?.analysis?.matches?.find((m) => m.criterion_id === criterion.id)
   const usable = result?.analysis?.quality?.usable !== false
   const verdict = !usable
-    ? { title: 'Please film this again', text: result?.analysis?.retake_advice || 'The clip could not be checked properly.' }
+    ? { title: x.again, text: result?.analysis?.retake_advice || x.againText }
     : isManipulated(result?.analysis)
-      ? { title: 'Your assessor will check this clip', text: 'Something said or shown in it needs a person to look. Next time, only show and explain the work.' }
+      ? { title: x.needsPerson, text: x.needsPersonText }
     : match?.strength === 'strong'
-      ? { title: 'Good evidence for this task', text: 'Your assessor makes the final decision.' }
+      ? { title: x.good, text: x.goodText }
       : match
-        ? { title: 'Some of the task is shown', text: 'You can keep this clip or film again to show more.' }
-        : { title: 'This task was not found in the clip', text: 'Check the tip below and try again.' }
+        ? { title: x.some, text: x.someText }
+        : { title: x.none, text: x.noneText }
 
   return (
     <>
       {/* Keep the video node mounted in one stable slot so srcObject survives the idle -> preview transition. */}
-      <div className={inCamera ? 'cam-stage' : 'sr-only'} aria-hidden={!inCamera}>
+      <div className={inCamera ? 'cam-stage' : 'sr-only'} aria-hidden={!inCamera} lang={lang}>
         <video ref={videoRef} className="cam-video" playsInline autoPlay muted />
         {inCamera && (
           <>
             <div className="cam-top">
-              <Link className="icon-btn glass" to="/" aria-label="Close camera">
+              <Link className="icon-btn glass" to="/" aria-label={x.closeCamera}>
                 <Icon name="close" />
               </Link>
               {phase === 'recording' ? (
                 <span className="rec-badge num" aria-live="off">{fmt(secs)} / {fmt(MAX_SECONDS)}</span>
               ) : (
-                <span className="cam-pill num">{takeReady ? `Max ${fmt(MAX_SECONDS)}` : 'Getting code…'}</span>
+                <span className="cam-pill num">{takeReady ? x.max(fmt(MAX_SECONDS)) : x.gettingCode}</span>
               )}
               <button
                 type="button"
                 className="icon-btn glass"
                 onClick={flipCamera}
                 disabled={phase === 'recording'}
-                aria-label="Flip camera"
+                aria-label={x.flipCamera}
               >
                 <Icon name="flip" />
               </button>
@@ -232,7 +236,7 @@ export default function Record({ profile, preview = null }) {
             <div className="cam-center">
               {phase === 'recording' && (
                 <div className="spoken-code">
-                  <small>Say this code</small>
+                  <small>{x.sayThisCode}</small>
                   <strong>{code}</strong>
                 </div>
               )}
@@ -245,7 +249,7 @@ export default function Record({ profile, preview = null }) {
                 className={phase === 'recording' ? 'shutter recording' : 'shutter'}
                 onClick={phase === 'recording' ? () => recRef.current.stop() : begin}
                 disabled={phase === 'preview' && !takeReady}
-                aria-label={phase === 'recording' ? 'Stop recording' : 'Start recording'}
+                aria-label={phase === 'recording' ? x.stop : x.start}
               />
             </div>
           </>
@@ -253,15 +257,15 @@ export default function Record({ profile, preview = null }) {
       </div>
 
       {(phase === 'idle' || phase === 'error') && (
-        <main className="wash">
+        <main className="wash" lang={lang}>
           <div className="page rec-brief cascade">
             <div className="topnav">
-              <Link className="icon-btn back" to="/" aria-label="Back to home"><Icon name="chevron-left" /></Link>
+              <Link className="icon-btn back" to="/" aria-label={text.common.backHome}><Icon name="chevron-left" /></Link>
               <span className="rec-code">{criterion.id}</span>
             </div>
 
             <header>
-              <p className="slot-kicker">Film this · up to {fmt(MAX_SECONDS)}</p>
+              <p className="slot-kicker">{x.filmThisUpTo(fmt(MAX_SECONDS))}</p>
               <h1 className="rec-title" lang={lang}>{instr.show}</h1>
               <ListenButton criterionId={criterion.id} lang={lang} />
             </header>
@@ -271,7 +275,7 @@ export default function Record({ profile, preview = null }) {
                 <li>
                   <span className="ic"><Icon name="mic" size={20} /></span>
                   <span className="body">
-                    <span className="label">While filming, say</span>
+                    <span className="label">{x.whileFilming}</span>
                     <span className="text" lang={lang}>{instr.why}</span>
                   </span>
                 </li>
@@ -279,15 +283,15 @@ export default function Record({ profile, preview = null }) {
               <li>
                 <span className="ic"><Icon name="hash" size={20} /></span>
                 <span className="body">
-                  <span className="label">Say the code out loud</span>
-                  <span className="text">A 4-digit number appears when you start. Saying it shows the clip was filmed now.</span>
+                  <span className="label">{x.sayCode}</span>
+                  <span className="text">{x.sayCodeText}</span>
                 </span>
               </li>
               <li>
                 <span className="ic"><Icon name="video" size={20} /></span>
                 <span className="body">
-                  <span className="label">Keep your hands in view</span>
-                  <span className="text">Film in one go, with the work and your hands in the frame.</span>
+                  <span className="label">{x.hands}</span>
+                  <span className="text">{x.handsText}</span>
                 </span>
               </li>
             </ul>
@@ -301,7 +305,7 @@ export default function Record({ profile, preview = null }) {
             <div className="sticky-cta">
               <button type="button" className="btn dark block cta" onClick={() => openPreview()}>
                 <Icon name="video" size={22} />
-                {phase === 'error' ? 'Try again' : 'Open camera'}
+                {phase === 'error' ? text.common.tryAgain : x.openCamera}
               </button>
             </div>
           </div>
@@ -309,30 +313,30 @@ export default function Record({ profile, preview = null }) {
       )}
 
       {phase === 'checking' && (
-        <main className="wash rec-checking" aria-busy="true">
+        <main className="wash rec-checking" aria-busy="true" lang={lang}>
           <div className="inner cascade">
             <span className="icon-orb" aria-hidden="true"><span className="spinner" /></span>
-            <h1 className="rec-title" style={{ textAlign: 'center' }}>Checking your clip</h1>
+            <h1 className="rec-title" style={{ textAlign: 'center' }}>{x.checking}</h1>
             <ul className="check-list">
-              <li><Icon name="shield" size={18} />Uploading it securely</li>
-              <li><Icon name="check" size={18} />Making sure the file is unchanged since recorded in the app</li>
-              <li><Icon name="video" size={18} />Matching your work to the checklist</li>
+              <li><Icon name="shield" size={18} />{x.uploading}</li>
+              <li><Icon name="check" size={18} />{x.unchanged}</li>
+              <li><Icon name="video" size={18} />{x.matching}</li>
             </ul>
-            <p className="form-hint" style={{ textAlign: 'center' }}>This takes about a minute. Keep this screen open.</p>
+            <p className="form-hint" style={{ textAlign: 'center' }}>{x.aboutMinute}</p>
           </div>
         </main>
       )}
 
       {phase === 'result' && result && (
-        <main className="wash">
+        <main className="wash" lang={lang}>
           <div className="page rec-result cascade">
             <div className="topnav">
               <span className="rec-code">{criterion.id}</span>
-              <Link className="icon-btn" to="/" aria-label="Close" style={{ marginLeft: 'auto' }}><Icon name="close" /></Link>
+              <Link className="icon-btn" to="/" aria-label={text.common.close} style={{ marginLeft: 'auto' }}><Icon name="close" /></Link>
             </div>
 
             <header>
-              <p className="slot-kicker">Clip checked</p>
+              <p className="slot-kicker">{x.checked}</p>
               <h1 className="rec-title">{verdict.title}</h1>
               <p className="page-lead">{verdict.text}</p>
             </header>
@@ -340,28 +344,28 @@ export default function Record({ profile, preview = null }) {
             {result.serverChecks?.hashMatches && (
               <div className="rec-proof">
                 <span className="ic"><Icon name="shield" size={18} /></span>
-                <span><b>Recorded in the app.</b> The server received the same file this phone recorded.</span>
+                <span><b>{x.inApp}</b> {x.inAppText}</span>
               </div>
             )}
 
             {result.videoUrl && (
-              <section className="rec-clip" aria-label="Your clip">
+              <section className="rec-clip" aria-label={x.yourClip}>
                 <video src={result.videoUrl} controls playsInline preload="metadata" />
               </section>
             )}
 
             <section className="rec-analysis">
-              <AnalysisView analysis={result.analysis} />
+              <AnalysisView analysis={result.analysis} lang={lang} worker />
             </section>
 
             <div className="sticky-cta rec-actions">
               <button type="button" className="btn secondary cta" onClick={() => { setResult(null); openPreview() }}>
                 <Icon name="retake" size={20} />
-                Re-take
+                {x.filmAgain}
               </button>
               <button type="button" className="btn dark cta" onClick={() => nav('/')}>
                 <Icon name="check" size={20} />
-                Back to my tasks
+                {x.backToTasks}
               </button>
             </div>
           </div>

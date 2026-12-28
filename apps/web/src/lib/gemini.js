@@ -6,10 +6,14 @@ import {
   clipAnalysisPrompt,
   clipPromptArgs,
   LANGUAGE_NAMES,
+  languageOf,
   normaliseAnalysis,
   PROMPT_VERSION,
+  readTranslatedNotes,
   retakeMessagePrompt,
   sampleAnalysis as sample,
+  translatedNotesSchema,
+  translateNotesPrompt,
 } from '@pos/shared'
 import { checklist, criteria } from './checklist'
 import { api, apiEnabled } from './api'
@@ -41,7 +45,7 @@ export async function analyzeClip({ blob, mimeType, spokenCode, criterion, profi
     const quality = { ...sample.quality, spoken_code_heard: spokenCode }
     return { ...norm({ ...sample, matches, quality }), _sample: true, _prompt: PROMPT_VERSION }
   }
-  if (blob.size > MAX_INLINE_BYTES) throw new Error('Clip is too large to check. Record a shorter take.')
+  if (blob.size > MAX_INLINE_BYTES) throw Object.assign(new Error('Clip is too large to check. Record a shorter take.'), { code: 'too_large' })
 
   const data = await blobToBase64(blob)
   const result = await analysisModel().generateContent([
@@ -51,9 +55,9 @@ export async function analyzeClip({ blob, mimeType, spokenCode, criterion, profi
   return { ...norm(JSON.parse(result.response.text())), _prompt: PROMPT_VERSION, _model: GEMINI_MODEL }
 }
 
-/** Rejection loop: turn the assessor's English reason into a re-take request in the worker's language. */
+/** Rejection loop: turn the assessor's note into a re-take request in the worker's language. */
 export async function retakeMessage({ reason, criterion, language }) {
-  if (language === 'en') return reason
+  if (languageOf(reason) === language) return reason
   if (apiEnabled) {
     // Server-held key; the API checks the assessor role.
     try {
@@ -77,7 +81,7 @@ export async function retakeMessage({ reason, criterion, language }) {
 /**
  * Worker message for a rejection. Quick reasons have pre-written si/ta text, so they
  * need no AI call. Only a free-text note goes through Gemini; if that fails, the
- * note is kept in English after the pre-written text. The assessor sees and can edit
+ * note is kept as the assessor wrote it after the pre-written text. The assessor sees and can edit
  * the result before it is sent.
  */
 export async function composeRetake({ codes, note, criterion, language, reasons }) {
@@ -86,8 +90,24 @@ export async function composeRetake({ codes, note, criterion, language, reasons 
   const canned = picked.map((r) => r[lang] || r.en).join(' ')
   const extra = note?.trim()
   if (!extra) return { text: canned, method: 'pre-written' }
-  if (lang === 'en') return { text: [canned, extra].filter(Boolean).join(' '), method: 'pre-written' }
+  if (languageOf(extra) === lang) return { text: [canned, extra].filter(Boolean).join(' '), method: 'pre-written' }
   const translated = await retakeMessage({ reason: extra, criterion, language: lang })
   const ok = translated && translated !== extra
-  return { text: [canned, translated].filter(Boolean).join(' '), method: ok ? 'gemini' : 'english-note' }
+  return { text: [canned, translated].filter(Boolean).join(' '), method: ok ? 'gemini' : 'untranslated' }
+}
+
+/** The AI's notes on a clip in the assessor's language, one for each text, or null if that didn't work. */
+export async function translateNotes({ texts, language }) {
+  try {
+    if (apiEnabled) return (await api('/translate', { method: 'POST', body: { texts, language } })).texts
+    if (USE_SAMPLE) return null
+    const model = getGenerativeModel(ai, {
+      model: GEMINI_MODEL,
+      generationConfig: { responseMimeType: 'application/json', responseJsonSchema: translatedNotesSchema, temperature: 0 },
+    })
+    const r = await model.generateContent(translateNotesPrompt({ texts, languageName: LANGUAGE_NAMES[language] }))
+    return readTranslatedNotes(JSON.parse(r.response.text()), texts.length)
+  } catch {
+    return null
+  }
 }

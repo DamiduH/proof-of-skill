@@ -116,6 +116,10 @@ export function setup(overrides: Partial<Deps['config']> = {}) {
       async retakeMessage({ reason, language }) {
         return language === 'en' ? null : `[${language}] ${reason}`
       },
+      async translateNotes({ texts, language }) {
+        geminiCalls.push({ translate: texts.length })
+        return texts.includes('fail') ? null : texts.map((x) => `[${language}] ${x}`)
+      },
       async speak(text) {
         geminiCalls.push({ speak: text })
         return { audio: new TextEncoder().encode(`RIFF:${text}`), mimeType: 'audio/wav' }

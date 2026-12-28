@@ -21,6 +21,7 @@ const app = createApp(
     config: {
       allowedOrigins: env.ALLOWED_ORIGINS,
       appCheckEnforce: env.APP_CHECK_ENFORCE,
+      consentEnforce: env.CONSENT_ENFORCE,
       adminEmails: env.ADMIN_EMAILS,
       takesPerHour: env.TAKES_PER_HOUR,
       playbackTtlSeconds: env.PLAYBACK_URL_TTL_SECONDS,

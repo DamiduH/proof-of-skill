@@ -19,6 +19,8 @@ export function setup(overrides: Partial<Deps['config']> = {}) {
   const clips = new Map<string, ClipRecord & { recordedAt: Date }>()
   const objects = new Map<string, Uint8Array>()
   const claims = new Map<string, boolean>()
+  /** `${uid}/${version}` of each agreement. */
+  const consents = new Set<string>()
   const geminiCalls: unknown[] = []
 
   const deps: Deps = {
@@ -53,6 +55,9 @@ export function setup(overrides: Partial<Deps['config']> = {}) {
         if (!t || !from.includes(t.status)) return null
         t.status = to
         return structuredClone(t)
+      },
+      async hasConsent(uid, version) {
+        return consents.has(`${uid}/${version}`)
       },
       async countTakesSince(uid, since) {
         return [...takes.values()].filter((t) => t.uid === uid && t.issuedAt >= since).length
@@ -100,6 +105,7 @@ export function setup(overrides: Partial<Deps['config']> = {}) {
     config: {
       allowedOrigins: ['https://app.test'],
       appCheckEnforce: false,
+      consentEnforce: false,
       adminEmails: ['admin@example.com'],
       takesPerHour: 5,
       playbackTtlSeconds: 300,
@@ -129,6 +135,7 @@ export function setup(overrides: Partial<Deps['config']> = {}) {
     clips,
     objects,
     claims,
+    consents,
     geminiCalls,
     advance(seconds: number) {
       clock = new Date(clock.getTime() + seconds * 1000)

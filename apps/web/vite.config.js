@@ -33,6 +33,6 @@ export default defineConfig({
   // and use Firebase Hosting preview channels, or open via Chrome port forwarding.
   server: { host: false },
   build: {
-    chunkSizeWarningLimit: 1200,
+    chunkSizeWarningLimit: 1300,
   },
 })

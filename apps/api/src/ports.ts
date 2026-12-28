@@ -1,11 +1,14 @@
 // What the routes need from the outside world. src/services/ implements these with
 // Firebase Admin, Supabase and Gemini; the tests pass in-memory fakes (test/fakes.ts).
+import type { PrivateFiles, RplStore, TestMarker } from './ports-rpl.ts'
 import type { Analysis, Criterion, GpsArea, Lang, ServerChecks } from '@pos/shared'
 
 export interface AuthUser {
   uid: string
   email: string | null
   assessor: boolean
+  /** TVEC officer: checks documents and test results. Separate from assessor, who never sees a NIC. */
+  officer: boolean
 }
 
 export interface AuthService {
@@ -15,6 +18,10 @@ export interface AuthService {
   verifyAppCheck(token: string): Promise<boolean>
   /** Sets or clears app_role=assessor. Keeps other claims. */
   setAssessor(email: string, assessor: boolean): Promise<{ uid: string }>
+  /** Sets or clears tvec_officer=true. Keeps other claims. */
+  setOfficer(email: string, officer: boolean): Promise<{ uid: string }>
+  /** Deletes the sign-in account. No error when it is already gone. */
+  deleteUser(uid: string): Promise<void>
 }
 
 export type TakeStatus = 'issued' | 'upload-url-issued' | 'analyzing' | 'done' | 'failed' | 'rejected'
@@ -70,17 +77,50 @@ export interface ClipRecord {
   decision: null
 }
 
+/** The parts of a saved clip that show what the assessor decided (written by apps/web/src/lib/review.js). */
+export interface ReviewedClip {
+  criterionId: string
+  unitId: string
+  status: string
+  analysis?: { matches?: { criterion_id: string }[] } | null
+  decision?: { status?: string; items?: Record<string, { status?: string } | undefined> } | null
+}
+
+/** What decides whether a saved clip is kept, and where its video is. */
+export interface SavedClip extends ReviewedClip {
+  docId: string
+  takeId?: string
+  storagePath: string | null
+  recordedAt: Date
+}
+
 export interface Store {
   createTake(take: Take): Promise<void>
   getTake(id: string): Promise<Take | null>
   updateTake(id: string, patch: Partial<Take>): Promise<void>
   /** Atomically moves a take from one of `from` to `to`. Returns the take, or null if it was not in `from`. */
   transitionTake(id: string, from: TakeStatus[], to: TakeStatus): Promise<Take | null>
+  /** Did the user agree to this version of the consent text? */
+  hasConsent(uid: string, version: string): Promise<boolean>
   /** Number of takes the user started since `since`. */
   countTakesSince(uid: string, since: Date): Promise<number>
   /** Writes clips/{docId}; recordedAt is set to the server's own clock. Returns the doc id. */
   createClip(clip: ClipRecord): Promise<string>
+  /** The worker's saved clips, with what the assessor decided. */
+  clipsFor(uid: string): Promise<ReviewedClip[]>
+  /** The same clips, with where their videos are. */
+  savedClipsFor(uid: string): Promise<SavedClip[]>
+  takesFor(uid: string): Promise<Take[]>
+  deleteClips(docIds: string[]): Promise<void>
+  deleteTakes(ids: string[]): Promise<void>
+  /** Deletes users/{uid} and the agreements under it. */
+  deleteProfile(uid: string): Promise<void>
   getClip(docId: string): Promise<(Pick<ClipRecord, 'uid' | 'storagePath'> & { storagePath: string | null }) | null>
+}
+
+export interface StoredFile {
+  path: string
+  createdAt: Date
 }
 
 export interface ClipStorage {
@@ -90,7 +130,9 @@ export interface ClipStorage {
   download(path: string): Promise<Uint8Array | null>
   /** Overwrites a stored clip. Only the server can. */
   replace(path: string, bytes: Uint8Array, mimeType: string): Promise<void>
-  remove(path: string): Promise<void>
+  remove(paths: string | string[]): Promise<void>
+  /** Every file under a folder, at any depth. */
+  list(folder: string): Promise<StoredFile[]>
   createPlaybackUrl(path: string, ttlSeconds: number): Promise<string>
 }
 
@@ -104,6 +146,8 @@ export interface GeminiService {
     durationSec: number
   }): Promise<Analysis & { _prompt: string; _model?: string; _sample?: boolean }>
   retakeMessage(input: { reason: string; criterion: Criterion; language: Lang }): Promise<string | null>
+  /** One translation for each text, in order. Null when there is no Gemini or its reply doesn't fit. */
+  translateNotes(input: { texts: string[]; language: Lang }): Promise<string[] | null>
   /** Reads text aloud with a Gemini TTS model. Null when there is no Gemini (sample mode). */
   speak(text: string): Promise<{ audio: Uint8Array; mimeType: string } | null>
 }
@@ -112,14 +156,18 @@ export interface Deps {
   auth: AuthService
   store: Store
   storage: ClipStorage
-  gemini: GeminiService
+  gemini: GeminiService & TestMarker
+  rpl: RplStore
+  privateFiles: PrivateFiles
   now: () => Date
   newId: () => string
   config: {
     allowedOrigins: string[]
     appCheckEnforce: boolean
+    consentEnforce: boolean
     adminEmails: string[]
     takesPerHour: number
     playbackTtlSeconds: number
+    testsPerDay: number
   }
 }

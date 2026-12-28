@@ -1,0 +1,251 @@
+// Text for the worker's own screens around the RPL steps: Home, filming, the clip result and the portfolio
+// page. Each line is [English, Sinhala, Tamil]; lines with a number or a name in them are functions.
+// The Sinhala and Tamil are the team's draft and need a native speaker's check.
+//
+// One name for each thing, on every screen: "film again" (never re-take), "approved" (never accepted, except
+// for documents), "shown" (never covered), "NVQ Level 4" (never NVQ 4), "filmed tasks" for the work and
+// "portfolio" for the document made from it. "RPL" stays in English letters in every language.
+import { forEachLanguage } from './languages'
+
+const LINES = {
+  common: {
+    level: [(n) => `NVQ Level ${n}`, (n) => `NVQ ${n} මට්ටම`, (n) => `NVQ மட்டம் ${n}`],
+    tryAgain: ['Try again', 'නැවත උත්සාහ කරන්න', 'மீண்டும் முயலவும்'],
+    backHome: ['Back to home', 'මුල් පිටුවට', 'முகப்புக்குச் செல்'],
+    back: ['Back', 'ආපසු', 'பின்செல்'],
+    close: ['Close', 'වසන්න', 'மூடு'],
+  },
+
+  status: {
+    covered: ['Shown', 'පෙන්වා ඇත', 'காட்டப்பட்டது'],
+    weak: ['Partly shown', 'කොටසක් පෙන්වා ඇත', 'பகுதி காட்டப்பட்டது'],
+    missing: ['Not filmed', 'රූගත කර නැහැ', 'வீடியோ எடுக்கவில்லை'],
+    approved: ['Approved', 'අනුමතයි', 'அங்கீகரிக்கப்பட்டது'],
+    rejected: ['Film again', 'නැවත රූගත කරන්න', 'மீண்டும் வீடியோ எடு'],
+    pending: ['With assessor', 'තක්සේරුකරු ළඟ', 'மதிப்பீட்டாளரிடம்'],
+    submitted: ['With assessor', 'තක්සේරුකරු ළඟ', 'மதிப்பீட்டாளரிடம்'],
+    mixed: ['Partly approved', 'කොටසක් අනුමතයි', 'பகுதி அங்கீகரிக்கப்பட்டது'],
+    draft: ['Not sent', 'යවා නැහැ', 'அனுப்பவில்லை'],
+  },
+
+  ago: {
+    now: ['just now', 'මේ දැන්', 'இப்போது'],
+    minutes: [(n) => `${n}m ago`, (n) => `විනාඩි ${n}කට පෙර`, (n) => `${n} நிமிடத்துக்கு முன்`],
+    hours: [(n) => `${n}h ago`, (n) => `පැය ${n}කට පෙර`, (n) => `${n} மணிநேரத்துக்கு முன்`],
+    days: [(n) => `${n}d ago`, (n) => `දින ${n}කට පෙර`, (n) => `${n} நாட்களுக்கு முன்`],
+  },
+
+  home: {
+    loadFailed: ['Could not load your clips', 'ඔබේ වීඩියෝ ලබා ගැනීමට නොහැකි වුණා', 'உங்கள் வீடியோக்களைப் பெற முடியவில்லை'],
+    demo: ['Demo', 'නිදර්ශනය', 'செயல்விளக்கம்'],
+    assessor: ['Assessor', 'තක්සේරුකරු', 'மதிப்பீட்டாளர்'],
+    officer: ['Officer', 'නිලධාරියා', 'அதிகாரி'],
+    signOut: ['Sign out', 'ගිණුමෙන් ඉවත් වන්න', 'வெளியேறு'],
+    gauge: [
+      (all, shown, again, left) => `${all} tasks: ${shown} shown, ${again} to film again, ${left} still to film`,
+      (all, shown, again, left) => `කාර්යයන් ${all}: පෙන්වූ ${shown}, නැවත රූගත කළ යුතු ${again}, තව රූගත කළ යුතු ${left}`,
+      (all, shown, again, left) => `${all} பணிகள்: காட்டியவை ${shown}, மீண்டும் வீடியோ எடுக்க ${again}, இன்னும் எடுக்க ${left}`,
+    ],
+    shown: ['shown', 'පෙන්වා ඇත', 'காட்டப்பட்டது'],
+    toFilmAgain: [(n) => `${n} to film again`, (n) => `නැවත රූගත කිරීමට ${n}`, (n) => `மீண்டும் எடுக்க ${n}`],
+    askedAgain: ['Asked to film again', 'නැවත රූගත කරන්න යැයි ඉල්ලා ඇත', 'மீண்டும் வீடியோ எடுக்கக் கேட்டுள்ளனர்'],
+    upNext: ['Up next', 'ඊළඟට', 'அடுத்தது'],
+    upNextSeconds: [(n) => `Up next · about ${n} seconds`, (n) => `ඊළඟට · තත්පර ${n}ක් පමණ`, (n) => `அடுத்தது · சுமார் ${n} வினாடிகள்`],
+    yourAssessor: ['Your assessor', 'ඔබේ තක්සේරුකරු', 'உங்கள் மதிப்பீட்டாளர்'],
+    filmThis: ['Film this', 'මෙය රූගත කරන්න', 'இதை வீடியோ எடு'],
+    allFilmed: ['All filmed', 'සියල්ල රූගත කළා', 'எல்லாம் எடுத்தாயிற்று'],
+    allFilmedTitle: ['You have filmed every task.', 'ඔබ සියලුම කාර්යයන් රූගත කළා.', 'எல்லாப் பணிகளையும் வீடியோ எடுத்துவிட்டீர்கள்.'],
+    allFilmedText: ['Send your clips to the assessor below.', 'පහළින් ඔබේ වීඩියෝ තක්සේරුකරුට යවන්න.', 'கீழே உங்கள் வீடியோக்களை மதிப்பீட்டாளருக்கு அனுப்புங்கள்.'],
+    portfolio: ['Portfolio', 'සාක්ෂි ගොනුව', 'சான்றுக் கோப்புறை'],
+    downloadPdf: ['Download PDF', 'PDF බාගන්න', 'PDF பதிவிறக்கு'],
+    seeEvidence: ['See your evidence', 'ඔබේ සාක්ෂි බලන්න', 'உங்கள் சான்றுகளைப் பார்'],
+    readyToSend: ['Ready to send', 'යැවීමට සූදානම්', 'அனுப்பத் தயார்'],
+    nothingToSend: ['Nothing to send', 'යැවීමට කිසිවක් නැහැ', 'அனுப்ப எதுவும் இல்லை'],
+    clips: [(n) => `${n} clip${n === 1 ? '' : 's'}`, (n) => `වීඩියෝ ${n}`, (n) => (n === 1 ? '1 வீடியோ' : `${n} வீடியோக்கள்`)],
+    yourClips: ['Your clips', 'ඔබේ වීඩියෝ', 'உங்கள் வீடியோக்கள்'],
+    noClips: ['Your clips will appear here after you film.', 'රූගත කළ පසු ඔබේ වීඩියෝ මෙහි පෙනේ.', 'வீடியோ எடுத்த பிறகு அவை இங்கே தோன்றும்.'],
+    showAllClips: [(n) => `Show all ${n} clips`, (n) => `වීඩියෝ ${n}ම පෙන්වන්න`, (n) => `${n} வீடியோக்களையும் காட்டு`],
+    sending: ['Sending…', 'යවමින්…', 'அனுப்புகிறது…'],
+    send: [
+      (n) => `Send ${n} clip${n === 1 ? '' : 's'} to assessor`,
+      (n) => `වීඩියෝ ${n}ක් තක්සේරුකරුට යවන්න`,
+      (n) => (n === 1 ? '1 வீடியோவை மதிப்பீட்டாளருக்கு அனுப்பு' : `${n} வீடியோக்களை மதிப்பீட்டாளருக்கு அனுப்பு`),
+    ],
+    noNewClips: ['No new clips to send', 'යැවීමට අලුත් වීඩියෝ නැහැ', 'அனுப்பப் புதிய வீடியோக்கள் இல்லை'],
+    demoNote: [
+      'Demo: this places your portfolio in our assessor queue. Real submission goes to VTA or NAITA.',
+      'නිදර්ශනයක්: මෙයින් ඔබේ සාක්ෂි ගොනුව අපේ තක්සේරුකරුවන්ගේ පෝලිමට එක් වේ. සැබෑ අයදුම්පත යන්නේ VTA හෝ NAITA වෙතයි.',
+      'செயல்விளக்கம்: இது உங்கள் சான்றுக் கோப்புறையை எங்கள் மதிப்பீட்டாளர் வரிசையில் சேர்க்கும். உண்மையான விண்ணப்பம் VTA அல்லது NAITA-க்குச் செல்லும்.',
+    ],
+    myPortfolio: ['My portfolio', 'මගේ සාක්ෂි ගොනුව', 'என் சான்றுக் கோப்புறை'],
+    downloadApproved: ['Download your approved evidence (PDF)', 'අනුමත කළ සාක්ෂි බාගන්න (PDF)', 'அங்கீகரிக்கப்பட்ட சான்றுகளைப் பதிவிறக்கு (PDF)'],
+    nav: ['Main', 'ප්‍රධාන මෙනුව', 'முதன்மைப் பட்டி'],
+    tabPortfolio: ['Portfolio', 'සාක්ෂි', 'சான்றுகள்'], // short: it sits under an icon
+    tabHome: ['Home', 'මුල් පිටුව', 'முகப்பு'],
+    tabFilm: ['Film', 'රූගත කරන්න', 'வீடியோ எடு'],
+  },
+
+  units: {
+    title: ['Units', 'ඒකක', 'அலகுகள்'],
+    count: [(n, all) => `${n} of ${all} shown`, (n, all) => `${all}න් ${n}ක් පෙන්වා ඇත`, (n, all) => `${all} இல் ${n} காட்டப்பட்டது`],
+    allShown: ['All shown', 'සියල්ල පෙන්වා ඇත', 'எல்லாம் காட்டப்பட்டது'],
+    someShown: ['Some shown', 'සමහරක් පෙන්වා ඇත', 'சில காட்டப்பட்டன'],
+    notStarted: ['Not started', 'ආරම්භ කර නැහැ', 'தொடங்கவில்லை'],
+    film: ['Film', 'රූගත කරන්න', 'வீடியோ எடு'],
+    filmAgain: ['Film again', 'නැවත රූගත කරන්න', 'மீண்டும் வீடியோ எடு'],
+    showAll: [(n) => `Show all ${n} units`, (n) => `ඒකක ${n}ම පෙන්වන්න`, (n) => `${n} அலகுகளையும் காட்டு`],
+    showFewer: ['Show fewer units', 'ඒකක අඩුවෙන් පෙන්වන්න', 'குறைவான அலகுகளைக் காட்டு'],
+  },
+
+  record: {
+    notFound: ['We couldn’t find this task', 'මෙම කාර්යය සොයා ගත නොහැකි වුණා', 'இந்தப் பணியைக் கண்டுபிடிக்க முடியவில்லை'],
+    notFoundText: ['Pick a task from Home to film it.', 'රූගත කිරීමට මුල් පිටුවෙන් කාර්යයක් තෝරන්න.', 'வீடியோ எடுக்க முகப்பிலிருந்து ஒரு பணியைத் தெரிவு செய்யுங்கள்.'],
+    openChrome: ['Open in Chrome to film', 'රූගත කිරීමට Chrome හි විවෘත කරන්න', 'வீடியோ எடுக்க Chrome-இல் திறக்கவும்'],
+    openChromeText: [
+      'WhatsApp and Facebook block the camera. Open this page in Chrome (or Safari on iPhone).',
+      'WhatsApp සහ Facebook තුළ කැමරාව වැඩ කරන්නේ නැහැ. මෙම පිටුව Chrome හි (iPhone නම් Safari හි) විවෘත කරන්න.',
+      'WhatsApp, Facebook-இல் கேமரா வேலை செய்யாது. இந்தப் பக்கத்தை Chrome-இல் (iPhone என்றால் Safari-இல்) திறக்கவும்.',
+    ],
+    tapMenu: ['Tap the menu', 'මෙනුව තට්ටු කරන්න', 'பட்டியைத் தட்டுங்கள்'],
+    tapMenuText: ['The ⋮ or ⋯ button at the top of this screen.', 'මෙම තිරයේ ඉහළ ඇති ⋮ හෝ ⋯ බොත්තම.', 'இந்தத் திரையின் மேலே உள்ள ⋮ அல்லது ⋯ பொத்தான்.'],
+    chooseChrome: ['Choose “Open in Chrome”', '“Open in Chrome” තෝරන්න', '“Open in Chrome” என்பதைத் தெரிவு செய்யுங்கள்'],
+    chooseChromeText: ['Or copy the link below and paste it into Chrome.', 'නැත්නම් පහත සබැඳිය පිටපත් කර Chrome හි අලවන්න.', 'அல்லது கீழேயுள்ள இணைப்பை நகலெடுத்து Chrome-இல் ஒட்டுங்கள்.'],
+    copyLink: ['Copy link', 'සබැඳිය පිටපත් කරන්න', 'இணைப்பை நகலெடு'],
+    linkCopied: ['Link copied', 'සබැඳිය පිටපත් කළා', 'இணைப்பு நகலெடுக்கப்பட்டது'],
+    closeCamera: ['Close camera', 'කැමරාව වසන්න', 'கேமராவை மூடு'],
+    flipCamera: ['Flip camera', 'කැමරාව මාරු කරන්න', 'கேமராவை மாற்று'],
+    max: [(time) => `Max ${time}`, (time) => `උපරිම ${time}`, (time) => `அதிகபட்சம் ${time}`],
+    gettingCode: ['Getting code…', 'කේතය ලබා ගනිමින්…', 'குறியீட்டைப் பெறுகிறது…'],
+    sayThisCode: ['Say this code', 'මෙම කේතය කියන්න', 'இந்தக் குறியீட்டைச் சொல்லுங்கள்'],
+    start: ['Start recording', 'පටිගත කිරීම අරඹන්න', 'பதிவைத் தொடங்கு'],
+    stop: ['Stop recording', 'පටිගත කිරීම නවත්වන්න', 'பதிவை நிறுத்து'],
+    filmThisUpTo: [(time) => `Film this · up to ${time}`, (time) => `මෙය රූගත කරන්න · ${time} දක්වා`, (time) => `இதை வீடியோ எடு · ${time} வரை`],
+    whileFilming: ['While filming, say', 'රූගත කරන අතරතුර කියන්න', 'வீடியோ எடுக்கும்போது சொல்லுங்கள்'],
+    sayCode: ['Say the code out loud', 'කේතය හඬ නගා කියන්න', 'குறியீட்டைச் சத்தமாகச் சொல்லுங்கள்'],
+    sayCodeText: [
+      'A 4-digit number appears when you start. Saying it shows the clip was filmed now.',
+      'ආරම්භ කළ විට ඉලක්කම් 4ක අංකයක් පෙනේ. එය කීමෙන් වීඩියෝව දැන් රූගත කළ බව පෙන්වයි.',
+      'தொடங்கியதும் 4 இலக்க எண் தோன்றும். அதைச் சொன்னால், வீடியோ இப்போது எடுக்கப்பட்டது என்று தெரியும்.',
+    ],
+    hands: ['Keep your hands in view', 'ඔබේ අත් පෙනෙන්න තියාගන්න', 'உங்கள் கைகள் தெரியட்டும்'],
+    handsText: [
+      'Film in one go, with the work and your hands in the frame.',
+      'වැඩයත් ඔබේ අතුත් පෙනෙන සේ, එක දිගට රූගත කරන්න.',
+      'வேலையும் உங்கள் கைகளும் தெரியும்படி, ஒரே தடவையில் வீடியோ எடுங்கள்.',
+    ],
+    openCamera: ['Open camera', 'කැමරාව විවෘත කරන්න', 'கேமராவைத் திற'],
+    checking: ['Checking your clip', 'ඔබේ වීඩියෝව පරීක්ෂා කරමින්', 'உங்கள் வீடியோவைச் சரிபார்க்கிறது'],
+    uploading: ['Uploading it securely', 'එය ආරක්ෂිතව යවමින්', 'பாதுகாப்பாக அனுப்புகிறது'],
+    unchanged: [
+      'Making sure the file is unchanged since recorded in the app',
+      'යෙදුමේ පටිගත කළ පසු ගොනුව වෙනස් වී නැති බව තහවුරු කරමින්',
+      'செயலியில் பதிவு செய்த பின் கோப்பு மாறவில்லை என்று உறுதி செய்கிறது',
+    ],
+    matching: ['Matching your work to the checklist', 'ඔබේ වැඩ පිරික්සුම් ලැයිස්තුව සමඟ සසඳමින්', 'உங்கள் வேலையைச் சரிபார்ப்புப் பட்டியலுடன் ஒப்பிடுகிறது'],
+    aboutMinute: [
+      'This takes about a minute. Keep this screen open.',
+      'මෙයට විනාඩියක් පමණ ගත වේ. මෙම තිරය විවෘතව තබන්න.',
+      'இதற்குச் சுமார் ஒரு நிமிடம் ஆகும். இந்தத் திரையைத் திறந்தே வையுங்கள்.',
+    ],
+    checked: ['Clip checked', 'වීඩියෝව පරීක්ෂා කළා', 'வீடியோ சரிபார்க்கப்பட்டது'],
+    again: ['Please film this again', 'කරුණාකර මෙය නැවත රූගත කරන්න', 'தயவுசெய்து இதை மீண்டும் வீடியோ எடுங்கள்'],
+    againText: ['The clip could not be checked properly.', 'වීඩියෝව හරියට පරීක්ෂා කිරීමට නොහැකි වුණා.', 'வீடியோவைச் சரியாகச் சரிபார்க்க முடியவில்லை.'],
+    needsPerson: ['Your assessor will check this clip', 'ඔබේ තක්සේරුකරු මෙම වීඩියෝව පරීක්ෂා කරයි', 'உங்கள் மதிப்பீட்டாளர் இந்த வீடியோவைச் சரிபார்ப்பார்'],
+    needsPersonText: [
+      'Something said or shown in it needs a person to look. Next time, only show and explain the work.',
+      'එහි කියූ හෝ පෙන්වූ දෙයක් කෙනෙකු විසින් බැලිය යුතුයි. ඊළඟ වතාවේ වැඩය පමණක් පෙන්වා පැහැදිලි කරන්න.',
+      'அதில் சொன்ன அல்லது காட்டிய ஒன்றை ஒருவர் பார்க்க வேண்டும். அடுத்த முறை வேலையை மட்டும் காட்டி விளக்குங்கள்.',
+    ],
+    good: ['Good evidence for this task', 'මෙම කාර්යයට හොඳ සාක්ෂියක්', 'இந்தப் பணிக்கு நல்ல சான்று'],
+    goodText: ['Your assessor makes the final decision.', 'අවසාන තීරණය ගන්නේ ඔබේ තක්සේරුකරුයි.', 'இறுதி முடிவை உங்கள் மதிப்பீட்டாளர் எடுப்பார்.'],
+    some: ['Some of the task is shown', 'කාර්යයේ කොටසක් පෙන්වා ඇත', 'பணியின் ஒரு பகுதி காட்டப்பட்டது'],
+    someText: [
+      'You can keep this clip or film again to show more.',
+      'මෙම වීඩියෝව තබා ගන්න, නැත්නම් තව පෙන්වීමට නැවත රූගත කරන්න.',
+      'இந்த வீடியோவை வைத்திருக்கலாம், அல்லது மேலும் காட்ட மீண்டும் வீடியோ எடுக்கலாம்.',
+    ],
+    none: ['This task was not found in the clip', 'මෙම කාර්යය වීඩියෝවේ හමු වුණේ නැහැ', 'இந்தப் பணி வீடியோவில் காணப்படவில்லை'],
+    noneText: ['Check the tip below and try again.', 'පහත උපදෙස බලා නැවත උත්සාහ කරන්න.', 'கீழேயுள்ள குறிப்பைப் பார்த்து மீண்டும் முயலவும்.'],
+    inApp: ['Recorded in the app.', 'යෙදුමේ පටිගත කළා.', 'செயலியில் பதிவு செய்யப்பட்டது.'],
+    inAppText: [
+      'The server received the same file this phone recorded.',
+      'මෙම දුරකථනය පටිගත කළ ගොනුවම සේවාදායකයට ලැබුණා.',
+      'இந்தத் தொலைபேசி பதிவு செய்த அதே கோப்பு சேவையகத்துக்குக் கிடைத்தது.',
+    ],
+    yourClip: ['Your clip', 'ඔබේ වීඩියෝව', 'உங்கள் வீடியோ'],
+    filmAgain: ['Film again', 'නැවත රූගත කරන්න', 'மீண்டும் வீடியோ எடு'],
+    backToTasks: ['Back to my tasks', 'මගේ කාර්යයන්ට', 'என் பணிகள்'],
+  },
+
+  // The AI's check of one clip, for the worker and the assessor.
+  check: {
+    none: ['Not checked yet.', 'තවම පරීක්ෂා කර නැහැ.', 'இன்னும் சரிபார்க்கப்படவில்லை.'],
+    lightOk: ['Light ok', 'එළිය හොඳයි', 'வெளிச்சம் சரி'],
+    lightPoor: ['Light poor', 'එළිය මදි', 'வெளிச்சம் போதாது'],
+    workVisible: ['Work visible', 'වැඩය පෙනේ', 'வேலை தெரிகிறது'],
+    workHidden: ['Work not visible', 'වැඩය පෙනෙන්නේ නැහැ', 'வேலை தெரியவில்லை'],
+    audioClear: ['Audio clear', 'හඬ පැහැදිලියි', 'ஒலி தெளிவு'],
+    audioUnclear: ['Audio unclear', 'හඬ පැහැදිලි නැහැ', 'ஒலி தெளிவில்லை'],
+    codeHeard: ['Code heard', 'කේතය ඇසුණා', 'குறியீடு கேட்டது'],
+    codeNotMatched: [
+      (heard) => `Code not matched${heard ? ` (heard ${heard})` : ''}`,
+      (heard) => `කේතය ගැළපෙන්නේ නැහැ${heard ? ` (ඇසුණේ ${heard})` : ''}`,
+      (heard) => `குறியீடு பொருந்தவில்லை${heard ? ` (கேட்டது ${heard})` : ''}`,
+    ],
+    cut: ['Possible cut', 'කැපීමක් විය හැකියි', 'வெட்டப்பட்டிருக்கலாம்'],
+    strong: ['strong', 'ප්‍රබලයි', 'வலுவானது'],
+    partial: ['partial', 'කොටසක්', 'பகுதி'],
+    notShown: ['Not shown:', 'පෙන්වා නැති දේ:', 'காட்டப்படாதவை:'],
+    safety: ['Safety:', 'ආරක්ෂාව:', 'பாதுகாப்பு:'],
+    safetySeen: [
+      'Safety: check how you do this step.',
+      'ආරක්ෂාව: මෙම පියවර කරන ආකාරය නැවත බලන්න.',
+      'பாதுகாப்பு: இந்தப் படியை எப்படிச் செய்கிறீர்கள் என்று பாருங்கள்.',
+    ],
+    issues: ['Issues:', 'ගැටලු:', 'சிக்கல்கள்:'],
+    why: ['Why:', 'හේතුව:', 'காரணம்:'],
+    whyGiven: ['You explained why.', 'ඔබ හේතුව පැහැදිලි කළා.', 'நீங்கள் காரணத்தை விளக்கினீர்கள்.'],
+    tip: ['Tip:', 'උපදෙස:', 'குறிப்பு:'],
+  },
+
+  // The page around the portfolio PDF. The PDF itself is the official form: English, with the worker's language under it.
+  portfolio: {
+    title: ['Evidence portfolio', 'සාක්ෂි ගොනුව', 'சான்றுக் கோப்புறை'],
+    loading: ['Loading evidence portfolio', 'සාක්ෂි ගොනුව ලබා ගනිමින්', 'சான்றுக் கோப்புறையைப் பெறுகிறது'],
+    leadWorker: [
+      'Clips your assessor approved, laid out for your RPL assessment.',
+      'ඔබේ තක්සේරුකරු අනුමත කළ වීඩියෝ, ඔබේ RPL තක්සේරුවට සකස් කර ඇත.',
+      'உங்கள் மதிப்பீட்டாளர் அங்கீகரித்த வீடியோக்கள், உங்கள் RPL மதிப்பீட்டுக்காக ஒழுங்குபடுத்தப்பட்டவை.',
+    ],
+    leadAssessor: [
+      'Approved evidence for this worker, laid out for RPL.',
+      'මෙම සේවකයාගේ අනුමත සාක්ෂි, RPL සඳහා සකස් කර ඇත.',
+      'இந்தப் பணியாளரின் அங்கீகரிக்கப்பட்ட சான்றுகள், RPL-க்காக ஒழுங்குபடுத்தப்பட்டவை.',
+    ],
+    empty: ['No approved evidence yet', 'තවම අනුමත සාක්ෂි නැහැ', 'இன்னும் அங்கீகரிக்கப்பட்ட சான்றுகள் இல்லை'],
+    emptyText: [
+      'Units appear here once the assessor approves at least one clip.',
+      'තක්සේරුකරු අඩුම තරමේ එක් වීඩියෝවක් අනුමත කළ පසු ඒකක මෙහි පෙනේ.',
+      'மதிப்பீட்டாளர் குறைந்தது ஒரு வீடியோவை அங்கீகரித்ததும் அலகுகள் இங்கே தோன்றும்.',
+    ],
+    backToDesk: ['Back to the desk', 'තක්සේරු පුවරුවට', 'மதிப்பீட்டுப் பலகைக்கு'],
+    tasksApproved: ['tasks approved', 'අනුමත කාර්යයන්', 'அங்கீகரித்த பணிகள்'],
+    unitsWith: [(n) => `${n === 1 ? 'unit' : 'units'} with evidence`, () => 'සාක්ෂි ඇති ඒකක', () => 'சான்றுகள் உள்ள அலகுகள்'],
+    stillToShow: ['still to show', 'තව පෙන්විය යුතු', 'இன்னும் உள்ளவை'],
+    include: ['Include', 'ඇතුළත් කරන්න', 'சேர்க்க வேண்டியவை'],
+    allUnits: [(n) => `All approved units (${n})`, (n) => `අනුමත ඒකක සියල්ල (${n})`, (n) => `எல்லா அலகுகளும் (${n})`],
+    making: ['Making PDF…', 'PDF සාදමින්…', 'PDF உருவாக்குகிறது…'],
+    download: ['Download PDF', 'PDF බාගන්න', 'PDF பதிவிறக்கு'],
+    print: ['Print', 'මුද්‍රණය කරන්න', 'அச்சிடு'],
+    notCertificate: [
+      'Pre-assessment evidence, not an NVQ certificate. The practical test and interview still apply.',
+      'මෙය පූර්ව තක්සේරු සාක්ෂියක් මිස NVQ සහතිකයක් නොවේ. ප්‍රායෝගික පරීක්ෂණය සහ සම්මුඛ පරීක්ෂණය තවමත් අවශ්‍යයි.',
+      'இது முன்மதிப்பீட்டுச் சான்று, NVQ சான்றிதழ் அல்ல. செய்முறைப் பரீட்சையும் நேர்முகப் பரீட்சையும் இன்னும் தேவை.',
+    ],
+    preview: ['Preview', 'පෙරදසුන', 'முன்னோட்டம்'],
+    pages: [(n) => `${n} pages`, (n) => `පිටු ${n}`, (n) => `${n} பக்கங்கள்`],
+  },
+}
+
+export const WORK_TEXT = forEachLanguage(LINES)
+export const workText = (lang) => WORK_TEXT[lang] || WORK_TEXT.en

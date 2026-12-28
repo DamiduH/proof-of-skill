@@ -6,11 +6,18 @@ import { checklistFor, t, unitCriteria } from '../lib/checklist'
 import { LANGUAGE_NAMES } from '../lib/gemini'
 import { approvedByCriterion } from '../lib/review'
 import { downloadSheetsAsPdf } from '../lib/portfolioPdf'
+import { useDeskLanguage } from '../lib/deskLanguage'
+import { deskError } from '../lib/deskText'
+import { errorText } from '../lib/rplText'
+import { workText } from '../lib/workText'
+import { DeskLanguageChoice, DeskLanguageSwitch } from '../components/DeskLanguage'
 import Icon from '../components/Icon'
 import './Export.css'
 
 // Step 9: evidence portfolio, laid out like the NVQ RPL evidence portfolio
 // (cover with candidate details, one evidence table per unit, assessor sign-off).
+// The page around it follows the reader: the worker's language, or the assessor's desk language. The sheets
+// themselves are the official form, in English with the worker's language under the titles.
 // Rendered as HTML so Sinhala and Tamil are shaped by the browser, then captured
 // page by page into a PDF. A unit exports as soon as it has approved evidence.
 // `preview` (dev-only /preview/portfolio*): { uid, clips, profile } instead of loading from Firestore.
@@ -26,26 +33,30 @@ export default function Export({ preview = null }) {
   const [today] = useState(() => new Date())
   const sheetsRef = useRef(null)
   const isAssessor = Boolean(preview?.assessor) || claims.app_role === 'assessor'
+  const [deskLang, chooseLang] = useDeskLanguage()
+  const uiLang = (isAssessor ? deskLang : profile?.language) || 'en'
+  const x = workText(uiLang).portfolio
   const onlyUnit = params.get('unit') || ''
 
   useEffect(() => {
     if (preview) return
-    submittedClipsFor(uid).then(setClips).catch((e) => setError(e.message))
+    submittedClipsFor(uid).then(setClips).catch((e) => setError(e))
     getProfile(uid).then(setProfile).catch(() => setProfile(null))
   }, [uid]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const back = preview?.back || (isAssessor ? '/assessor' : '/')
+  if (isAssessor && !deskLang) return <DeskLanguageChoice onChange={chooseLang} />
 
   if (error) {
     return (
       <main className="wash">
         <div className="page">
           <div className="topnav">
-            <Link className="icon-btn back" to={back} aria-label="Back"><Icon name="chevron-left" /></Link>
+            <Link className="icon-btn back" to={back} aria-label={workText(uiLang).common.back}><Icon name="chevron-left" /></Link>
           </div>
           <div className="banner danger" role="alert" style={{ marginTop: 'var(--space-6)' }}>
             <Icon name="alert" size={20} />
-            <div className="body small">{error}</div>
+            <div className="body small">{isAssessor ? deskError(error, uiLang) : errorText(error, uiLang)}</div>
           </div>
         </div>
       </main>
@@ -54,7 +65,7 @@ export default function Export({ preview = null }) {
 
   if (!clips || profile === undefined) {
     return (
-      <main className="page wide stack" aria-busy="true" aria-label="Loading evidence portfolio">
+      <main className="page wide stack" aria-busy="true" aria-label={x.loading}>
         <div className="skeleton" style={{ height: 48, width: 240 }} />
         <div className="skeleton" style={{ height: 84 }} />
         <div className="skeleton" style={{ height: 420 }} />
@@ -77,76 +88,77 @@ export default function Export({ preview = null }) {
       const name = `evidence-portfolio-${portfolioId}${onlyUnit ? `-${onlyUnit}` : ''}.pdf`
       await downloadSheetsAsPdf(sheetsRef.current, { fileName: name, footer: `${portfolioId} · Pre-assessment evidence, not an NVQ certificate` })
     } catch (e) {
-      setError(e.message || String(e))
+      setError(e)
     } finally {
       setBusy(false)
     }
   }
 
-  const acceptedCount = units.reduce((n, u) => n + u.rows.length, 0)
+  const approvedCount = units.reduce((n, u) => n + u.rows.length, 0)
   const totalCount = units.reduce((n, u) => n + u.all.length, 0)
 
   return (
-    <main className="wash export">
+    <main className="wash export" lang={uiLang}>
       <div className="page wide">
         <div className="no-print">
           <div className="topnav">
-            <Link className="icon-btn back" to={back} aria-label="Back"><Icon name="chevron-left" /></Link>
+            <Link className="icon-btn back" to={back} aria-label={workText(uiLang).common.back}><Icon name="chevron-left" /></Link>
+            {isAssessor && <DeskLanguageSwitch lang={uiLang} onChange={chooseLang} />}
           </div>
 
           <header className="pf-head">
-            <p className="slot-kicker">{t(checklist.trade.name, 'en')} · NVQ {checklist.trade.nvq_level}</p>
-            <h1 className="page-title">Evidence <span className="accent">portfolio</span></h1>
+            <p className="slot-kicker">{t(checklist.trade.name, uiLang)} · {workText(uiLang).common.level(checklist.trade.nvq_level)}</p>
+            <h1 className="page-title">{x.title}</h1>
             <p className="page-lead">
-              {isAssessor ? 'Accepted evidence for this candidate, laid out for RPL.' : 'Clips your assessor accepted, laid out for your RPL assessment.'}
+              {isAssessor ? x.leadAssessor : x.leadWorker}
             </p>
           </header>
 
           {!units.length ? (
             <div className="pf-empty">
               <span className="icon-orb" aria-hidden="true"><Icon name="doc" size={28} /></span>
-              <h2 className="rec-title">No accepted evidence yet</h2>
-              <p className="page-lead">Units appear here once the assessor accepts at least one clip.</p>
-              <Link className="btn dark cta" to={back}>{isAssessor ? 'Back to the desk' : 'Back to home'}</Link>
+              <h2 className="rec-title">{x.empty}</h2>
+              <p className="page-lead">{x.emptyText}</p>
+              <Link className="btn dark cta" to={back}>{isAssessor ? x.backToDesk : workText(uiLang).common.backHome}</Link>
             </div>
           ) : (
             <>
               <div className="pf-stats">
-                <div><b>{acceptedCount}</b><span>criteria accepted</span></div>
-                <div><b>{units.length}</b><span>{units.length === 1 ? 'unit' : 'units'} with evidence</span></div>
-                <div><b>{totalCount - acceptedCount}</b><span>still to show</span></div>
+                <div><b>{approvedCount}</b><span>{x.tasksApproved}</span></div>
+                <div><b>{units.length}</b><span>{x.unitsWith(units.length)}</span></div>
+                <div><b>{totalCount - approvedCount}</b><span>{x.stillToShow}</span></div>
               </div>
 
               <div className="pf-controls">
                 <label className="pf-field">
-                  <span className="section-label">Include</span>
+                  <span className="section-label">{x.include}</span>
                   <select
                     className="select"
                     value={onlyUnit}
                     onChange={(e) => setParams(e.target.value ? { unit: e.target.value } : {})}
                   >
-                    <option value="">All accepted units ({units.length})</option>
+                    <option value="">{x.allUnits(units.length)}</option>
                     {units.map((u) => (
-                      <option key={u.unit.id} value={u.unit.id}>{u.unit.id} · {t(u.unit.title, 'en')}</option>
+                      <option key={u.unit.id} value={u.unit.id}>{u.unit.id} · {t(u.unit.title, uiLang)}</option>
                     ))}
                   </select>
                 </label>
                 <div className="pf-actions">
                   <button type="button" className="btn dark cta" disabled={busy || !shown.length} onClick={download}>
                     {busy ? <span className="spinner" aria-hidden="true" /> : <Icon name="download" size={20} />}
-                    {busy ? 'Making PDF…' : 'Download PDF'}
+                    {busy ? x.making : x.download}
                   </button>
                   <button type="button" className="btn secondary cta" disabled={!shown.length} onClick={() => window.print()}>
-                    Print
+                    {x.print}
                   </button>
                 </div>
-                <p className="form-hint">Pre-assessment evidence, not an NVQ certificate. The practical test and interview still apply.</p>
+                <p className="form-hint">{x.notCertificate}</p>
               </div>
 
               <div className="home-section pf-preview-head">
                 <div className="head">
-                  <h2 className="section-label">Preview</h2>
-                  <span className="count">{shown.length + 1} pages</span>
+                  <h2 className="section-label">{x.preview}</h2>
+                  <span className="count">{x.pages(shown.length + 1)}</span>
                 </div>
               </div>
             </>
@@ -154,7 +166,7 @@ export default function Export({ preview = null }) {
         </div>
 
       {shown.length > 0 && (
-        <div className="sheets" ref={sheetsRef}>
+        <div className="sheets" lang="en" ref={sheetsRef}>
           <Cover
             profile={profile}
             uid={uid}
@@ -174,7 +186,6 @@ export default function Export({ preview = null }) {
 }
 
 const T = {
-  rpl: { en: 'Recognition of Prior Learning (RPL)', si: 'පූර්ව ඉගෙනුම් පිළිගැනීම', ta: 'முன் கற்றல் அங்கீகாரம்' },
   title: { en: 'Evidence Portfolio', si: 'සාක්ෂි ගොනුව', ta: 'சான்றுக் கோப்புறை' },
   declare: {
     en: 'I declare that the video evidence in this portfolio shows my own work, recorded at my workplace.',
@@ -188,13 +199,12 @@ const tsDate = (ts) => (ts?.toDate ? ts.toDate() : null)
 
 function Cover({ profile, uid, units, portfolioId, today, lang }) {
   const checklist = checklistFor(profile?.trade)
-  const accepted = units.reduce((n, u) => n + u.rows.length, 0)
+  const approved = units.reduce((n, u) => n + u.rows.length, 0)
   const total = units.reduce((n, u) => n + u.all.length, 0)
   return (
     <section className="sheet cover">
       <div className="band" data-break>
-        <div>{T.rpl.en}</div>
-        <div className="local">{T.rpl.si} · {T.rpl.ta}</div>
+        <div>Recognition of Prior Learning (RPL)</div>
       </div>
       <h1 className="doc-title" data-break>
         {T.title.en}
@@ -219,10 +229,10 @@ function Cover({ profile, uid, units, portfolioId, today, lang }) {
         </tbody>
       </table>
 
-      <h2 data-break>2. Units with accepted evidence</h2>
+      <h2 data-break>2. Units with approved evidence</h2>
       <table className="grid" data-break>
         <thead>
-          <tr><th>Unit</th><th>Title</th><th className="num">Criteria accepted</th></tr>
+          <tr><th>Unit</th><th>Title</th><th className="num">Criteria approved</th></tr>
         </thead>
         <tbody>
           {units.map((u) => (
@@ -232,7 +242,7 @@ function Cover({ profile, uid, units, portfolioId, today, lang }) {
               <td className="num">{u.rows.length} / {u.all.length}</td>
             </tr>
           ))}
-          <tr className="total"><td colSpan={2}>Total</td><td className="num">{accepted} / {total}</td></tr>
+          <tr className="total"><td colSpan={2}>Total</td><td className="num">{approved} / {total}</td></tr>
         </tbody>
       </table>
 
@@ -255,8 +265,8 @@ function Cover({ profile, uid, units, portfolioId, today, lang }) {
 }
 
 function UnitSheet({ unit, rows, all, lang, assessorName }) {
-  const accepted = new Set(rows.map((r) => r.criterion.id))
-  const gaps = all.filter((c) => !accepted.has(c.id))
+  const approved = new Set(rows.map((r) => r.criterion.id))
+  const gaps = all.filter((c) => !approved.has(c.id))
   return (
     <section className="sheet unit">
       <header className="unit-head" data-break>
@@ -297,7 +307,7 @@ function UnitSheet({ unit, rows, all, lang, assessorName }) {
                       <div key={j}><span className="time">{m.start}–{m.end}</span> {m.evidence}</div>
                     ))
                   ) : (
-                    <div>Accepted by the assessor after watching the clip.</div>
+                    <div>Approved by the assessor after watching the clip.</div>
                   )}
                   {clip.analysis?.why_explanation?.present && (
                     <div><span className="time">{clip.analysis.why_explanation.start}–{clip.analysis.why_explanation.end}</span> Why: {clip.analysis.why_explanation.summary}</div>
@@ -319,7 +329,7 @@ function UnitSheet({ unit, rows, all, lang, assessorName }) {
                   )}
                 </td>
                 <td className="small">
-                  <b>Accepted</b>
+                  <b>Approved</b>
                   <div>{fmtDate(decision.at ? new Date(decision.at) : null)}</div>
                 </td>
               </tr>

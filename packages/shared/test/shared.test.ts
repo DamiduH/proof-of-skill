@@ -8,6 +8,7 @@ import {
   clipAnalysisPrompt,
   clipAnalysisRequest,
   clipPromptArgs,
+  CONSENT_TEXT,
   criteria,
   extFor,
   makeSpokenCode,
@@ -97,5 +98,19 @@ describe('limits', () => {
     assert.equal(extFor('video/mp4'), 'mp4')
     assert.equal(extFor('video/quicktime'), 'mov')
     assert.equal(extFor('video/webm;codecs=vp8'), 'webm')
+  })
+})
+
+describe('consent text', () => {
+  test('every language says the same points, in the same order, with nothing left empty', () => {
+    const ids = CONSENT_TEXT.en.points.map((p) => p.id)
+    for (const [lang, text] of Object.entries(CONSENT_TEXT)) {
+      assert.deepEqual(text.points.map((p) => p.id), ids, lang)
+      const strings = [text.title, text.lead, text.statement, text.agree, text.decline, text.saving, text.failed, ...text.points.flatMap((p) => [p.label, p.text])]
+      assert.ok(strings.every((s) => s.trim()), lang)
+      // What nobody may miss, in every language: which company gets the clip.
+      assert.match(text.points.find((p) => p.id === 'ai')!.text, /Google Gemini/, lang)
+      assert.match(text.statement, /Google/, lang)
+    }
   })
 })

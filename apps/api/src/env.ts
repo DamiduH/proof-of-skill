@@ -26,6 +26,8 @@ const EnvSchema = z.object({
   FIREBASE_SERVICE_ACCOUNT: z.string().min(1, 'FIREBASE_SERVICE_ACCOUNT is required'),
   /** Reject requests without a valid App Check token. Turn on once the web app sends them. */
   APP_CHECK_ENFORCE: bool,
+  /** Refuse details, documents, tests, bookings and takes until the worker has agreed to the current consent text. Turn on once the web app asks. */
+  CONSENT_ENFORCE: bool,
 
   GEMINI_API_KEY: z.string().optional().default(''),
   GEMINI_MODEL: z.string().optional().default(DEFAULT_GEMINI_MODEL),
@@ -40,11 +42,15 @@ const EnvSchema = z.object({
   /** Supabase secret key (sb_secret_...) or legacy service_role key. Server only. */
   SUPABASE_SECRET_KEY: z.string().min(1),
   SUPABASE_BUCKET: z.string().default('clips'),
+  /** Documents and knowledge test recordings. Only the API can open it. */
+  SUPABASE_PRIVATE_BUCKET: z.string().default('private'),
 
   /** Emails that may make or remove assessors through POST /v1/admin/assessors. */
   ADMIN_EMAILS: list,
   /** How many takes one worker may start per hour (Gemini free-tier protection). */
   TAKES_PER_HOUR: z.coerce.number().int().positive().default(40),
+  /** How many knowledge tests one worker may start per day. */
+  KNOWLEDGE_TESTS_PER_DAY: z.coerce.number().int().positive().default(10),
   /** How long a video link works. Short, because anyone holding the link can watch; the web app renews it. */
   PLAYBACK_URL_TTL_SECONDS: z.coerce.number().int().positive().default(300),
 })

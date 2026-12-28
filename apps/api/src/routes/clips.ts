@@ -1,16 +1,30 @@
 // Reading evidence back:
 //   GET  /v1/clips/:clipDocId/playback   short-lived signed URL (the worker who owns it, or an assessor)
 //   POST /v1/retake-message              assessor's rejection note in the worker's language (assessor only)
+//   POST /v1/translate                   the AI's notes on a clip in the assessor's language (assessor only)
 //   GET  /v1/speak?c=&lang=              a task's instructions read aloud (Gemini TTS)
 import { Hono } from 'hono'
 import { z } from 'zod'
-import { findCriterion, instructionFor, type PlaybackResponse, type RetakeMessageResponse } from '@pos/shared'
+import {
+  findCriterion,
+  instructionFor,
+  MAX_NOTE_LENGTH,
+  MAX_NOTES,
+  type PlaybackResponse,
+  type RetakeMessageResponse,
+  type TranslateResponse,
+} from '@pos/shared'
 import type { AppEnv } from '../app.ts'
 import { ApiFailure, readBody } from '../lib/errors.ts'
 
 const RetakeMessage = z.object({
   reason: z.string().trim().min(1).max(1000),
   criterionId: z.string().min(1),
+  language: z.enum(['en', 'si', 'ta']),
+})
+
+const Translate = z.object({
+  texts: z.array(z.string().trim().min(1).max(MAX_NOTE_LENGTH)).min(1).max(MAX_NOTES),
   language: z.enum(['en', 'si', 'ta']),
 })
 
@@ -38,10 +52,24 @@ clipRoutes.post('/retake-message', async (c) => {
   } catch (err) {
     console.error('retake message failed', err)
   }
-  // The assessor sees and can edit this before it is sent, so an English fallback is safe.
+  // The assessor sees and can edit this before it is sent, so falling back to their own words is safe.
   return c.json<RetakeMessageResponse>(
     text && text !== body.reason ? { text, method: 'gemini' } : { text: body.reason, method: 'english-note' },
   )
+})
+
+clipRoutes.post('/translate', async (c) => {
+  const { gemini } = c.get('deps')
+  if (!c.get('user').assessor) throw new ApiFailure(403, 'assessor_only', 'Only assessors can translate the AI’s notes.')
+  const body = await readBody(c.req, Translate)
+  let texts: string[] | null = null
+  try {
+    texts = await gemini.translateNotes(body)
+  } catch (err) {
+    console.error('translating notes failed', err)
+  }
+  if (!texts) throw new ApiFailure(503, 'translate_failed', 'The notes could not be translated right now.')
+  return c.json<TranslateResponse>({ texts })
 })
 
 // GET /v1/speak?c=<criterionId>&lang=si: the task's "show" and "why" lines read aloud by Gemini TTS,

@@ -1,0 +1,38 @@
+import { useEffect, useState } from 'react'
+import { criteriaFor, MIN_APPROVED_TASKS } from '@pos/shared'
+import { approvedByCriterion } from '../lib/review'
+import { portfolioClient } from '../lib/rpl'
+import { deskError, deskText } from '../lib/deskText'
+import Icon from './Icon'
+
+/** Assessor's review page: say the filmed tasks are enough for the final assessment (the pre-assessment). */
+export default function PortfolioApproval({ uid, pending, clips, trade, lang }) {
+  const x = deskText(lang).approval
+  const [state, setState] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  useEffect(() => { portfolioClient.get(uid).then(setState).catch(() => {}) }, [uid])
+  if (!state?.joined) return null // no application yet, so there is no final to open
+
+  const approved = approvedByCriterion(clips).length
+  const total = criteriaFor(trade).filter((c) => c.filmable).length
+
+  async function decide(yes) {
+    setBusy(true)
+    setError('')
+    try {
+      setState(await portfolioClient.decide(uid, yes))
+    } catch (e) {
+      setError(deskError(e, lang))
+    }
+    setBusy(false)
+  }
+  if (state.approvedAt) {
+    return <span className="as-chip success"><Icon name="check" size={14} />{x.done} <button type="button" className="link xsmall" disabled={busy} onClick={() => decide(false)}>{x.undo}</button></span>
+  }
+  return (
+    <button type="button" className="btn success sm" disabled={busy || pending > 0 || approved < MIN_APPROVED_TASKS} title={error || (pending > 0 ? x.decideFirst : approved < MIN_APPROVED_TASKS ? x.approveFirst(MIN_APPROVED_TASKS) : x.opensFinal)} onClick={() => decide(true)}>
+      <Icon name={error ? 'alert' : 'check'} size={16} />{error ? x.notSaved : x.approve(approved, total)}
+    </button>
+  )
+}

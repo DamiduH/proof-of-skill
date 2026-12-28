@@ -19,6 +19,7 @@ import {
   type DocumentType,
 } from '@pos/shared'
 import type { AppEnv } from '../app.ts'
+import { requireConsent } from '../lib/consent.ts'
 import { ApiFailure, readBody } from '../lib/errors.ts'
 import type { Application, StoredReview } from '../ports-rpl.ts'
 
@@ -76,6 +77,7 @@ applicationRoutes.post('/', async (c) => {
   const { rpl, now } = c.get('deps')
   const { uid } = c.get('user')
   const body = await readBody(c.req, Details)
+  await requireConsent(c.get('deps'), uid)
   const route = findRoute(body, now())
   if (route.age < 0 || body.startYear > now().getFullYear() || body.yearsExperience >= route.age) {
     throw new ApiFailure(400, 'dates_wrong', 'Check your date of birth and years of work.')
@@ -98,6 +100,7 @@ applicationRoutes.post('/documents/:type/upload-url', async (c) => {
   const { uid } = c.get('user')
   const type = documentType(c.req.param('type'))
   const { sizeBytes } = await readBody(c.req, Upload)
+  await requireConsent(c.get('deps'), uid)
   if (sizeBytes > MAX_DOCUMENT_BYTES) throw new ApiFailure(413, 'too_large', 'This photo is too large.')
   const path = `documents/${uid}/${type}-${newId()}.jpg`
   await rpl.changeApplication(uid, (current) => {

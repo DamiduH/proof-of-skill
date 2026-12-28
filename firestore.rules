@@ -15,7 +15,7 @@ service cloud.firestore {
       allow read: if isOwner(uid) || isAssessor();
       allow create, update: if isOwner(uid);
 
-      // What the worker agreed to before filming, one document per version of the text.
+      // What the worker agreed to before giving any details or filming, one document per version of the text.
       // Written once with the server's time; nobody can change or remove it from a browser.
       match /consents/{version} {
         allow read: if isOwner(uid);

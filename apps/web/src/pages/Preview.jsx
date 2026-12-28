@@ -311,7 +311,7 @@ const SCREENS = {
   'home-book': { label: 'Home, final ready to book', render: homeFinal(null) },
   'home-booked': { label: 'Home, final booked', render: homeFinal(finalOf()) },
   'home-certified': { label: 'Home, certificate ready', render: homeFinal(finalOf({ result: finalResult([]), certificateCode: CODE })) },
-  consent: { label: 'Consent (before filming)', render: () => <Consent language="en" preview /> },
+  consent: { label: 'Consent (after sign-in)', render: () => <Consent language="en" preview /> },
   'consent-si': { label: 'Consent in Sinhala', render: () => <Consent language="si" preview /> },
   'consent-ta': { label: 'Consent in Tamil', render: () => <Consent language="ta" preview /> },
   home: { label: 'Home (sample clips)', render: () => <Home profile={{ language: 'en' }} previewClips={SAMPLE_CLIPS} /> },

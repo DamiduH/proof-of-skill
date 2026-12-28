@@ -5,9 +5,9 @@ import { saveConsent } from '../lib/consent'
 import Icon from '../components/Icon'
 
 const LANGUAGES = [['si', 'සිංහල'], ['ta', 'தமிழ்'], ['en', 'English']]
-const ICONS = { record: 'video', ai: 'sparkle', person: 'user', keep: 'clock', choice: 'retake' }
+const ICONS = { record: 'video', details: 'doc', ai: 'sparkle', person: 'user', keep: 'clock', choice: 'retake' }
 
-// Shown after Setup and before Home, Record and Demo until the worker agrees to the current text
+// Shown right after sign-in, before any personal details, until the worker agrees to the current text
 // (packages/shared/src/consent.ts). `preview` (dev-only /preview/consent): nothing is saved.
 export default function Consent({ language = 'en', onAgreed, preview = false }) {
   const { user } = useAuth()
@@ -22,7 +22,7 @@ export default function Consent({ language = 'en', onAgreed, preview = false }) 
     setFailed(false)
     try {
       await saveConsent(user.uid, lang)
-      onAgreed()
+      onAgreed(lang)
     } catch {
       setFailed(true)
       setSaving(false)

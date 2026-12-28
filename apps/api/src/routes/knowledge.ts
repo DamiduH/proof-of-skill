@@ -35,6 +35,7 @@ import {
 import { findQuestion, pickQuestions, scoreAnswer } from '@pos/shared/knowledge'
 import type { AppEnv } from '../app.ts'
 import { withoutReviewer } from './application.ts'
+import { requireConsent } from '../lib/consent.ts'
 import { ApiFailure, readBody } from '../lib/errors.ts'
 import type { KnowledgeAttempt, TestAnswer } from '../ports-rpl.ts'
 import type { Deps } from '../ports.ts'
@@ -54,6 +55,7 @@ knowledgeRoutes.post('/attempts', async (c) => {
   const deps = c.get('deps')
   const { rpl, gemini, now, newId, config } = deps
   const { uid } = c.get('user')
+  await requireConsent(deps, uid)
   const application = await rpl.getApplication(uid)
   if (!application) throw new ApiFailure(409, 'join_first', 'Fill in your details first.')
   if (!application.route.needsKnowledgeTest) throw new ApiFailure(409, 'not_level_4', 'The knowledge test is for Level 4.')

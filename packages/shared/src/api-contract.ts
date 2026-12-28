@@ -85,7 +85,10 @@ export interface SetAssessorRequest {
   assessor: boolean
 }
 
-/** POST /v1/application: the worker's details. Personal data: stored by the API, never sent to Gemini. */
+/**
+ * POST /v1/application: the worker's details. Personal data: stored by the API, never sent to Gemini.
+ * Like document uploads, a new knowledge test and booking a final: 403 consent_needed until the worker agreed.
+ */
 export interface ApplicationRequest {
   language: Lang
   trade: string

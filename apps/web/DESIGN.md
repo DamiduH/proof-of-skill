@@ -130,8 +130,8 @@ Every screen now uses the system; `legacy.css` is gone. What each one is built f
 - **Setup** (`Setup.jsx`). Two steps: the work, then the person (only with the API on). Back `.icon-btn` (signs out, returns to Sign in), `.steps`, trade as a read-only
   `.row-item`, language as `.segmented` with native-script labels, years with `inputMode="decimal"`, the
   employer letter as a disabled row marked "Soon", Continue as `.btn.lg.block`.
-- **Consent** (`Consent.jsx`, `/preview/consent`). Before Home until the worker agrees. Record's brief layout: a
-  language `.segmented`, five `.rec-steps`, what "I agree" means in bold, then the button. It is not pinned, so nobody
+- **Consent** (`Consent.jsx`, `/preview/consent`). Right after sign-in, before Setup and every worker page, until the worker agrees. Record's brief layout: a
+  language `.segmented`, six `.rec-steps`, what "I agree" means in bold, then the button. It is not pinned, so nobody
   agrees before reaching the end. The words are in `packages/shared/src/consent.ts`; keep them true, and change
   `CONSENT_VERSION` with them.
 - **Home** (`Home.jsx`, `Journey.jsx`, `CoverageMeter.jsx`). `.journey` at the top shows the five RPL steps and the next thing to do. `.hero` with the trade, an Assessor button for assessors,

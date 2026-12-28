@@ -11,7 +11,6 @@ import { z } from 'zod'
 import {
   baseMime,
   CODE_TTL_SECONDS,
-  CONSENT_VERSION,
   extFor,
   findCriterion,
   makeSpokenCode,
@@ -23,6 +22,7 @@ import {
   type UploadUrlResponse,
 } from '@pos/shared'
 import type { AppEnv } from '../app.ts'
+import { requireConsent } from '../lib/consent.ts'
 import { ApiFailure, readBody } from '../lib/errors.ts'
 import { isAdmin } from '../lib/roles.ts'
 import { madeOutsideTheApp, readPlace, readVideo, withoutHiddenDetails } from '../lib/video.ts'
@@ -66,9 +66,7 @@ takeRoutes.post('/', async (c) => {
   const criterion = findCriterion(body.criterionId)
   if (!criterion) throw new ApiFailure(400, 'unknown_criterion', `Unknown criterion ${body.criterionId}.`)
 
-  if (config.consentEnforce && !(await store.hasConsent(user.uid, CONSENT_VERSION))) {
-    throw new ApiFailure(403, 'consent_needed', 'Please read and accept how we use your videos first. Reload the page to see it.')
-  }
+  await requireConsent(c.get('deps'), user.uid)
 
   const issuedAt = now()
   const hourAgo = new Date(issuedAt.getTime() - 3600_000)

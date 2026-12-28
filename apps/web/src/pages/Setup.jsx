@@ -35,14 +35,15 @@ const HELD = [0, 2, 3]
 // Join: 1) the work, 2) the person. The server then works out "Your route" (pages/YourRoute.jsx).
 // Personal details go to the API only. Without the API (browser-only mode) there is no safe place
 // for them, so step 2 is left out.
+// `language`: the one the worker read the consent text in, before they have a profile.
 // `preview` (dev-only /preview/setup): validation runs, nothing is saved.
-export default function Setup({ profile = null, onSaved, preview = false }) {
+export default function Setup({ profile = null, language: agreedIn, onSaved, preview = false }) {
   const { user } = useAuth()
   const nav = useNavigate()
   const askDetails = apiEnabled || Boolean(preview)
   const [loading, setLoading] = useState(askDetails && !preview && Boolean(profile))
   const [step, setStep] = useState(preview?.step || 1)
-  const [language, setLanguage] = useState(profile?.language || 'si')
+  const [language, setLanguage] = useState(profile?.language || agreedIn || 'si')
   const [trade, setTrade] = useState(profile?.trade || TRADES[0].id)
   const [years, setYears] = useState(profile?.yearsExperience ? String(profile.yearsExperience) : '')
   const [workType, setWorkType] = useState('')

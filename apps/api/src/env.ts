@@ -26,7 +26,7 @@ const EnvSchema = z.object({
   FIREBASE_SERVICE_ACCOUNT: z.string().min(1, 'FIREBASE_SERVICE_ACCOUNT is required'),
   /** Reject requests without a valid App Check token. Turn on once the web app sends them. */
   APP_CHECK_ENFORCE: bool,
-  /** Refuse to start a take until the worker has agreed to the current consent text. Turn on once the web app asks. */
+  /** Refuse details, documents, tests, bookings and takes until the worker has agreed to the current consent text. Turn on once the web app asks. */
   CONSENT_ENFORCE: bool,
 
   GEMINI_API_KEY: z.string().optional().default(''),

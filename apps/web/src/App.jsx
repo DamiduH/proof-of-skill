@@ -58,20 +58,20 @@ function Routed() {
 
   const setProfile = (p) => setLoaded((was) => ({ ...was, uid: user.uid, profile: p }))
   const needsSetup = !profile
-  // Filming, and the pages that lead to it, need the worker's agreement to the current text first.
+  // Every page that takes a worker's details, voice or video needs their agreement to the current text first.
   const withConsent = (page) =>
-    loaded.agreed ? page : <Consent language={activeLang} onAgreed={() => setLoaded((was) => ({ ...was, agreed: true }))} />
+    loaded.agreed ? page : <Consent language={profile?.language || 'si'} onAgreed={(language) => setLoaded((was) => ({ ...was, agreed: true, language }))} />
   setActiveTrade(profile?.trade)
   return (
     <Suspense fallback={<LoadingScreen />}>
       <Routes>
-        <Route path="/setup" element={<Setup profile={profile} onSaved={setProfile} />} />
-        <Route path="/route" element={needsSetup ? <Navigate to="/setup" /> : <YourRoute profile={profile} />} />
-        <Route path="/letter" element={needsSetup ? <Navigate to="/setup" /> : <Letter profile={profile} />} />
-        <Route path="/test" element={needsSetup ? <Navigate to="/setup" /> : <KnowledgeTest profile={profile} />} />
+        <Route path="/setup" element={withConsent(<Setup profile={profile} language={loaded.language} onSaved={setProfile} />)} />
+        <Route path="/route" element={needsSetup ? <Navigate to="/setup" /> : withConsent(<YourRoute profile={profile} />)} />
+        <Route path="/letter" element={needsSetup ? <Navigate to="/setup" /> : withConsent(<Letter profile={profile} />)} />
+        <Route path="/test" element={needsSetup ? <Navigate to="/setup" /> : withConsent(<KnowledgeTest profile={profile} />)} />
         <Route path="/assessor" element={<Assessor />} />
         <Route path="/assessor/:uid" element={<AssessorCandidate />} />
-        <Route path="/final" element={needsSetup ? <Navigate to="/setup" /> : <Final profile={profile} />} />
+        <Route path="/final" element={needsSetup ? <Navigate to="/setup" /> : withConsent(<Final profile={profile} />)} />
         <Route path="/finals" element={<Finals />} />
         <Route path="/finals/:id" element={<FinalMarking />} />
         <Route path="/officer" element={<Officer />} />

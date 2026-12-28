@@ -35,6 +35,7 @@ import {
   type WorkerFinal,
 } from '@pos/shared'
 import type { AppEnv } from '../app.ts'
+import { requireConsent } from '../lib/consent.ts'
 import { ApiFailure, readBody } from '../lib/errors.ts'
 import { reviewedTasks } from '../lib/reviewed-tasks.ts'
 import type { Application, FinalAssessment, KnowledgeAttempt } from '../ports-rpl.ts'
@@ -85,6 +86,7 @@ finalRoutes.post('/book', async (c) => {
   const { rpl, now } = deps
   const { uid } = c.get('user')
   const { slot } = await readBody(c.req, Book)
+  await requireConsent(deps, uid)
   if (!finalSlots(now()).includes(slot)) throw new ApiFailure(409, 'slot_gone', 'This time is not free any more. Please pick another.')
   const a = await rpl.getApplication(uid)
   if (!a || missingFor(a, await countedTest(deps, uid, a.trade)).length) {

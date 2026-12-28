@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
+import { readTranslatedNotes } from '@pos/shared'
 import { filmable, fixture } from './helpers.ts'
 import { setup, sha256 } from './fakes.ts'
 
@@ -41,6 +42,36 @@ describe('POST /v1/retake-message', () => {
     assert.deepEqual(ta.json, { text: '[ta] Show the knife grip closer.', method: 'gemini' })
     const en = await t.call('POST', '/v1/retake-message', { as: 'assessor', body: { ...body, language: 'en' } })
     assert.deepEqual(en.json, { text: body.reason, method: 'english-note' })
+  })
+})
+
+describe('POST /v1/translate', () => {
+  const body = { texts: ['Clear hand wash.', 'No gloves.'], language: 'si' }
+
+  test('assessor only', async () => {
+    const t = setup()
+    assert.equal((await t.call('POST', '/v1/translate', { as: 'worker', body })).status, 403)
+  })
+
+  test('translates every note in order, and says so when it can’t', async () => {
+    const t = setup()
+    const ok = await t.call('POST', '/v1/translate', { as: 'assessor', body })
+    assert.deepEqual(ok.json, { texts: ['[si] Clear hand wash.', '[si] No gloves.'] })
+    const failed = await t.call('POST', '/v1/translate', { as: 'assessor', body: { ...body, texts: ['fail'] } })
+    assert.equal(failed.status, 503)
+    assert.equal(failed.json.error.code, 'translate_failed')
+  })
+
+  test('refuses an empty, huge or unknown request', async () => {
+    const t = setup()
+    for (const bad of [{ texts: [] }, { texts: ['x'.repeat(1001)] }, { texts: Array(61).fill('x') }, { language: 'fr' }]) {
+      assert.equal((await t.call('POST', '/v1/translate', { as: 'assessor', body: { ...body, ...bad } })).status, 400)
+    }
+  })
+
+  test('a reply that does not have one text for each note is refused', () => {
+    assert.deepEqual(readTranslatedNotes({ texts: [' a ', 'b'] }, 2), ['a', 'b'])
+    for (const raw of [null, {}, { texts: ['a'] }, { texts: ['a', ''] }, { texts: ['a', 1] }]) assert.equal(readTranslatedNotes(raw, 2), null)
   })
 })
 
@@ -97,6 +128,7 @@ describe('app basics', () => {
       ['POST', '/v1/takes/x/upload-url'],
       ['POST', '/v1/takes/x/analyze'],
       ['POST', '/v1/retake-message'],
+      ['POST', '/v1/translate'],
       ['POST', '/v1/admin/assessors'],
     ] as const
     for (const [method, path] of routes) {

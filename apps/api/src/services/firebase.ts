@@ -4,7 +4,7 @@ import { cert, initializeApp, type App } from 'firebase-admin/app'
 import { getAppCheck } from 'firebase-admin/app-check'
 import { getAuth } from 'firebase-admin/auth'
 import { FieldValue, getFirestore, Timestamp, type Firestore } from 'firebase-admin/firestore'
-import type { AuthService, ClipRecord, Store, Take, TakeStatus } from '../ports.ts'
+import type { AuthService, ClipRecord, ReviewedClip, SavedClip, Store, Take, TakeStatus } from '../ports.ts'
 
 export function initFirebase(serviceAccount: Record<string, string>): App {
   return initializeApp({ credential: cert(serviceAccount) })
@@ -16,7 +16,7 @@ export function firebaseAuthService(app: App): AuthService {
   return {
     async verifyIdToken(token) {
       const decoded = await auth.verifyIdToken(token)
-      return { uid: decoded.uid, email: decoded.email ?? null, assessor: decoded.app_role === 'assessor' }
+      return { uid: decoded.uid, email: decoded.email ?? null, assessor: decoded.app_role === 'assessor', officer: decoded.tvec_officer === true }
     },
     async verifyAppCheck(token) {
       try {
@@ -33,6 +33,21 @@ export function firebaseAuthService(app: App): AuthService {
       else delete claims.app_role
       await auth.setCustomUserClaims(user.uid, claims)
       return { uid: user.uid }
+    },
+    async setOfficer(email, officer) {
+      const user = await auth.getUserByEmail(email)
+      const claims = { ...(user.customClaims || {}) }
+      if (officer) claims.tvec_officer = true
+      else delete claims.tvec_officer
+      await auth.setCustomUserClaims(user.uid, claims)
+      return { uid: user.uid }
+    },
+    async deleteUser(uid) {
+      try {
+        await auth.deleteUser(uid)
+      } catch (err) {
+        if ((err as { code?: string }).code !== 'auth/user-not-found') throw err
+      }
     },
   }
 }
@@ -79,6 +94,9 @@ export function firestoreStore(app: App): Store {
         return { ...take, status: to }
       })
     },
+    async hasConsent(uid, version) {
+      return (await db.doc(`users/${uid}/consents/${version}`).get()).exists
+    },
     async countTakesSince(uid, since) {
       const q = db.collection(TAKES).where('uid', '==', uid).where('issuedAt', '>=', since)
       return (await q.count().get()).data().count
@@ -89,6 +107,27 @@ export function firestoreStore(app: App): Store {
         recordedAt: FieldValue.serverTimestamp(), // server time, not the phone clock
       })
       return ref.id
+    },
+    async clipsFor(uid) {
+      return (await db.collection(CLIPS).where('uid', '==', uid).get()).docs.map((d) => d.data() as ReviewedClip)
+    },
+    async savedClipsFor(uid) {
+      return (await db.collection(CLIPS).where('uid', '==', uid).get()).docs.map((d) => {
+        const data = d.data()
+        return { ...data, docId: d.id, storagePath: data.storagePath ?? null, recordedAt: toDate(data.recordedAt) } as SavedClip
+      })
+    },
+    async takesFor(uid) {
+      return (await db.collection(TAKES).where('uid', '==', uid).get()).docs.map((d) => readTake(d.id, d.data()))
+    },
+    async deleteClips(docIds) {
+      await Promise.all(docIds.map((id) => db.collection(CLIPS).doc(id).delete()))
+    },
+    async deleteTakes(ids) {
+      await Promise.all(ids.map((id) => db.collection(TAKES).doc(id).delete()))
+    },
+    async deleteProfile(uid) {
+      await db.recursiveDelete(db.doc(`users/${uid}`))
     },
     async getClip(docId) {
       const snap = await db.collection(CLIPS).doc(docId).get()

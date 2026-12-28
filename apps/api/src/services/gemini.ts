@@ -8,11 +8,17 @@ import {
   clipPromptArgs,
   criteria,
   LANGUAGE_NAMES,
+  languageOf,
   normaliseAnalysis,
   PROMPT_VERSION,
+  readTranslatedNotes,
   retakeMessagePrompt,
   sampleAnalysis,
+  translatedNotesSchema,
+  translateNotesPrompt,
 } from '@pos/shared'
+import { markPrompt, markSchema, transcribePrompt, transcriptSchema } from '@pos/shared/knowledge'
+import type { TestMarker } from '../ports-rpl.ts'
 import type { GeminiService } from '../ports.ts'
 
 const RETRYABLE = /429|RESOURCE_EXHAUSTED|500|INTERNAL|503|UNAVAILABLE|overloaded/i
@@ -47,7 +53,7 @@ export function geminiService({
   fallbackModel?: string
   ttsModel?: string
   useSample: boolean
-}): GeminiService {
+}): GeminiService & TestMarker {
   const client = useSample ? null : new GoogleGenAI({ apiKey, httpOptions: { timeout: 150_000 } })
   // TTS models and speechConfig exist only on v1beta; this SDK version calls v1 by default.
   const ttsClient = useSample ? null : new GoogleGenAI({ apiKey, httpOptions: { timeout: 60_000, apiVersion: 'v1beta' } })
@@ -89,13 +95,55 @@ export function geminiService({
     },
 
     async retakeMessage({ reason, criterion, language }) {
-      if (!client || language === 'en') return null
+      if (!client || languageOf(reason) === language) return null
       const { res } = await generate({
         model,
         contents: retakeMessagePrompt({ reason, criterionText: criterion.text, languageName: LANGUAGE_NAMES[language] }),
         config: { temperature: 0.3 },
       })
       return res.text?.trim() || null
+    },
+
+    async translateNotes({ texts, language }) {
+      if (!client) return null
+      const { res } = await generate({
+        model,
+        contents: translateNotesPrompt({ texts, languageName: LANGUAGE_NAMES[language] }),
+        config: { responseMimeType: 'application/json', responseJsonSchema: translatedNotesSchema, temperature: 0 },
+      })
+      return readTranslatedNotes(JSON.parse(res.text || '{}'), texts.length)
+    },
+
+    // Knowledge test. Only the question, the marking points and the voice or its text go to Gemini:
+    // no name, NIC, document or camera video.
+    async transcribe({ bytes, mimeType, question, language }) {
+      if (!client) return 'Sample answer: Gemini is off on this server.'
+      const { res } = await generate({
+        model,
+        contents: [
+          {
+            role: 'user',
+            parts: [
+              // iPhones record audio/mp4; Gemini's name for the same file is audio/m4a.
+              { inlineData: { mimeType: mimeType === 'audio/mp4' ? 'audio/m4a' : mimeType, data: Buffer.from(bytes).toString('base64') } },
+              { text: transcribePrompt({ question, language }) },
+            ],
+          },
+        ],
+        config: { responseMimeType: 'application/json', responseJsonSchema: transcriptSchema, temperature: 0 },
+      })
+      const { transcript } = JSON.parse(res.text || '{}') as { transcript?: unknown }
+      return typeof transcript === 'string' ? transcript.trim() : ''
+    },
+
+    async markAnswer({ question, points, transcript }) {
+      if (!client) return { points: [{ number: 1, covered: true, quote: transcript }] }
+      const { res } = await generate({
+        model,
+        contents: markPrompt({ question, points, transcript }),
+        config: { responseMimeType: 'application/json', responseJsonSchema: markSchema, temperature: 0 },
+      })
+      return JSON.parse(res.text || '{}')
     },
 
     // Gemini TTS reads any prompt words aloud, so send the instruction text alone.

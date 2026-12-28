@@ -1,52 +1,60 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { apiEnabled } from '../lib/api'
 import { useAuth, signOut } from '../lib/auth'
 import { myClips, submitAll } from '../lib/clips'
 import { criterionStatus, nextCriterion, totals } from '../lib/coverage'
 import { checklist, filmable, findCriterion, instructionFor, setActiveTrade, t } from '../lib/checklist'
 import { devUploadEnabled } from '../lib/integrity'
+import { workText } from '../lib/workText'
+import { accountText } from '../lib/accountText'
 import { itemDecision, openRetakes, RETAKE_UI, retakeHeading, reviewItems, rollup } from '../lib/review'
+import { errorText } from '../lib/rplText'
 import ArcGauge from '../components/ArcGauge'
 import CoverageMeter from '../components/CoverageMeter'
 import Icon from '../components/Icon'
+import Journey from '../components/Journey'
 import LoadingScreen from '../components/LoadingScreen'
 import StatusPill from '../components/StatusPill'
 
 // `previewClips` (dev-only /preview/home): sample clips, nothing loaded or sent.
 const tsMillis = (ts) => (ts?.toMillis ? ts.toMillis() : ts?.seconds ? ts.seconds * 1000 : typeof ts === 'number' ? ts : ts ? Date.parse(ts) || 0 : 0)
 /** "2h ago" style age of a timestamp, or '' when unknown. */
-function ago(ts) {
+function ago(ts, x) {
   const ms = tsMillis(ts)
   if (!ms) return ''
   const min = Math.max(0, Math.round((Date.now() - ms) / 60000))
-  if (min < 1) return 'just now'
-  if (min < 60) return `${min}m ago`
+  if (min < 1) return x.now
+  if (min < 60) return x.minutes(min)
   const hr = Math.round(min / 60)
-  if (hr < 24) return `${hr}h ago`
-  return `${Math.round(hr / 24)}d ago`
+  if (hr < 24) return x.hours(hr)
+  return x.days(Math.round(hr / 24))
 }
 
-export default function Home({ profile, previewClips = null }) {
+export default function Home({ profile, previewClips = null, previewJourney = null }) {
   const { user, claims } = useAuth()
   const [clips, setClips] = useState(previewClips)
   const [error, setError] = useState('')
   const [sending, setSending] = useState(false)
   const [showAllClips, setShowAllClips] = useState(false)
   const lang = profile.language || 'en'
+  const text = workText(lang)
+  const x = text.home
+  const links = accountText(lang).links
   setActiveTrade(profile.trade) // coverage, next prompt and the meter follow this worker's trade
 
-  const load = () => (previewClips ? Promise.resolve() : myClips(user.uid).then(setClips).catch((e) => setError(e.message)))
+  const load = () => (previewClips ? Promise.resolve() : myClips(user.uid).then(setClips).catch((e) => setError(errorText(e, lang))))
   useEffect(() => { load() }, [user.uid]) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!clips) {
     if (!error) return <LoadingScreen />
     return (
-      <main className="page">
+      <main className="page" lang={lang}>
         <div className="banner danger" role="alert">
           <Icon name="alert" size={20} />
-          <div className="body"><strong>Could not load your clips</strong><span className="small">{error}</span></div>
+          <div className="body"><strong>{x.loadFailed}</strong><span className="small">{error}</span></div>
         </div>
-        <button className="btn lg block" style={{ marginTop: 'var(--space-4)' }} onClick={() => { setError(''); load() }}>Try again</button>
+        <button className="btn lg block" style={{ marginTop: 'var(--space-4)' }} onClick={() => { setError(''); load() }}>{text.common.tryAgain}</button>
       </main>
     )
   }
@@ -72,52 +80,57 @@ export default function Home({ profile, previewClips = null }) {
     setSending(true)
     submitAll(clips)
       .then(load)
-      .catch((e) => setError(e.message))
+      .catch((e) => setError(errorText(e, lang)))
       .finally(() => setSending(false))
   }
 
   const [redo, ...moreRedos] = retakes
 
   return (
-    <main className="wash home-screen">
+    <main className="wash home-screen" lang={lang}>
       <div className="page with-tabbar cascade home-page">
         <div className="home-top">
           <img className="brand-logo" src="/logo.png" alt="bluetick" width={100} height={22} />
           <div className="actions">
-            {devUploadEnabled() && <Link className="btn secondary sm" to="/demo">Demo</Link>}
-            {claims.app_role === 'assessor' && <Link className="btn secondary sm" to="/assessor">Assessor</Link>}
-            <button className="icon-btn" onClick={signOut} aria-label="Sign out"><Icon name="logout" size={20} /></button>
+            {devUploadEnabled() && <Link className="btn secondary sm" to="/demo">{x.demo}</Link>}
+            {claims.app_role === 'assessor' && <Link className="btn secondary sm" to="/assessor">{x.assessor}</Link>}
+            {claims.tvec_officer === true && <Link className="btn secondary sm" to="/officer">{x.officer}</Link>}
+            <button className="icon-btn" onClick={signOut} aria-label={x.signOut}><Icon name="logout" size={20} /></button>
           </div>
         </div>
+
+        {(previewJourney || (apiEnabled && !previewClips)) && (
+          <Journey lang={lang} skillsDone={sum.covered === sum.total} preview={previewJourney} />
+        )}
 
         {/* Desktop: the gauge beside the next task and tiles, then the lists full width (see the CSS).
             The wrappers are display: contents, so on phones the single column is unchanged. */}
         <div className="home-main">
         <section className="gauge-card" aria-labelledby="progress-title">
-          <p className="gauge-trade" lang={lang}>{t(checklist.trade.name, lang)} · NVQ {checklist.trade.nvq_level}</p>
+          <p className="gauge-trade" lang={lang}>{t(checklist.trade.name, lang)} · {text.common.level(checklist.trade.nvq_level)}</p>
           <div className="gauge-wrap">
             <ArcGauge
               covered={sum.covered}
               weak={sum.weak}
               total={sum.total}
-              label={`${sum.total} criteria: ${sum.covered} shown, ${sum.weak} to film again, ${sum.missing} still to film`}
+              label={x.gauge(sum.total, sum.covered, sum.weak, sum.missing)}
             />
             <div className="gauge-center">
               <h1 id="progress-title" className="gauge-num"><b>{sum.covered}</b><span> / {sum.total}</span></h1>
-              <p className="gauge-sub">shown{sum.weak ? ` · ${sum.weak} to film again` : ''}</p>
+              <p className="gauge-sub">{x.shown}{sum.weak ? ` · ${x.toFilmAgain(sum.weak)}` : ''}</p>
             </div>
           </div>
         </section>
 
-        <section className="redo-card" aria-label={redo ? 'Asked to film again' : 'Up next'}>
+        <section className="redo-card" aria-label={redo ? x.askedAgain : x.upNext}>
           {redo ? (
             <>
               <div className="redo-who">
                 <span className="avatar" aria-hidden="true"><Icon name="user" size={20} /><span className="dot" /></span>
                 <span>
-                  <span className="name" style={{ display: 'block' }}>Your assessor</span>
+                  <span className="name" style={{ display: 'block' }}>{x.yourAssessor}</span>
                   <span className="sub" style={{ display: 'block' }} lang={lang}>
-                    {t(RETAKE_UI.title, lang)}{ago(redo.decision.at) && ` · ${ago(redo.decision.at)}`}
+                    {t(RETAKE_UI.title, lang)}{ago(redo.decision.at, text.ago) && ` · ${ago(redo.decision.at, text.ago)}`}
                   </span>
                 </span>
               </div>
@@ -144,7 +157,7 @@ export default function Home({ profile, previewClips = null }) {
             </>
           ) : next ? (
             <>
-              <p className="slot-kicker">Up next · about {next.seconds} seconds</p>
+              <p className="slot-kicker">{x.upNextSeconds(next.seconds)}</p>
               <p className="slot-quote" style={{ marginTop: 'var(--space-2)' }} lang={lang}>{instr.show}</p>
               <div className="slot-task">
                 {instr.why && (
@@ -153,14 +166,14 @@ export default function Home({ profile, previewClips = null }) {
                 <span className="code">{next.id}</span>
               </div>
               <Link className="btn dark lg" to={`/record?c=${encodeURIComponent(next.id)}`}>
-                <Icon name="video" size={20} />Film this
+                <Icon name="video" size={20} />{x.filmThis}
               </Link>
             </>
           ) : (
             <>
-              <p className="slot-kicker">All filmed</p>
-              <p className="slot-quote" style={{ marginTop: 'var(--space-2)' }}>You have filmed every task.</p>
-              <p className="slot-task"><span className="d">Send your clips to the assessor below.</span></p>
+              <p className="slot-kicker">{x.allFilmed}</p>
+              <p className="slot-quote" style={{ marginTop: 'var(--space-2)' }}>{x.allFilmedTitle}</p>
+              <p className="slot-task"><span className="d">{x.allFilmedText}</span></p>
             </>
           )}
         </section>
@@ -169,20 +182,20 @@ export default function Home({ profile, previewClips = null }) {
           {redo && next ? (
             <Link className="mini-tile" to={`/record?c=${encodeURIComponent(next.id)}`}>
               <span className="ic"><Icon name="video" size={20} /></span>
-              <span className="label">Up next</span>
+              <span className="label">{x.upNext}</span>
               <span className="title" lang={lang}>{t(next.label, lang) || instr.show}</span>
             </Link>
           ) : (
             <Link className="mini-tile" to={`/export/${user.uid}`}>
               <span className="ic"><Icon name="doc" size={20} /></span>
-              <span className="label">Portfolio</span>
-              <span className="title">{hasApproved ? 'Download PDF' : 'See your evidence'}</span>
+              <span className="label">{x.portfolio}</span>
+              <span className="title">{hasApproved ? x.downloadPdf : x.seeEvidence}</span>
             </Link>
           )}
           <a className="mini-tile" href="#clips-title">
             <span className="ic"><Icon name="send" size={20} /></span>
-            <span className="label">{drafts ? 'Ready to send' : 'Nothing to send'}</span>
-            <span className="title">{drafts} clip{drafts === 1 ? '' : 's'}</span>
+            <span className="label">{drafts ? x.readyToSend : x.nothingToSend}</span>
+            <span className="title">{x.clips(drafts)}</span>
           </a>
         </div>
 
@@ -193,7 +206,7 @@ export default function Home({ profile, previewClips = null }) {
 
         <section className="home-section" aria-labelledby="clips-title">
           <div className="head">
-            <h2 id="clips-title" className="section-label">Your clips</h2>
+            <h2 id="clips-title" className="section-label">{x.yourClips}</h2>
             <span className="count">{clips.length}</span>
           </div>
           {clips.length ? (
@@ -207,30 +220,30 @@ export default function Home({ profile, previewClips = null }) {
                       <span className="title" lang={lang}>{t(crit?.label, lang) || crit?.text || c.criterionId}</span>
                       <span className="meta">{c.criterionId}</span>
                     </span>
-                    <span className="trail"><StatusPill status={st} /></span>
+                    <span className="trail"><StatusPill status={st} lang={lang} /></span>
                   </li>
                 )
               })}
             </ul>
           ) : (
             <div className="todo-card">
-              <span className="text">Your clips will appear here after you film.</span>
+              <span className="text">{x.noClips}</span>
             </div>
           )}
 
           {clips.length > 10 && !showAllClips && (
             <button type="button" className="btn ghost block" style={{ marginTop: 'var(--space-2)' }} onClick={() => setShowAllClips(true)}>
-              Show all {clips.length} clips
+              {x.showAllClips(clips.length)}
             </button>
           )}
 
           <div className="home-send" style={{ marginTop: 'var(--space-4)' }}>
             <button className={`btn block cta ${next ? 'secondary' : 'dark'}`} disabled={!drafts || sending} onClick={send}>
               {sending ? <span className="spinner" aria-hidden="true" /> : <Icon name="send" size={20} />}
-              {sending ? 'Sending…' : drafts ? `Send ${drafts} clip${drafts === 1 ? '' : 's'} to assessor` : 'No new clips to send'}
+              {sending ? x.sending : drafts ? x.send(drafts) : x.noNewClips}
             </button>
             <p className="form-hint" style={{ textAlign: 'center' }}>
-              Demo: this places your portfolio in our assessor queue. Real submission goes to VTA or NAITA.
+              {x.demoNote}
             </p>
           </div>
         </section>
@@ -242,8 +255,8 @@ export default function Home({ profile, previewClips = null }) {
                 <Link className="group-row" to={`/export/${user.uid}`}>
                   <Icon name="doc" size={22} />
                   <span className="body">
-                    <span className="title">My portfolio</span>
-                    <span className="meta">Download your approved evidence (PDF)</span>
+                    <span className="title">{x.myPortfolio}</span>
+                    <span className="meta">{x.downloadApproved}</span>
                   </span>
                   <span className="trail"><Icon name="chevron-right" size={20} /></span>
                 </Link>
@@ -251,6 +264,21 @@ export default function Home({ profile, previewClips = null }) {
             </ul>
           </section>
         )}
+
+        <section className="home-section" aria-labelledby="data-title">
+          <h2 id="data-title" className="section-label">{links.yourData}</h2>
+          <ul className="group-list">
+            {[['/privacy', 'shield', links.policy], ['/delete-my-data', 'trash', links.deleteData]].map(([to, icon, label]) => (
+              <li key={to}>
+                <Link className="group-row" to={to}>
+                  <Icon name={icon} size={22} />
+                  <span className="body"><span className="title">{label}</span></span>
+                  <span className="trail"><Icon name="chevron-right" size={20} /></span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
 
         {error && (
           <div className="banner danger" role="alert" style={{ marginTop: 'var(--space-4)' }}>
@@ -261,20 +289,20 @@ export default function Home({ profile, previewClips = null }) {
         </div>
       </div>
 
-      <nav className="tabbar home-nav" aria-label="Main">
+      <nav className="tabbar home-nav" aria-label={x.nav}>
         <Link to="/" aria-current="page">
           <Icon name="home" size={22} />
-          Home
+          {x.tabHome}
         </Link>
         {filmTarget && (
           <Link to={`/record?c=${encodeURIComponent(filmTarget)}`}>
             <Icon name="video" size={22} />
-            Film
+            {x.tabFilm}
           </Link>
         )}
         <Link to={`/export/${user.uid}`}>
           <Icon name="doc" size={22} />
-          Portfolio
+          {x.tabPortfolio}
         </Link>
       </nav>
     </main>

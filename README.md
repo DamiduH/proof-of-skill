@@ -24,7 +24,7 @@ Built by team Division Zero for AI Kasthiram (GDG DevFest Sri Lanka 2026), Track
 - **Listen**: each task read aloud by Gemini TTS in the worker's language.
 - Coverage meter, assessor review per criterion with clickable timestamps, re-take requests in Sinhala or Tamil, and an RPL evidence portfolio PDF.
 
-**Not built yet:** the employer-letter check, the spoken knowledge check and the DS division lookup. Sinhala and Tamil text needs a native-speaker check. Portfolios go to our own assessor queue, not to VTA or NAITA.
+**Not built yet:** the DS division lookup. The final assessment is a simulation: the worker's call only opens their own camera, and the assessors mark the clips the worker already filmed. The certificate is always a sample, not an NVQ from TVEC. The knowledge test is a simulation, not an official TVEC test, and its face check is not real. Sinhala and Tamil text needs a native-speaker check. Portfolios go to our own assessor queue, not to VTA or NAITA.
 
 ## How it works
 
@@ -72,7 +72,7 @@ trust to a place the worker doesn't control:
 | Time | Firestore server time on save | server time at code issue and at the check |
 | Gemini key | key in the browser bundle | server-held AI Studio key, never shipped to phones |
 | Upload | phone writes to Supabase with its Firebase token | one-time signed URL for one path; can't overwrite |
-| Playback | Supabase RLS on a custom claim | API checks owner or assessor, then signs a URL that works for 5 minutes; the assessor page renews it |
+| Playback | Supabase RLS on a custom claim | API checks owner or assessor, then signs a URL that works for 5 minutes; the pages that play video renew it |
 | Assessors | local script sets a claim | `POST /v1/admin/assessors`, for `ADMIN_EMAILS` only |
 
 Clips saved through the API carry `serverVerified` and `serverChecks`. Firestore rules stop a browser
@@ -145,7 +145,14 @@ Errors look like `{ "error": { "code", "message" } }`. Types: `packages/shared/s
 | `POST /v1/takes/:id/analyze` | owner | `{gpsArea?, language}` → `{clipDocId, analysis, sha256, serverChecks}` |
 | `GET /v1/clips/:id/playback` | owner, assessor | `{url, expiresInSec}` |
 | `POST /v1/retake-message` | assessor | `{reason, criterionId, language}` → `{text, method}` |
+| `POST /v1/translate` | assessor | `{texts, language}` → `{texts}`: the AI's notes on a clip in the assessor's language |
+| `POST /v1/account/delete` | worker | `{confirm: true}` deletes the account and everything kept about it. Can't be undone. Assessor and officer accounts are refused |
 | `POST /v1/admin/assessors` | `ADMIN_EMAILS` | `{email, assessor}` sets or clears `app_role=assessor` |
+| `POST /v1/admin/officers` | `ADMIN_EMAILS` | `{email, officer}` sets or clears `tvec_officer`. Officers can open ID documents and test recordings, so give it to few people. |
+| `/v1/officer/*` | officer | applications, documents, the knowledge test and the decisions on them (`routes/officer.ts`) |
+| `/v1/final` | signed in | the worker's final assessment: what is still missing, times, booking, result (`routes/final.ts`) |
+| `/v1/finals/*`, `/v1/portfolios/:uid` | assessor | approve a portfolio (every sent clip decided, at least `MIN_APPROVED_TASKS` approved), join a final, mark it. Each final needs two different assessor accounts; neither sees the other's marks until both are sent |
+| `GET /public/certificates/:code` | anyone | what a sample certificate says, for its QR code (`/check/:code`) |
 
 ## Setup
 
@@ -164,7 +171,7 @@ Needs Node 22.18+ (24 recommended, see `.nvmrc`), a Firebase project (Spark plan
 ### 2. Supabase
 
 1. Create a project. Copy the URL, the **secret key** (API) and the anon key (fallback only).
-2. Edit `supabase/setup.sql` (replace `YOUR_FIREBASE_PROJECT_ID`) and run it in the SQL Editor. It creates the private `clips` bucket.
+2. Edit `supabase/setup.sql` (replace `YOUR_FIREBASE_PROJECT_ID`) and run it in the SQL Editor. It creates the private `clips` bucket, and `private` for documents and knowledge test recordings.
 3. Browser-only fallback only: **Authentication → Third-Party Auth → Firebase**, and run `npm run claims -w apps/api` so Firebase tokens carry `role=authenticated`.
 
 ### 3. Gemini
@@ -224,6 +231,30 @@ live app sends tokens locks everyone out.
    copy the one the browser console prints and add it under App Check → Apps → Manage debug tokens.
 
 To undo, reverse steps 5 and 6.
+
+### 7. Turn on the consent check
+
+The website asks every worker to agree before they give any details or film (`packages/shared/src/consent.ts`) and
+saves the answer in `users/{uid}/consents/{version}`. Deploy the web app with `npm run deploy:web`, which also
+publishes the Firestore rules this needs: without them nobody can agree. Once the live site shows the screen, set
+`CONSENT_ENFORCE` to `"true"` in `render.yaml`, so the API refuses details, documents, a knowledge test, a final
+booking or a take without an agreement. If the text changes, change `CONSENT_VERSION` too: everyone is asked again.
+
+### 8. Privacy policy and deleting data
+
+- **Contact.** `apps/web/src/lib/contact.js` holds a made-up address and number, and the pages say they don't work
+  yet. Put in real ones and set `example` to `false` before real workers use the app.
+- **Policy.** `/privacy` is public, in three languages (`apps/web/src/lib/privacyText.js`). Keep it and the consent text true.
+- **Delete my data.** `/delete-my-data` removes a worker's files, records, results, certificate and sign-in account
+  (`apps/api/src/lib/erase.ts`). It can't remove what Gemini already received.
+- **Automatic deletion is off.** When on, the API deletes document photos, test recordings and clips that were not
+  approved 90 days after the final result (`apps/api/src/lib/cleanup.ts`). Approved clips, the portfolio, written answers,
+  marks and results stay. `npm run cleanup:list -w apps/api` prints what would go and deletes nothing; add
+  `-- --days 0` to see everything a finished worker would lose.
+- **To turn it on**, read that list first, then set `AUTO_DELETE_ON` to `true` in `packages/shared/src/retention.ts`.
+  One switch changes the server, both texts and `CONSENT_VERSION`, so every worker is asked again. Change `POLICY_DATE`
+  in `privacyText.js`, then deploy the website and the API together. The free server sleeps, so it runs when the server
+  wakes and once a day after that.
 
 ### Checks
 

@@ -119,11 +119,24 @@ Screens open scrolled to the top (`ScrollToTop` in `App.jsx`).
 Every screen now uses the system; `legacy.css` is gone. What each one is built from:
 
 - **Sign in** (`SignIn.jsx`). `.screen` on `.glow`: brandmark, headline, the tagline in Sinhala and Tamil
-  with `lang`, and `.btn.dark.lg.block` pinned at the bottom. Workers and assessors use the same screen.
-- **Setup** (`Setup.jsx`). Back `.icon-btn` (signs out, returns to Sign in), `.steps`, trade as a read-only
+  with `lang`, and `.btn.dark.lg.block` pinned at the bottom with the privacy policy link under it. Workers and assessors use the same screen.
+- **Your route** (`YourRoute.jsx`, `/route`). The end of Join: `.route-card` with the level and why, documents as
+  `.doc-row` (a label over a camera input), and the Grama Niladhari letter (`Letter.jsx`, `/letter`, prints alone).
+- **Knowledge test** (`KnowledgeTest.jsx`, `/test`). `.kt-page` keeps one `<video>` mounted: `.kt-cam.large` for the face
+  check and code, small during questions. Leaving says what happens to the test: free before the first question, sent to the officer as it is after it. One question per screen, one main button, `.kt-clock` for the time left.
+- **TVEC officer** (`Officer.jsx`, `OfficerApplication.jsx`, `/officer`). The assessor desk's `.as-*` layout, plus `.of-*` for the
+- **Final assessment** (`Final.jsx` for the worker; `Finals.jsx`, `FinalMarking.jsx` for assessors). Reuses the route page and the `.as-*` desk; `.fa-*` holds the few extras and `.fc-*` the officer's face crop. **Certificate** (`Certificate.jsx`, `/check/:code`, no sign-in) reuses `.letter`, so it prints alone, plus `.cert-*`.
+  document viewer, the typed details beside it and the marking points. Decisions reach the worker on Your route, Home and `/test`.
+- **Setup** (`Setup.jsx`). Two steps: the work, then the person (only with the API on). Back `.icon-btn` (signs out, returns to Sign in), `.steps`, trade as a read-only
   `.row-item`, language as `.segmented` with native-script labels, years with `inputMode="decimal"`, the
   employer letter as a disabled row marked "Soon", Continue as `.btn.lg.block`.
-- **Home** (`Home.jsx`, `CoverageMeter.jsx`). `.hero` with the trade, an Assessor button for assessors,
+- **Consent** (`Consent.jsx`, `/preview/consent`). Right after sign-in, before Setup and every worker page, until the worker agrees. Record's brief layout: a
+  language `.segmented`, six `.rec-steps`, what "I agree" means in bold, then the button. It is not pinned, so nobody
+  agrees before reaching the end. The words are in `packages/shared/src/consent.ts`; keep them true, and change
+  `CONSENT_VERSION` with them.
+- **Privacy policy** (`Privacy.jsx`, `/privacy`) and **Delete my data** (`DeleteData.jsx`, `/delete-my-data`). `.policy`: headings and
+  short bullets, then `.contact-card`. Deleting asks twice, with `.btn.danger`, and works without the consent.
+- **Home** (`Home.jsx`, `Journey.jsx`, `CoverageMeter.jsx`). `.journey` at the top shows the five RPL steps and the next thing to do. `.hero` with the trade, an Assessor button for assessors,
   sign out and a `.ring`; `.sheet-over` with re-take `.banner.warning`s first, then the next-clip
   `.action-tile`, then units as expandable rows with a `.meter`, then clips and "Send to assessor". The
   `.tabbar` (Home · Film · Portfolio) appears on Home only.
@@ -149,8 +162,10 @@ Every screen now uses the system; `legacy.css` is gone. What each one is built f
   iPhone (Firebase Hosting preview channel). Check the assessor desk with real clips at 1280px and 1920px.
 - **PDF colour.** Decide whether the A4 sheets move from green to the brand. It is an official document,
   so neutral black/grey with a blue accent is the safer choice.
-- **Interface language.** Buttons and headings are English; only checklist content and re-take messages
-  are translated. Sinhala and Tamil interface strings need the content role. Until then, `<html lang>` set
+- **Interface language.** The RPL steps (Setup, Your route, the letter, the knowledge test, the final and the
+  steps on Home) are translated in `src/lib/rplText.js`; new text there needs all three languages, and a test
+  checks it. The Sinhala and Tamil are a draft for a native speaker to check. The rest of Home, Record and
+  Portfolio is English except checklist content and re-take messages. Until that is done, `<html lang>` set
   to the worker's language means screen readers read English labels with a Sinhala or Tamil voice: either
   translate the strings or go back to setting `lang` only on translated text.
 - **Tab bar.** It shows on Home only, and when everything is covered the Film tab opens the first criterion

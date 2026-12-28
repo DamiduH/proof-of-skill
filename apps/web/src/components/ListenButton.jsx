@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { apiEnabled, speakTask } from '../lib/api'
+import { workText } from '../lib/workText'
 import Icon from './Icon'
 
 const LABEL = { en: 'Listen', si: 'අහන්න', ta: 'கேளுங்கள்' }
@@ -36,7 +37,7 @@ export default function ListenButton({ criterionId, lang }) {
   return (
     <button type="button" className="btn secondary sm listen-btn" onClick={listen} disabled={state === 'loading'} aria-live="polite">
       {state === 'loading' ? <span className="spinner" aria-hidden="true" /> : <Icon name={state === 'playing' ? 'close' : 'volume'} size={18} />}
-      <span lang={lang}>{state === 'error' ? 'Try again' : LABEL[lang] || LABEL.en}</span>
+      <span lang={lang}>{state === 'error' ? workText(lang).common.tryAgain : LABEL[lang] || LABEL.en}</span>
     </button>
   )
 }

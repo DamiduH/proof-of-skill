@@ -9,6 +9,7 @@
     "start": "node src/server.ts",
     "test": "node --test \"test/**/*.test.ts\"",
     "typecheck": "tsc --noEmit",
+    "cleanup:list": "node --env-file-if-exists=.env scripts/cleanup-list.ts",
     "claims": "node --env-file-if-exists=.env scripts/set-claims.mjs"
   },
   "dependencies": {

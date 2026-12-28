@@ -16,8 +16,21 @@ npm workspaces monorepo. Read README.md → Architecture first.
 - API request/response shapes live in `packages/shared/src/api-contract.ts`. Change the route, the contract and `apps/web/src/lib/evidence.js` or `api.js` together.
 - Prompt changes: add a file in `packages/shared/src/prompt-versions/`, score it with `npm run eval`, adopt it only with a better score and 0 false passes.
 - The checklist JSON (`packages/shared/src/data/cook-l4-checklist.json`) is owned by the content role. Read it through `@pos/shared` / `apps/web/src/lib/checklist.js`; don't hard-code criteria. `packages/shared/test` checks its ids and translations.
+- Personal details (name, NIC, birth date, address), document photos and the knowledge test's camera video never go to Gemini. They live in `applications`, `knowledgeAttempts` and the `private` bucket, which only the API can open.
+- `@pos/shared/knowledge` (questions and marking points) is server only. Never import it from `apps/web` or re-export it from `index.ts`.
+- Only accounts with the `tvec_officer` claim can open documents and test recordings (`routes/officer.ts`). Assessors can't. What an officer sends back is a fixed, translated sentence from `packages/shared/src/officer.ts`, so no note about a person goes to Gemini.
+- The app never says a knowledge test is passed or failed: it shows marks, and an official decides. Keep the "Simulation" labels.
+- A knowledge test counts from the first question shown, even if the worker leaves. The server closes it and sends it to the officer, and only the officer can ask for a new one (`countedTest` in `routes/knowledge.ts`).
+- Text on the worker's RPL screens comes from `apps/web/src/lib/rplText.js`, in all three languages.
+- Home, filming, clip results and the portfolio page use `lib/workText.js`; assessor pages use `lib/deskText.js`, in the language picked on the desk (`lib/deskLanguage.js`). Never write screen text straight into those pages. TVEC officer pages are in English only.
+- One name for each thing: "film again" (never re-take), "approved" (documents are "accepted"), "worker", "NVQ Level 4". Keep "RPL" in English letters in every language.
+- Final assessment: two assessors mark separately and the API hides each sheet until both are sent. They see only the face an officer cropped from the NIC, never the card, number, birth date or address. The certificate stays marked "Sample", with no TVEC logo.
+- NVQ level and document rules live in `packages/shared/src/route.ts` with the TVEC circular each one comes from.
 - New API routes get a test in `apps/api/test` using the fakes in `test/fakes.ts`.
 - Never weaken integrity: candidates film in the app only (no upload on the Record screen; the API and Firestore rules refuse one), demo uploads by assessors or admins always "Uploaded: not verified", hash wording "unchanged since recorded in the app", coarse location only, `serverVerified`/`serverChecks` written by the API only (Firestore rules enforce it).
+- The consent text (`packages/shared/src/consent.ts`) must match what the app does. Collect, share or keep something new: update all three languages and `CONSENT_VERSION`.
+- The privacy policy (`apps/web/src/lib/privacyText.js`) follows the same rule. Automatic deletion has one switch, `AUTO_DELETE_ON` in `packages/shared/src/retention.ts`: the server and both texts read it. Never turn it on without the owner's say.
+- Anything new kept about a worker must also be deleted in `apps/api/src/lib/erase.ts`, and by `lib/cleanup.ts` if it isn't needed after the final. Files before records.
 - UI follows the design system in `apps/web/DESIGN.md` (tokens in `apps/web/src/styles/tokens.css`, live reference at `/design`). Use its tokens and classes; no raw hex colours, no UI library. Worker screens are phone-first; assessor screens use `.desk` and are built for a PC.
 - `npm run check` (lint, typecheck, tests, build) must pass before merging.
 

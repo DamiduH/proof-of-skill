@@ -1,0 +1,183 @@
+{
+  "trade": "electrician",
+  "note": "Questions adapted from public TVEC Electrician knowledge papers. Marking points are drafted by the team and need an electrician to check them.",
+  "questions": [
+    {
+      "id": "electrician-KQ01",
+      "unit_ids": [
+        "E40S001U05"
+      ],
+      "source": {
+        "paper": "TVEC NVQ L4 Electrician knowledge assessment, Mar/Apr 2021",
+        "question_ref": "Part 2 Q1(iii)",
+        "adapted": true
+      },
+      "question": {
+        "en": "List the tests you carry out on a new installation before you switch it on, in order.",
+        "si": "අලුත් ස්ථාපනයක් on කරන්න කලින් කරන පරීක්ෂණ පිළිවෙළට කියන්න.",
+        "ta": "புதிய நிறுவலை on செய்யும் முன் செய்யும் சோதனைகளை வரிசையாகச் சொல்லுங்கள்."
+      },
+      "marks": 3,
+      "points": [
+        "continuity of the protective (earth) conductors",
+        "insulation resistance test",
+        "polarity test",
+        "after switching on: earth fault loop or RCD (trip switch) test"
+      ]
+    },
+    {
+      "id": "electrician-KQ02",
+      "unit_ids": [
+        "E40S001U03"
+      ],
+      "source": {
+        "paper": "TVEC NVQ L4 Electrician knowledge assessment, Mar/Apr 2021",
+        "question_ref": "Part 1 Q13",
+        "adapted": true
+      },
+      "question": {
+        "en": "Give the order of equipment from the service cable to the distribution box in a house.",
+        "si": "ගෙදරක service cable එකේ සිට distribution box එක දක්වා උපකරණ පිළිවෙළ කියන්න.",
+        "ta": "ஒரு வீட்டில் service cable முதல் distribution box வரை உபகரண வரிசையைச் சொல்லுங்கள்."
+      },
+      "marks": 4,
+      "points": [
+        "service fuse (cut-out)",
+        "energy meter",
+        "main switch",
+        "trip switch (RCD/RCCB)",
+        "distribution box last"
+      ]
+    },
+    {
+      "id": "electrician-KQ03",
+      "unit_ids": [
+        "E40S001U07"
+      ],
+      "source": {
+        "paper": "TVEC NVQ L4 Electrician knowledge assessment, Mar/Apr 2021",
+        "question_ref": "Part 1 Q22",
+        "adapted": true
+      },
+      "question": {
+        "en": "What is the synchronous speed of a 4-pole motor on a 50 Hz supply, and how do you work it out?",
+        "si": "50 Hz සැපයුමක ධ්‍රැව 4 මෝටරයක synchronous speed එක කීයද, ගණනය කරන්නේ කොහොමද?",
+        "ta": "50 Hz வழங்கலில் 4-துருவ மோட்டாரின் synchronous speed என்ன, எப்படிக் கணக்கிடுவீர்கள்?"
+      },
+      "marks": 2,
+      "points": [
+        "1500 rpm",
+        "the formula: 120 x frequency / number of poles, or the same working in words"
+      ]
+    },
+    {
+      "id": "electrician-KQ04",
+      "unit_ids": [
+        "E40S001U07"
+      ],
+      "source": {
+        "paper": "TVEC NVQ L4 Electrician knowledge assessment, Mar/Apr 2021",
+        "question_ref": "Part 1 Q25",
+        "adapted": true
+      },
+      "question": {
+        "en": "Why is a phase failure relay fitted to a three-phase motor?",
+        "si": "ත්‍රිකලා මෝටරයකට phase failure relay එකක් සවි කරන්නේ ඇයි?",
+        "ta": "மூன்று-கட்ட மோட்டாருக்கு phase failure relay ஏன் பொருத்தப்படுகிறது?"
+      },
+      "marks": 2,
+      "points": [
+        "when one phase is lost the motor keeps running on the others and draws high current or overheats",
+        "the relay disconnects the supply so the motor does not burn out"
+      ]
+    },
+    {
+      "id": "electrician-KQ05",
+      "unit_ids": [
+        "E40S001U06"
+      ],
+      "source": {
+        "paper": "TVEC NVQ L4 Electrician knowledge assessment, Mar/Apr 2021",
+        "question_ref": "Part 2 Q3(iv)",
+        "adapted": true
+      },
+      "question": {
+        "en": "What does the centrifugal switch do in a single-phase induction motor?",
+        "si": "තනිකලා induction මෝටරයක centrifugal switch එක කරන්නේ මොකක්ද?",
+        "ta": "ஒற்றை-கட்ட induction மோட்டாரில் centrifugal switch என்ன செய்கிறது?"
+      },
+      "marks": 2,
+      "points": [
+        "it disconnects the start winding or start capacitor",
+        "it does this when the motor nears full speed (about 75% of rated speed)"
+      ]
+    },
+    {
+      "id": "electrician-KQ06",
+      "unit_ids": [
+        "E40S001U02"
+      ],
+      "source": {
+        "paper": "TVEC NVQ L4 Electrician knowledge assessment, Mar/Apr 2021",
+        "question_ref": "Part 1 Q12",
+        "adapted": true
+      },
+      "question": {
+        "en": "Which cable size would you choose for a 60 A supply to a meter and distribution panel, and why?",
+        "si": "මීටරයකට සහ distribution panel එකකට 60 A සැපයුමක් සඳහා තෝරන cable ප්‍රමාණය මොකක්ද, ඇයි?",
+        "ta": "மீட்டர், distribution panel-க்கு 60 A வழங்கலுக்கு எந்த cable அளவைத் தேர்வீர்கள், ஏன்?"
+      },
+      "marks": 2,
+      "points": [
+        "16 mm2 (7/1.70) copper",
+        "a reason: the cable must carry more than 60 A, or voltage drop or installation method is considered"
+      ]
+    },
+    {
+      "id": "electrician-KQ07",
+      "unit_ids": [
+        "E40S001U04"
+      ],
+      "source": {
+        "paper": "TVEC NVQ L4 Electrician knowledge assessment, Mar/Apr 2021",
+        "question_ref": "Part 2 Q7",
+        "adapted": true
+      },
+      "question": {
+        "en": "What must you consider when connecting a standby generator to a building's supply?",
+        "si": "ගොඩනැගිල්ලක සැපයුමට standby generator එකක් සම්බන්ධ කරන විට සලකා බැලිය යුත්තේ මොනවාද?",
+        "ta": "கட்டடத்தின் வழங்கலுடன் standby generator-ஐ இணைக்கும்போது எவற்றைக் கவனிக்க வேண்டும்?"
+      },
+      "marks": 3,
+      "points": [
+        "a changeover switch, so the generator cannot feed back into the mains",
+        "correct cable and main switch rating",
+        "earthing of the generator",
+        "generator capacity compared with the load"
+      ]
+    },
+    {
+      "id": "electrician-KQ08",
+      "unit_ids": [
+        "E40S001U01"
+      ],
+      "source": {
+        "paper": "TVEC NVQ L4 Electrician knowledge assessment, July 2022",
+        "question_ref": "Part 1 (safety)",
+        "adapted": true
+      },
+      "question": {
+        "en": "What do you do first if you find a person still touching a live conductor?",
+        "si": "ජීවමාන වයරයක් තවමත් අල්ලාගෙන ඉන්න කෙනෙක් හමු වුණොත් මුලින්ම කරන්නේ මොකක්ද?",
+        "ta": "Live கம்பியைத் தொட்டுக்கொண்டிருக்கும் ஒருவரைக் கண்டால் முதலில் என்ன செய்வீர்கள்?"
+      },
+      "marks": 3,
+      "points": [
+        "switch off or isolate the supply first",
+        "do not touch the person with bare hands",
+        "if it cannot be switched off, separate them with a dry non-conducting object",
+        "then call for help and give first aid or CPR"
+      ]
+    }
+  ]
+}

@@ -198,10 +198,8 @@
 }
 .intro-title .accent { display: block; color: var(--brand); font-size: 1.12em; }
 .intro-sub { margin-top: var(--space-4); max-width: 20rem; font-size: var(--text-base); font-weight: var(--weight-medium); color: var(--text-muted); line-height: 1.4; text-wrap: balance; }
-.intro-head .segmented { width: 100%; max-width: 20rem; margin-top: var(--space-4); }
-/* Sinhala and Tamil words are longer and their letters taller than the English headline. */
-.intro:is([lang="si"], [lang="ta"]) .intro-title { font-size: clamp(1.75rem, 8.4vw, 2.625rem); line-height: 1.25; letter-spacing: -0.02em; }
-.intro .intro-policy { justify-content: center; min-height: 48px; font-size: var(--text-xs); }
+.intro-langs { margin-top: var(--space-2); display: flex; flex-wrap: wrap; justify-content: center; column-gap: var(--space-4); font-size: var(--text-xs); color: var(--text-muted); }
+.intro-langs span { white-space: nowrap; }
 .intro-visual {
   flex: 1 1 0; min-height: 140px; margin-top: var(--space-6); overflow: hidden;
   display: flex; justify-content: center; align-items: flex-start;
@@ -635,9 +633,7 @@ button.group-row:active, a.group-row:active { background: var(--surface-pressed)
   .intro-head { grid-row: 3; margin-top: 0; align-items: flex-start; }
   .intro-title { font-size: clamp(3rem, 4.4vw, 4.25rem); }
   .intro-sub { max-width: 26rem; font-size: var(--text-lg); }
-  .intro-head .segmented { max-width: 400px; }
-  .intro:is([lang="si"], [lang="ta"]) .intro-title { font-size: clamp(2.25rem, 3.4vw, 3.25rem); }
-  .intro .intro-policy { align-self: flex-start; justify-content: flex-start; }
+  .intro-langs { justify-content: flex-start; }
   .intro > .bottom { grid-row: 4; margin-top: var(--space-8); } /* same column and left edge as the headline */
   .intro > .bottom > .btn, .intro > .bottom > .fine { max-width: 400px; }
   .intro .fine { text-align: left; }

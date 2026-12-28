@@ -5,9 +5,9 @@ import { useAuth } from '../lib/auth'
 import { firstChar } from '../lib/assessor'
 import { checklistFor, unitCriteria } from '../lib/checklist'
 import { submittedClipsFor } from '../lib/clips'
-import { playbackUrlFor } from '../lib/evidence'
 import { LANGUAGE_NAMES } from '../lib/gemini'
 import { finalsClient, slotDay, slotTime } from '../lib/rpl'
+import { usePlaybackLink } from '../lib/usePlaybackLink'
 import Icon from '../components/Icon'
 import { AssessorOnly } from './Finals'
 
@@ -185,16 +185,10 @@ export default function FinalMarking({ client = finalsClient, preview = null }) 
 }
 
 function Footage({ clip }) {
-  const [url, setUrl] = useState(clip?.videoUrl)
-  useEffect(() => {
-    if (!clip || clip.videoUrl) return
-    let active = true
-    playbackUrlFor(clip).then((u) => { if (active) setUrl(u) }).catch(() => { if (active) setUrl(null) })
-    return () => { active = false }
-  }, [clip])
+  const { url, videoProps } = usePlaybackLink(clip)
   return (
     <div className="as-player">
-      {url ? <video src={url} controls playsInline preload="metadata" />
+      {url ? <video {...videoProps} controls playsInline preload="metadata" />
         : <div className="as-novideo"><Icon name="video" size={28} /><span>{!clip ? 'No filmed task for this unit' : url === null ? 'This video could not be opened' : 'Loading video…'}</span></div>}
     </div>
   )

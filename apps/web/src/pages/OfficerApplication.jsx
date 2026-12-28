@@ -6,6 +6,7 @@ import { checklistFor } from '../lib/checklist'
 import { candidateRef, firstChar, fmtDay } from '../lib/assessor'
 import { LANGUAGE_NAMES } from '../lib/gemini'
 import { officerClient } from '../lib/rpl'
+import { usePlaybackLink } from '../lib/usePlaybackLink'
 import FaceCrop from '../components/FaceCrop'
 import Icon from '../components/Icon'
 import { OfficerOnly } from './Officer'
@@ -18,6 +19,7 @@ const FLAGS = {
   'left-app': (f) => `Left the app${f.seconds ? ` for ${f.seconds} second${f.seconds === 1 ? '' : 's'}` : ''}`,
   'camera-stopped': () => 'The camera stopped',
   'no-recording': () => 'The camera recording was not saved',
+  quit: () => 'Left the test before the end',
 }
 const day = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
 const clock = (iso) => new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
@@ -124,14 +126,14 @@ export default function OfficerApplication({ client = officerClient, preview = n
         <div className="as-empty">
           <span className="icon-orb" aria-hidden="true"><Icon name="clock" size={26} /></span>
           <h2>Nothing to check yet</h2>
-          <p className="muted small">{a.route.reason}</p>
+          <p className="muted small">{t(a.route.reason, 'en')}</p>
         </div>
       ) : (
         <div className="as-review">
           <section className="as-left" aria-label="Evidence">
             {active.key === 'test'
-              ? <Viewer key={test?.attemptId || 'none'} kind="video" load={test?.hasRecording ? () => client.recordingUrl(uid, test.attemptId) : null} empty={test ? 'The camera recording was not saved.' : 'Not taken yet'} />
-              : <Viewer key={`${active.key}${a.documents[active.key]?.uploadedAt}`} kind="photo" alt={active.title} load={a.documents[active.key] ? () => client.documentUrl(uid, active.key) : null} empty="Not added yet" />}
+              ? <Recording key={test?.attemptId || 'none'} id={test?.hasRecording ? test.attemptId : null} load={() => client.recordingLink(uid, test.attemptId)} empty={test ? 'The camera recording was not saved.' : 'Not taken yet'} />
+              : <Photo key={`${active.key}${a.documents[active.key]?.uploadedAt}`} alt={active.title} load={a.documents[active.key] ? () => client.documentLink(uid, active.key) : null} empty="Not added yet" />}
             <div className="as-clips">
               <div className="as-clips-head"><h2 className="section-label">To check</h2><span className="count">{items.length}</span></div>
               <ul>
@@ -151,13 +153,13 @@ export default function OfficerApplication({ client = officerClient, preview = n
           {active.key === 'test' ? (
             <TestPanel
               key={`test${test?.attemptId}`} test={test} lang={a.language} busy={busy}
-              answerUrl={(n) => client.answerUrl(uid, test.attemptId, n)}
+              answerLink={(n) => client.answerLink(uid, test.attemptId, n)}
               onDecide={(body) => decide(() => client.decideTest(uid, test.attemptId, body))}
             />
           ) : (
             <DocumentPanel
               key={active.key} type={active.key} title={active.title} application={a} busy={busy} faceAt={data.faceAt}
-              loadPhoto={() => client.documentUrl(uid, 'nic')} onSaveFace={(blob) => decide(() => client.saveFace(uid, blob))}
+              loadPhoto={() => client.documentLink(uid, 'nic')} onSaveFace={(blob) => decide(() => client.saveFace(uid, blob))}
               onDecide={(body) => decide(() => client.decideDocument(uid, active.key, { ...body, uploadedAt: a.documents[active.key].uploadedAt, updatedAt: data.updatedAt }))}
             />
           )}
@@ -182,29 +184,56 @@ function testStatus(test) {
   return { ...STATUS[test.review?.decision || 'waiting'], meta: `${test.marks} of ${test.outOf} marks · ${fmtDay(test.finishedAt)}` }
 }
 
-/** The photo or recording, through a short-lived link fetched when it is opened. */
-function Viewer({ kind, load, empty, alt = '' }) {
-  const [url, setUrl] = useState(null)
-  const [error, setError] = useState('')
-  const fetchUrl = () => load().then(setUrl).catch((e) => setError(e.message || String(e)))
-  useEffect(() => { if (load) fetchUrl() }, []) // eslint-disable-line react-hooks/exhaustive-deps
-  const failed = () => { setUrl(null); setError('This file could not be shown. The link may have run out.') }
+/** The camera recording of the test. Its link is renewed while the officer watches. */
+function Recording({ id, load, empty }) {
+  const { url, reload, videoProps } = usePlaybackLink(id && { docId: id }, load)
   return (
-    <div className={`as-player ${kind === 'photo' ? 'of-photo' : ''}`}>
-      {url && kind === 'video' && <video src={url} controls playsInline preload="metadata" onError={failed} />}
-      {url && kind === 'photo' && (
+    <div className="as-player">
+      {url ? <video {...videoProps} controls playsInline preload="metadata" />
+        : <NoFile icon="video" text={!id ? empty : url === null ? 'This recording could not be opened.' : 'Loading…'} onRetry={id && url === null ? reload : null} />}
+    </div>
+  )
+}
+
+/** The photo of a document, through a short-lived link fetched when it is opened. */
+function Photo({ load, empty, alt }) {
+  const [link, setLink] = useState(null) // { url, until }
+  const [error, setError] = useState('')
+  const fetchLink = () => load().then((l) => {
+    const got = { url: l.url, until: Date.now() + l.expiresInSec * 1000 }
+    setLink(got)
+    return got
+  })
+  const open = () => { setError(''); fetchLink().catch((e) => setError(e.message || String(e))) }
+  useEffect(() => { if (load) open() }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // The photo stays on screen after its link has run out, so full size may need a new one.
+  // The tab opens first: browsers block one that opens after waiting for the server.
+  function openFull(e) {
+    if (Date.now() < link.until - 5000) return
+    e.preventDefault()
+    const tab = window.open('', '_blank')
+    if (tab) tab.opener = null
+    fetchLink().then((l) => { if (tab) tab.location.href = l.url }).catch((err) => { tab?.close(); setLink(null); setError(err.message || String(err)) })
+  }
+  return (
+    <div className="as-player of-photo">
+      {link ? (
         <>
-          <img src={url} alt={alt} onError={failed} />
-          <a className="btn secondary sm of-full" href={url} target="_blank" rel="noreferrer"><Icon name="eye" size={16} />Full size</a>
+          <img src={link.url} alt={alt} onError={() => { setLink(null); setError('This file could not be shown.') }} />
+          <a className="btn secondary sm of-full" href={link.url} target="_blank" rel="noreferrer" onClick={openFull}><Icon name="eye" size={16} />Full size</a>
         </>
-      )}
-      {!url && (
-        <div className="as-novideo">
-          <Icon name={kind === 'photo' ? 'doc' : 'video'} size={28} />
-          <span>{!load ? empty : error || 'Loading…'}</span>
-          {error && <button type="button" className="btn secondary sm" onClick={() => { setError(''); fetchUrl() }}>Open again</button>}
-        </div>
-      )}
+      ) : <NoFile icon="doc" text={!load ? empty : error || 'Loading…'} onRetry={error ? open : null} />}
+    </div>
+  )
+}
+
+function NoFile({ icon, text, onRetry }) {
+  return (
+    <div className="as-novideo">
+      <Icon name={icon} size={28} />
+      <span>{text}</span>
+      {onRetry && <button type="button" className="btn secondary sm" onClick={onRetry}>Open again</button>}
     </div>
   )
 }
@@ -238,7 +267,7 @@ function DocumentPanel({ type, title, application: a, busy, faceAt, loadPhoto, o
   )
 }
 
-function TestPanel({ test, lang, busy, answerUrl, onDecide }) {
+function TestPanel({ test, lang, busy, answerLink, onDecide }) {
   if (!test) {
     return (
       <section className="as-panel" aria-label="Knowledge test">
@@ -275,7 +304,7 @@ function TestPanel({ test, lang, busy, answerUrl, onDecide }) {
                 <div className="spread"><strong lang={lang}>{x.question}</strong><span className="num">{x.marks}/{x.outOf}</span></div>
                 {lang !== 'en' && <p className="small muted">{x.questionEn}</p>}
                 <p className="of-said" lang={lang}>{x.transcript ? `“${x.transcript}”` : 'No answer'}</p>
-                {x.hasAudio && <AnswerAudio n={n} load={() => answerUrl(n)} />}
+                {x.hasAudio && <AnswerAudio n={n} id={`${test.attemptId}-${n}`} load={() => answerLink(n)} />}
                 <ul className="of-points">
                   {x.points.map((p) => (
                     <li key={p.point} className={p.quote ? 'is-covered' : ''}>
@@ -295,17 +324,14 @@ function TestPanel({ test, lang, busy, answerUrl, onDecide }) {
   )
 }
 
-function AnswerAudio({ n, load }) {
-  const [url, setUrl] = useState('')
-  const [state, setState] = useState('')
-  const open = () => {
-    setState('loading')
-    load().then((u) => { setUrl(u); setState('') }).catch(() => setState('error'))
-  }
-  if (url) return <audio className="of-audio" src={url} controls autoPlay aria-label={`Answer ${n + 1}`} onError={() => { setUrl(''); setState('error') }} />
+function AnswerAudio({ n, id, load }) {
+  const [open, setOpen] = useState(false)
+  const { url, reload, videoProps } = usePlaybackLink(open && { docId: id }, load)
+  if (url) return <audio className="of-audio" {...videoProps} controls autoPlay aria-label={`Answer ${n + 1}`} />
+  const loading = open && url === undefined
   return (
-    <button type="button" className="btn secondary sm of-listen" disabled={state === 'loading'} onClick={open}>
-      <Icon name="volume" size={16} />{state === 'loading' ? 'Opening…' : state === 'error' ? 'Could not play. Try again' : 'Listen to the answer'}
+    <button type="button" className="btn secondary sm of-listen" disabled={loading} onClick={() => (open ? reload() : setOpen(true))}>
+      <Icon name="volume" size={16} />{loading ? 'Opening…' : open ? 'Could not play. Try again' : 'Listen to the answer'}
     </button>
   )
 }

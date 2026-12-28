@@ -20,6 +20,8 @@ npm workspaces monorepo. Read README.md → Architecture first.
 - `@pos/shared/knowledge` (questions and marking points) is server only. Never import it from `apps/web` or re-export it from `index.ts`.
 - Only accounts with the `tvec_officer` claim can open documents and test recordings (`routes/officer.ts`). Assessors can't. What an officer sends back is a fixed, translated sentence from `packages/shared/src/officer.ts`, so no note about a person goes to Gemini.
 - The app never says a knowledge test is passed or failed: it shows marks, and an official decides. Keep the "Simulation" labels.
+- A knowledge test counts from the first question shown, even if the worker leaves. The server closes it and sends it to the officer, and only the officer can ask for a new one (`countedTest` in `routes/knowledge.ts`).
+- Text on the worker's RPL screens comes from `apps/web/src/lib/rplText.js`, in all three languages.
 - Final assessment: two assessors mark separately and the API hides each sheet until both are sent. They see only the face an officer cropped from the NIC, never the card, number, birth date or address. The certificate stays marked "Sample", with no TVEC logo.
 - NVQ level and document rules live in `packages/shared/src/route.ts` with the TVEC circular each one comes from.
 - New API routes get a test in `apps/api/test` using the fakes in `test/fakes.ts`.

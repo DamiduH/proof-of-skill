@@ -1,20 +1,36 @@
 // Onboarding and the knowledge test, through the API. Personal details and documents go to the API
 // and private storage only: never to Firestore from here, and never to Gemini.
 import { MAX_DOCUMENT_BYTES } from '@pos/shared'
-import { api, apiAudio, publicApi } from './api'
+import { api, ApiError, apiAudio, publicApi } from './api'
 import { baseMime } from './recorder'
 
 const post = (path, body = {}) => api(path, { method: 'POST', body })
 
 async function put(url, blob, type) {
   const res = await fetch(url, { method: 'PUT', headers: { 'Content-Type': type, 'x-upsert': 'false' }, body: blob }).catch(() => null)
-  if (!res?.ok) throw new Error('Upload failed. Check your connection and try again.')
+  if (!res?.ok) throw new ApiError(0, 'upload_failed', 'Upload failed. Check your connection and try again.')
 }
 
 /** Final assessment times are shown in Sri Lanka time wherever the page is opened. */
 const inColombo = (options) => (iso) => new Date(iso).toLocaleString('en-GB', { timeZone: 'Asia/Colombo', ...options })
-export const slotDay = inColombo({ weekday: 'long', day: 'numeric', month: 'long' })
+const englishDay = inColombo({ weekday: 'long', day: 'numeric', month: 'long' })
 export const slotTime = inColombo({ hour: 'numeric', minute: '2-digit', hour12: true })
+
+/** Written out here because many browsers have no Sinhala or Tamil dates and fall back to English. Sunday and January first. */
+const DAYS = {
+  si: ['ඉරිදා', 'සඳුදා', 'අඟහරුවාදා', 'බදාදා', 'බ්‍රහස්පතින්දා', 'සිකුරාදා', 'සෙනසුරාදා'],
+  ta: ['ஞாயிறு', 'திங்கள்', 'செவ்வாய்', 'புதன்', 'வியாழன்', 'வெள்ளி', 'சனி'],
+}
+const MONTHS = {
+  si: ['ජනවාරි', 'පෙබරවාරි', 'මාර්තු', 'අප්‍රේල්', 'මැයි', 'ජූනි', 'ජූලි', 'අගෝස්තු', 'සැප්තැම්බර්', 'ඔක්තෝබර්', 'නොවැම්බර්', 'දෙසැම්බර්'],
+  ta: ['ஜனவரி', 'பெப்ரவரி', 'மார்ச்', 'ஏப்ரல்', 'மே', 'ஜூன்', 'ஜூலை', 'ஆகஸ்ட்', 'செப்டெம்பர்', 'ஒக்டோபர்', 'நவம்பர்', 'டிசம்பர்'],
+}
+const COLOMBO_MS = 5.5 * 3600_000 // no daylight saving
+export function slotDay(iso, lang) {
+  if (!DAYS[lang]) return englishDay(iso)
+  const d = new Date(new Date(iso).getTime() + COLOMBO_MS)
+  return `${DAYS[lang][d.getUTCDay()]}, ${MONTHS[lang][d.getUTCMonth()]} ${d.getUTCDate()}`
+}
 
 export const getApplication = async () => (await api('/application')).application
 export const saveApplication = async (details) => (await post('/application', details)).application
@@ -25,7 +41,7 @@ const MAX_SIDE = 2000
 /** Draws the photo again as a plain JPEG, which leaves out the place and phone details cameras add. */
 async function plainJpeg(file) {
   const image = await createImageBitmap(file, { imageOrientation: 'from-image' }).catch(() => {
-    throw new Error('We could not open this photo. Please take it again.')
+    throw new ApiError(0, 'bad_photo', 'We could not open this photo. Please take it again.')
   })
   const scale = Math.min(1, MAX_SIDE / Math.max(image.width, image.height))
   const canvas = document.createElement('canvas')
@@ -34,7 +50,7 @@ async function plainJpeg(file) {
   canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height)
   image.close()
   const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.85))
-  if (!blob || blob.size > MAX_DOCUMENT_BYTES) throw new Error('This photo is too large. Please take it again.')
+  if (!blob || blob.size > MAX_DOCUMENT_BYTES) throw new ApiError(0, 'too_large', 'This photo is too large. Please take it again.')
   return blob
 }
 
@@ -47,19 +63,19 @@ export async function sendDocument(type, file) {
 
 export const latestResult = async () => (await api('/knowledge/result')).result
 
-/** The TVEC officer's calls. The page takes this as a prop, so /preview can pass sample applications. */
+/** The TVEC officer's calls. Links come as { url, expiresInSec } and stop working after a few minutes. The page takes this as a prop, so /preview can pass sample applications. */
 const forWorker = (uid, path = '') => `/officer/applications/${encodeURIComponent(uid)}${path}`
 export const officerClient = {
   list: async () => (await api('/officer/applications')).applications,
   get: (uid) => api(forWorker(uid)),
-  documentUrl: async (uid, type) => (await api(forWorker(uid, `/documents/${type}/view`))).url,
+  documentLink: (uid, type) => api(forWorker(uid, `/documents/${type}/view`)),
   async saveFace(uid, blob) {
     const { uploadUrl } = await post(forWorker(uid, '/face/upload-url'), { sizeBytes: blob.size })
     await put(uploadUrl, blob, 'image/jpeg')
     return post(forWorker(uid, '/face/confirm'))
   },
-  recordingUrl: async (uid, id) => (await api(forWorker(uid, `/test/${id}/recording`))).url,
-  answerUrl: async (uid, id, n) => (await api(forWorker(uid, `/test/${id}/answers/${n}`))).url,
+  recordingLink: (uid, id) => api(forWorker(uid, `/test/${id}/recording`)),
+  answerLink: (uid, id, n) => api(forWorker(uid, `/test/${id}/answers/${n}`)),
   decideDocument: (uid, type, body) => post(forWorker(uid, `/documents/${type}/decision`), body),
   decideTest: (uid, id, body) => post(forWorker(uid, `/test/${id}/decision`), body),
 }
@@ -99,4 +115,5 @@ export const testClient = {
     await put(uploadUrl, blob, mimeType)
   },
   finish: (id) => post(`/knowledge/attempts/${id}/finish`),
+  leave: (id) => post(`/knowledge/attempts/${id}/leave`),
 }

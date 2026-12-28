@@ -5,21 +5,19 @@ import { checklistFor, unitCriteria } from '../lib/checklist'
 import { cameraSupported, inAppBrowser } from '../lib/integrity'
 import { openCamera, stopStream } from '../lib/recorder'
 import { finalClient, slotDay, slotTime } from '../lib/rpl'
+import { errorText, rplText } from '../lib/rplText'
 import Icon from '../components/Icon'
 import LoadingScreen from '../components/LoadingScreen'
 
-const MISSING = {
-  route: { title: 'Your NVQ Level 4 route', to: '/route' },
-  documents: { title: 'Documents accepted by a TVEC officer', to: '/route' },
-  test: { title: 'Knowledge test approved by a TVEC officer', to: '/test' },
-  portfolio: { title: 'Filmed tasks approved by your assessor', to: '/' },
-}
+/** Where to go for each thing the final still needs. */
+const MISSING = { route: '/route', documents: '/route', test: '/test', portfolio: '/' }
 
 // Step 4. Locked until officials approve the earlier steps, then: pick a time, see what to have ready,
 // join the call, and read the result. The call is a simulation: it opens the worker's own camera and
 // sends nothing. `preview` (dev-only /preview/final*) comes with a sample `client`.
 export default function Final({ profile, client = finalClient, preview = null }) {
   const lang = profile.language || 'en'
+  const x = rplText(lang)
   const trade = profile.trade
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
@@ -28,7 +26,7 @@ export default function Final({ profile, client = finalClient, preview = null })
   const [busy, setBusy] = useState(false)
   const [calling, setCalling] = useState(false)
 
-  const load = () => client.get().then(setData).catch((e) => setError(e.message))
+  const load = () => client.get().then(setData).catch((e) => setError(errorText(e, lang)))
   useEffect(() => { load() }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!data && !error) return <LoadingScreen />
@@ -47,60 +45,60 @@ export default function Final({ profile, client = finalClient, preview = null })
       setPicking(false)
       setSlot('')
     } catch (e) {
-      setError(e.message || String(e))
+      setError(errorText(e, lang))
     }
     setBusy(false)
   }
 
   return (
-    <main className="wash">
+    <main className="wash" lang={lang}>
       <div className="page cascade route-page fa-page">
         <div className="topnav">
-          <Link className="icon-btn back" to="/" aria-label="Back to home"><Icon name="chevron-left" /></Link>
-          <span className="pill pill-neutral no-dot" style={{ marginLeft: 'auto' }}>Simulation</span>
+          <Link className="icon-btn back" to="/" aria-label={x.backHome}><Icon name="chevron-left" /></Link>
+          <span className="pill pill-neutral no-dot" style={{ marginLeft: 'auto' }}>{x.simulation}</span>
         </div>
 
         {!data ? null : choosing ? (
           <>
             <header>
-              <h1 className="rec-title">{booked ? 'Change your time' : 'Book your final assessment'}</h1>
-              <p className="page-lead">Two assessors watch you work on a video call. Pick a time when you can be at your workplace.</p>
+              <h1 className="rec-title">{booked ? x.final.changeTime : x.final.book}</h1>
+              <p className="page-lead">{x.final.bookLead}</p>
             </header>
-            <Slots slots={data.slots} value={slot} onPick={setSlot} />
+            <Slots lang={lang} slots={data.slots} value={slot} onPick={setSlot} />
           </>
         ) : final?.result ? (
           <Result final={final} trade={trade} lang={lang} />
         ) : booked ? (
           <>
             <header className="route-card">
-              <p className="route-kicker">Your final assessment</p>
+              <p className="route-kicker">{x.final.yours}</p>
               <h1>{slotTime(final.slot)}</h1>
-              <p>{slotDay(final.slot)}, on a video call with two assessors.</p>
+              <p>{x.final.onCall(slotDay(final.slot, lang))}</p>
             </header>
             <section className="home-section">
-              <h2 className="section-label">Have these ready</h2>
+              <h2 className="section-label">{x.final.haveReady}</h2>
               <ul className="group-list">
                 {(FINAL_MATERIALS[trade] || []).map((m) => (
                   <li key={m.en} className="group-row"><Icon name="tool" size={20} /><span className="body"><span className="title" lang={lang}>{t(m, lang)}</span></span></li>
                 ))}
               </ul>
             </section>
-            {!final.canChange && <p className="form-hint">Your assessors have started. Your result will show here.</p>}
+            {!final.canChange && <p className="form-hint">{x.final.started}</p>}
           </>
         ) : (
           <>
             <header>
-              <h1 className="rec-title">Final assessment</h1>
-              <p className="page-lead">Two assessors watch you work on a video call. You can book it when these are done.</p>
+              <h1 className="rec-title">{x.final.title}</h1>
+              <p className="page-lead">{x.final.lead}</p>
             </header>
             <ul className="group-list" style={{ marginTop: 'var(--space-6)' }}>
-              {Object.entries(MISSING).filter(([k]) => k !== 'route' || data.missing.includes('route')).map(([k, m]) => {
+              {Object.entries(MISSING).filter(([k]) => k !== 'route' || data.missing.includes('route')).map(([k, to]) => {
                 const done = !data.missing.includes(k) && !data.missing.includes('route')
                 return (
                   <li key={k}>
-                    <Link className="group-row" to={preview ? '#' : m.to}>
+                    <Link className="group-row" to={preview ? '#' : to}>
                       <span className={`icon-tile sm ${done ? 'success' : 'soft'}`}><Icon name={done ? 'check' : 'clock'} size={18} /></span>
-                      <span className="body"><span className="title">{m.title}</span><span className="meta">{done ? 'Done' : 'Not yet'}</span></span>
+                      <span className="body"><span className="title">{x.final.missing[k]}</span><span className="meta">{done ? x.final.done : x.final.notYet}</span></span>
                       <Icon name="chevron-right" size={18} />
                     </Link>
                   </li>
@@ -118,25 +116,25 @@ export default function Final({ profile, client = finalClient, preview = null })
 
         <div className="sticky-cta">
           {!data ? (
-            <button type="button" className="btn dark block cta" onClick={() => { setError(''); load() }}>Try again</button>
+            <button type="button" className="btn dark block cta" onClick={() => { setError(''); load() }}>{x.tryAgain}</button>
           ) : choosing ? (
             <>
-              {slot && <button type="button" className="btn dark block cta" disabled={busy} onClick={book}>{busy && <span className="spinner" aria-hidden="true" />}Book {slotDay(slot)}, {slotTime(slot)}</button>}
-              {picking && <button type="button" className="btn ghost block" onClick={() => setPicking(false)}>Go back</button>}
+              {slot && <button type="button" className="btn dark block cta" disabled={busy} onClick={book}>{busy && <span className="spinner" aria-hidden="true" />}{x.final.bookSlot(slotDay(slot, lang), slotTime(slot))}</button>}
+              {picking && <button type="button" className="btn ghost block" onClick={() => setPicking(false)}>{x.final.goBack}</button>}
             </>
           ) : again ? (
             data.missing.length
-              ? <Link className="btn dark block cta" to={MISSING[data.missing[0]].to}>See what is missing</Link>
-              : <button type="button" className="btn dark block cta" onClick={() => setPicking(true)}>Book another final assessment</button>
+              ? <Link className="btn dark block cta" to={MISSING[data.missing[0]]}>{x.final.seeMissing}</Link>
+              : <button type="button" className="btn dark block cta" onClick={() => setPicking(true)}>{x.final.bookAnother}</button>
           ) : final?.certificateCode ? (
-            <Link className="btn dark block cta" to={preview ? '/preview/certificate' : `/check/${final.certificateCode}`}>Open your certificate<Icon name="chevron-right" size={22} /></Link>
+            <Link className="btn dark block cta" to={preview ? '/preview/certificate' : `/check/${final.certificateCode}`}>{x.final.openCertificate}<Icon name="chevron-right" size={22} /></Link>
           ) : booked ? (
             <>
-              <button type="button" className="btn dark block cta" onClick={() => setCalling(true)}><Icon name="video" size={22} />Join the call</button>
-              {final.canChange && <button type="button" className="btn ghost block" onClick={() => setPicking(true)}>Change the time</button>}
+              <button type="button" className="btn dark block cta" onClick={() => setCalling(true)}><Icon name="video" size={22} />{x.final.join}</button>
+              {final.canChange && <button type="button" className="btn ghost block" onClick={() => setPicking(true)}>{x.final.change}</button>}
             </>
           ) : (
-            <Link className="btn dark block cta" to="/">Back to home</Link>
+            <Link className="btn dark block cta" to="/">{x.backHome}</Link>
           )}
         </div>
       </div>
@@ -144,13 +142,13 @@ export default function Final({ profile, client = finalClient, preview = null })
   )
 }
 
-function Slots({ slots, value, onPick }) {
-  const days = [...new Set(slots.map(slotDay))]
+function Slots({ slots, lang, value, onPick }) {
+  const days = [...new Set(slots.map((s) => slotDay(s, lang)))]
   return days.map((day) => (
     <section key={day} className="home-section">
       <h2 className="section-label">{day}</h2>
       <div className="choices">
-        {slots.filter((s) => slotDay(s) === day).map((s) => (
+        {slots.filter((s) => slotDay(s, lang) === day).map((s) => (
           <button key={s} type="button" className="choice" aria-pressed={value === s} onClick={() => onPick(s)}><span className="native">{slotTime(s)}</span></button>
         ))}
       </div>
@@ -159,6 +157,7 @@ function Slots({ slots, value, onPick }) {
 }
 
 function Result({ final, trade, lang }) {
+  const x = rplText(lang).final
   const units = checklistFor(trade).units
   const { outcome, units: marks } = final.result
   const passed = units.filter((u) => marks[u.id] === 'competent')
@@ -172,16 +171,14 @@ function Result({ final, trade, lang }) {
   return (
     <>
       <header>
-        <h1 className="rec-title">{outcome === 'competent' ? 'Competent' : 'Not yet competent'}</h1>
+        <h1 className="rec-title">{outcome === 'competent' ? x.competent : x.notCompetent}</h1>
         <p className="page-lead">
-          {outcome === 'competent'
-            ? `Both assessors marked you competent in all ${units.length} units.`
-            : `Both assessors marked you competent in ${passed.length} of ${units.length} units. Practise the rest and book again.`}
+          {outcome === 'competent' ? x.allUnits(units.length) : x.someUnits(passed.length, units.length)}
         </p>
       </header>
       {rest.length > 0 && (
         <section className="home-section">
-          <h2 className="section-label">What to practise</h2>
+          <h2 className="section-label">{x.practise}</h2>
           <ul className="rows">
             {rest.map((u) => (
               <li key={u.id} className="row-item fa-practise">
@@ -199,7 +196,7 @@ function Result({ final, trade, lang }) {
       )}
       {passed.length > 0 && (
         <section className="home-section">
-          <h2 className="section-label">Units you passed</h2>
+          <h2 className="section-label">{x.passed}</h2>
           <ul className="group-list">{passed.map((u) => row(u, 'check', 'success'))}</ul>
         </section>
       )}
@@ -209,6 +206,7 @@ function Result({ final, trade, lang }) {
 
 /** The worker's side of the call. Simulated: their own camera, a pretend face check, and no one on the line. */
 function Call({ trade, lang, onLeave }) {
+  const x = rplText(lang)
   const [phase, setPhase] = useState('intro') // intro -> face -> checking -> call
   const [error, setError] = useState('')
   const videoRef = useRef(null)
@@ -218,7 +216,7 @@ function Call({ trade, lang, onLeave }) {
 
   async function open() {
     setError('')
-    if (inAppBrowser() || !cameraSupported()) return setError('Open this page in Chrome (or Safari on iPhone) to use your camera.')
+    if (inAppBrowser() || !cameraSupported()) return setError(x.useChrome)
     try {
       const stream = await openCamera('user')
       if (!videoRef.current) return stopStream(stream) // left while the browser was asking
@@ -227,7 +225,7 @@ function Call({ trade, lang, onLeave }) {
       setPhase('face')
       await videoRef.current.play()
     } catch (e) {
-      setError(e.name === 'NotAllowedError' ? 'The call needs your camera and microphone. Allow access in your browser settings and try again.' : e.message)
+      setError(errorText(e, lang))
     }
   }
   const check = () => {
@@ -236,27 +234,25 @@ function Call({ trade, lang, onLeave }) {
   }
 
   return (
-    <main className="wash">
+    <main className="wash" lang={lang}>
       <div className="page kt-page">
         <div className="topnav">
-          <button type="button" className="icon-btn" onClick={onLeave} aria-label="Leave the call"><Icon name="close" /></button>
+          <button type="button" className="icon-btn" onClick={onLeave} aria-label={x.final.leaveCall}><Icon name="close" /></button>
         </div>
         <div className={phase === 'intro' ? 'sr-only' : phase === 'call' ? 'kt-cam fa-self' : 'kt-cam large'}>
           <video ref={videoRef} playsInline autoPlay muted />
           {['face', 'checking'].includes(phase) && <span className="kt-oval" aria-hidden="true" />}
         </div>
         <header className="kt-center">
-          <h1 className="rec-title">{phase === 'intro' ? 'Join the call' : phase === 'call' ? 'You are on the call' : 'Look at the camera'}</h1>
+          <h1 className="rec-title">{phase === 'intro' ? x.final.join : phase === 'call' ? x.final.onTheCall : x.lookAtCamera}</h1>
           <p className="page-lead">
-            {phase === 'intro' ? 'We check your face first. Then you show your work, one unit at a time.'
-              : phase === 'call' ? 'In a live version, both assessors see and hear you here and ask you to show each unit.'
-                : 'In a live version, this compares your face with your NIC photo.'}
+            {phase === 'intro' ? x.final.introLead : phase === 'call' ? x.final.callLead : x.faceLive}
           </p>
-          <p className="kt-sim"><span className="pill pill-neutral no-dot">Simulation</span>{phase === 'intro' || phase === 'call' ? 'No one is on the line, and nothing is recorded or sent.' : 'No face matching happens here.'}</p>
+          <p className="kt-sim"><span className="pill pill-neutral no-dot">{x.simulation}</span>{phase === 'intro' || phase === 'call' ? x.final.noOne : x.noFaceMatch}</p>
         </header>
         {phase === 'call' && (
           <section className="home-section">
-            <h2 className="section-label">What you will show</h2>
+            <h2 className="section-label">{x.final.willShow}</h2>
             <ul className="group-list">
               {checklistFor(trade).units.map((u) => <li key={u.id} className="group-row"><span className="body"><span className="title" lang={lang}>{t(u.title, lang)}</span></span></li>)}
             </ul>
@@ -264,13 +260,13 @@ function Call({ trade, lang, onLeave }) {
         )}
         {error && <div className="banner danger" role="alert"><Icon name="alert" size={20} /><div className="body small">{error}</div></div>}
         <div className="sticky-cta kt-actions">
-          {phase === 'intro' && <button type="button" className="btn dark block cta" onClick={open}><Icon name="video" size={22} />Open camera</button>}
+          {phase === 'intro' && <button type="button" className="btn dark block cta" onClick={open}><Icon name="video" size={22} />{x.openCamera}</button>}
           {['face', 'checking'].includes(phase) && (
             <button type="button" className="btn dark block cta" disabled={phase === 'checking'} onClick={check}>
-              {phase === 'checking' && <span className="spinner" aria-hidden="true" />}{phase === 'checking' ? 'Checking…' : 'Check my face'}
+              {phase === 'checking' && <span className="spinner" aria-hidden="true" />}{phase === 'checking' ? x.checking : x.checkFace}
             </button>
           )}
-          {phase === 'call' && <button type="button" className="btn dark block cta" onClick={onLeave}>Leave the call</button>}
+          {phase === 'call' && <button type="button" className="btn dark block cta" onClick={onLeave}>{x.final.leaveCall}</button>}
         </div>
       </div>
     </main>

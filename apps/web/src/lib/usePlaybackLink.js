@@ -10,7 +10,9 @@ const isOver = (link) => Boolean(link) && Date.now() > link.expiresAt - MARGIN_M
  * while someone is reviewing, this asks for a new one (the server checks their role again) and the
  * video goes on from the same second.
  *
- * Returns { url, seek, videoProps }. url is undefined while loading and null when there is no video.
+ * Works for audio too. `getLink` can be any call that returns { url, expiresInSec } for this docId.
+ *
+ * Returns { url, seek, reload, videoProps }. url is undefined while loading and null when there is no video.
  */
 export function usePlaybackLink(clip, getLink = playbackLinkFor) {
   const [links, setLinks] = useState({}) // docId -> { url, expiresAt } | null
@@ -72,5 +74,5 @@ export function usePlaybackLink(clip, getLink = playbackLinkFor) {
     },
   }
 
-  return { url: link === undefined ? undefined : link?.url ?? null, seek, videoProps }
+  return { url: link === undefined ? undefined : link?.url ?? null, seek, reload: load, videoProps }
 }

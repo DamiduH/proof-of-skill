@@ -157,6 +157,7 @@ describe('knowledge test', () => {
     assert.equal((await a.q(1, 'open')).json.error.code, 'test_closed')
     const { result } = (await s.call('GET', '/v1/knowledge/result', { as })).json
     assert.deepEqual(result.flags.map((f: { type: string }) => f.type), ['quit'])
+    assert.equal(result.answers.length, 2, 'the questions they never saw stay unseen')
     const officer = '/v1/officer/applications/worker-1'
     assert.equal((await s.call('GET', '/v1/officer/applications', { as: 'officer' })).json.applications[0].test, 'waiting')
     assert.equal((await s.call('GET', officer, { as: 'officer' })).json.test.attemptId, a.id)

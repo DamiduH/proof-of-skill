@@ -353,7 +353,8 @@ function testResult(a: KnowledgeAttempt): TestResult {
     finishedAt: a.finishedAt!,
     marks: answers.reduce((sum, x) => sum + x.marks, 0),
     outOf: answers.reduce((sum, x) => sum + x.outOf, 0),
-    answers,
+    // A test left halfway names only the questions the worker saw: the others may come up next time.
+    answers: answers.filter((_, i) => a.answers[i]!.closesAt),
     flags: a.flags,
   }
 }

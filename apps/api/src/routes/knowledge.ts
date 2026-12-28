@@ -8,6 +8,7 @@
 //   POST /v1/knowledge/attempts/:id/questions/:n/confirm    mark it (or leave it unanswered)
 //   POST /v1/knowledge/attempts/:id/flags                   the worker left the app, or the camera stopped
 //   POST /v1/knowledge/attempts/:id/recording-url           one-time URL for the camera recording
+//   POST /v1/knowledge/attempts/:id/leave                   quit: once a question was shown, the test counts as it is
 //   POST /v1/knowledge/attempts/:id/finish                  close the test and add up the marks
 //   GET  /v1/knowledge/result                               the worker's test that counts, with the officer's decision
 import { randomInt } from 'node:crypto'
@@ -25,6 +26,7 @@ import {
   TEST_QUESTIONS,
   type AnswerResult,
   type Lang,
+  type LeaveTestResponse,
   type OpenQuestionResponse,
   type StartTestResponse,
   type TestResult,
@@ -43,26 +45,32 @@ const Flag = z.object({ type: z.enum(['left-app', 'camera-stopped']), seconds: z
 /** Slack for a slow connection between the phone's clock running out and its request arriving. */
 const GRACE_MS = 10_000
 const MAX_FLAGS = 100
+/** Longer than any honest test takes. After this, a test that was never finished counts as quit. */
+const QUIT_AFTER_MS = 45 * 60_000
 
 export const knowledgeRoutes = new Hono<AppEnv>()
 
 knowledgeRoutes.post('/attempts', async (c) => {
-  const { rpl, gemini, now, newId, config } = c.get('deps')
+  const deps = c.get('deps')
+  const { rpl, gemini, now, newId, config } = deps
   const { uid } = c.get('user')
   const application = await rpl.getApplication(uid)
   if (!application) throw new ApiFailure(409, 'join_first', 'Fill in your details first.')
   if (!application.route.needsKnowledgeTest) throw new ApiFailure(409, 'not_level_4', 'The knowledge test is for Level 4.')
 
-  const attempts = await rpl.attemptsFor(uid)
-  // One result at a time: a new test only after the officer asks for it.
-  const sent = currentTest(attempts, application.trade)
+  // One result at a time: a new test only after the officer asks for it. A test left halfway counts too,
+  // or a worker could start and quit until they had seen every question.
+  const sent = await countedTest(deps, uid, application.trade, { startingAgain: true })
   if (sent && sent.review?.decision !== 'again') {
+    if (!sent.review && sent.flags.some((f) => f.type === 'quit')) {
+      throw new ApiFailure(409, 'test_quit', 'You left your last test before the end, so it went to a TVEC officer as it was. Please wait for their decision.')
+    }
     throw sent.review
       ? new ApiFailure(409, 'already_approved', 'An officer has already approved your knowledge test.')
       : new ApiFailure(409, 'already_sent', 'Your test is with a TVEC officer. Please wait for their decision.')
   }
   const dayAgo = now().getTime() - 24 * 3600_000
-  const recent = attempts.filter((a) => Date.parse(a.startedAt) > dayAgo)
+  const recent = (await rpl.attemptsFor(uid)).filter((a) => Date.parse(a.startedAt) > dayAgo)
   if (recent.length >= config.testsPerDay) throw new ApiFailure(429, 'too_many_tests', 'You have used all your tests for today. Try again tomorrow.')
 
   const questions = pickQuestions(application.trade, TEST_QUESTIONS, randomInt)
@@ -92,8 +100,15 @@ knowledgeRoutes.post('/attempts', async (c) => {
 
 knowledgeRoutes.post('/attempts/:id/questions/:n/open', async (c) => {
   const { rpl, now } = c.get('deps')
+  const { uid } = c.get('user')
+  const id = c.req.param('id')
   const n = Number(c.req.param('n'))
-  const attempt = await rpl.changeAttempt(c.req.param('id'), change(c.get('user').uid, (a) => {
+  const mine = own(await rpl.getAttempt(id), uid)
+  // Two tests started side by side would show two sets of questions, so only one can go on.
+  if (!questionShown(mine) && (await rpl.attemptsFor(uid)).some((a) => a.id !== id && a.status === 'open' && (questionShown(a) || a.startedAt > mine.startedAt))) {
+    throw new ApiFailure(409, 'test_replaced', 'You have another test open. Close this one.')
+  }
+  const attempt = await rpl.changeAttempt(id, change(uid, (a) => {
     const answer = answerAt(a, n)
     if (a.answers.slice(0, n).some((x) => x.state !== 'done')) throw new ApiFailure(409, 'wrong_order', 'Finish the question before this one.')
     if (answer.state !== 'waiting') return
@@ -236,6 +251,14 @@ knowledgeRoutes.post('/attempts/:id/recording-url', async (c) => {
   return c.json({ uploadUrl: await privateFiles.createUploadUrl(attempt.recordingPath!) })
 })
 
+knowledgeRoutes.post('/attempts/:id/leave', async (c) => {
+  const deps = c.get('deps')
+  const attempt = own(await deps.rpl.getAttempt(c.req.param('id')), c.get('user').uid)
+  const counts = attempt.status !== 'open' || questionShown(attempt)
+  if (counts) await closeQuit(deps, attempt)
+  return c.json<LeaveTestResponse>({ counts })
+})
+
 knowledgeRoutes.post('/attempts/:id/finish', async (c) => {
   const { rpl, privateFiles, now } = c.get('deps')
   const { uid } = c.get('user')
@@ -256,15 +279,37 @@ knowledgeRoutes.post('/attempts/:id/finish', async (c) => {
 })
 
 knowledgeRoutes.get('/result', async (c) => {
-  const { rpl } = c.get('deps')
+  const deps = c.get('deps')
   const { uid } = c.get('user')
-  const application = await rpl.getApplication(uid)
-  const latest = application && currentTest(await rpl.attemptsFor(uid), application.trade)
+  const application = await deps.rpl.getApplication(uid)
+  const latest = application && (await countedTest(deps, uid, application.trade))
   return c.json<{ result: TestResult | null }>({ result: latest ? testResult(latest) : null })
 })
 
+const questionShown = (a: KnowledgeAttempt) => a.answers.some((x) => x.state !== 'waiting')
+
+/** Closes a test the worker left halfway. It keeps the marks it has, and the officer sees that it was quit. */
+async function closeQuit({ rpl, privateFiles, now }: Deps, attempt: KnowledgeAttempt): Promise<KnowledgeAttempt> {
+  if (attempt.status !== 'open') return attempt
+  const recorded = attempt.recordingPath ? await privateFiles.exists(attempt.recordingPath) : false
+  return rpl.changeAttempt(attempt.id, (current) => {
+    if (current!.status !== 'open') return current!
+    const at = now().toISOString()
+    return { ...current!, status: 'waiting-for-officer', finishedAt: at, flags: [...current!.flags, { type: 'quit', at }], recordingPath: recorded ? current!.recordingPath : null }
+  })
+}
+
+/** The worker's test that counts for a trade, after closing any they left halfway. */
+export async function countedTest(deps: Deps, uid: string, trade: string, { startingAgain = false } = {}): Promise<KnowledgeAttempt | null> {
+  const tooOld = deps.now().getTime() - QUIT_AFTER_MS
+  const attempts = await Promise.all(
+    (await deps.rpl.attemptsFor(uid)).map((a) => (questionShown(a) && (startingAgain || Date.parse(a.startedAt) < tooOld) ? closeQuit(deps, a) : a)),
+  )
+  return currentTest(attempts, trade)
+}
+
 /** The finished test that counts for a trade: the approved one if there is one, otherwise the newest. */
-export function currentTest(attempts: KnowledgeAttempt[], trade: string): KnowledgeAttempt | null {
+function currentTest(attempts: KnowledgeAttempt[], trade: string): KnowledgeAttempt | null {
   const finished = attempts.filter((a) => a.finishedAt && a.trade === trade).sort((a, b) => b.finishedAt!.localeCompare(a.finishedAt!))
   return finished.find((a) => a.review?.decision === 'approved') ?? finished[0] ?? null
 }

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
-import { CHECKLISTS, finalSlots } from '@pos/shared'
+import { CHECKLISTS, criteriaFor, finalSlots } from '@pos/shared'
 import { setup } from './fakes.ts'
 
 const DETAILS = {
@@ -34,6 +34,15 @@ async function approvedTest(s: S) {
 }
 const worker = async (s: S) => (await s.call('GET', '/v1/final', { as: 'worker' })).json
 const book = (s: S, slot?: string) => s.call('POST', '/v1/final/book', { as: 'worker', body: { slot: slot ?? finalSlots(s.deps.now())[0] } })
+const TASKS = criteriaFor('electrician').filter((c) => c.filmable)
+/** A clip the worker sent, as the web app and the assessor leave it. `decision` is null while nobody has decided. */
+function sendClip(s: S, n: number, decision: 'approved' | 'rejected' | null) {
+  const { id: criterionId, unitId } = TASKS[n]!
+  s.clips.set(`sent-${n}`, {
+    uid: 'worker-1', criterionId, unitId, status: 'submitted', analysis: { matches: [{ criterion_id: criterionId }] },
+    decision: decision && { status: decision, items: { [criterionId]: { status: decision } } },
+  } as never)
+}
 const portfolio = (s: S, approved = true, as = 'assessor') => s.call('POST', '/v1/portfolios/worker-1/decision', { as, body: { approved } })
 async function booked() {
   const s = setup()
@@ -41,6 +50,7 @@ async function booked() {
   await accept(s, 'nic')
   await accept(s, 'gn-certificate')
   await approvedTest(s)
+  sendClip(s, 0, 'approved')
   await portfolio(s)
   assert.equal((await book(s)).status, 200)
   const id = (await worker(s)).final.id as string
@@ -62,10 +72,26 @@ describe('final assessment', () => {
     await approvedTest(s)
     assert.equal((await portfolio(s, true, 'worker')).status, 403)
     assert.equal((await portfolio(s, true, 'officer')).status, 403)
+    sendClip(s, 0, 'approved')
     await portfolio(s)
     assert.deepEqual((await worker(s)).missing, [])
     await portfolio(s, false)
     assert.deepEqual((await worker(s)).missing, ['portfolio'])
+  })
+
+  test('a portfolio needs an approved task, and a decision on every clip', async () => {
+    const s = setup()
+    assert.equal((await portfolio(s)).json.error.code, 'join_first')
+    await s.call('POST', '/v1/application', { as: 'worker', body: DETAILS })
+    assert.equal((await portfolio(s)).json.error.code, 'no_approved_tasks')
+    sendClip(s, 0, 'rejected')
+    assert.equal((await portfolio(s)).json.error.code, 'no_approved_tasks')
+    sendClip(s, 1, 'approved')
+    sendClip(s, 2, null)
+    assert.equal((await portfolio(s)).json.error.code, 'clips_undecided')
+    sendClip(s, 2, 'rejected')
+    assert.equal((await portfolio(s)).status, 200)
+    assert.equal((await portfolio(s, false)).status, 200, 'taking it back needs nothing')
   })
 
   test('books one of the offered times and can change it until an assessor joins', async () => {

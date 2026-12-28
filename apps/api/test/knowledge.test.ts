@@ -146,6 +146,49 @@ describe('knowledge test', () => {
     assert.equal((await s.call('POST', `${a.base}/flags`, { as, body: { type: 'left-app' } })).json.error.code, 'test_closed')
   })
 
+  test('a test left halfway counts, and a new one needs the officer', async () => {
+    const s = setup()
+    const a = await begin(s)
+    for (const step of ['open', 'confirm']) await a.q(0, step)
+    await a.q(1, 'open')
+    assert.equal((await s.call('GET', '/v1/knowledge/result', { as })).json.result, null, 'it may still be going on')
+    const start = () => s.call('POST', '/v1/knowledge/attempts', { as })
+    assert.equal((await start()).json.error.code, 'test_quit')
+    assert.equal((await a.q(1, 'open')).json.error.code, 'test_closed')
+    const { result } = (await s.call('GET', '/v1/knowledge/result', { as })).json
+    assert.deepEqual(result.flags.map((f: { type: string }) => f.type), ['quit'])
+    const officer = '/v1/officer/applications/worker-1'
+    assert.equal((await s.call('GET', '/v1/officer/applications', { as: 'officer' })).json.applications[0].test, 'waiting')
+    assert.equal((await s.call('GET', officer, { as: 'officer' })).json.test.attemptId, a.id)
+    await s.call('POST', `${officer}/test/${a.id}/decision`, { as: 'officer', body: { decision: 'again', reason: 'interrupted' } })
+    assert.equal((await start()).status, 201)
+  })
+
+  test('leaving counts only once a question was shown', async () => {
+    const s = setup()
+    const a = await begin(s)
+    const leave = (id: string, who = as) => s.call('POST', `/v1/knowledge/attempts/${id}/leave`, { as: who })
+    assert.deepEqual((await leave(a.id)).json, { counts: false })
+    const second = (await s.call('POST', '/v1/knowledge/attempts', { as })).json.attemptId
+    await s.call('POST', `/v1/knowledge/attempts/${second}/questions/0/open`, { as })
+    assert.equal((await a.q(0, 'open')).json.error.code, 'test_replaced', 'no second set of questions')
+    assert.equal((await leave(second, 'other')).status, 404)
+    assert.deepEqual((await leave(second)).json, { counts: true })
+    assert.deepEqual((await leave(second)).json, { counts: true })
+    assert.equal(s.attempts.get(second)!.flags.length, 1)
+  })
+
+  test('the officer sees a test the worker never came back to', async () => {
+    const s = setup()
+    const a = await begin(s)
+    await a.q(0, 'open')
+    const list = async () => (await s.call('GET', '/v1/officer/applications', { as: 'officer' })).json.applications[0].test
+    s.advance(44 * 60)
+    assert.equal(await list(), 'none')
+    s.advance(2 * 60)
+    assert.equal(await list(), 'waiting')
+  })
+
   test('a daily limit protects the Gemini quota', async () => {
     const s = setup()
     await begin(s)

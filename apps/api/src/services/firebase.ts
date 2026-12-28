@@ -4,7 +4,7 @@ import { cert, initializeApp, type App } from 'firebase-admin/app'
 import { getAppCheck } from 'firebase-admin/app-check'
 import { getAuth } from 'firebase-admin/auth'
 import { FieldValue, getFirestore, Timestamp, type Firestore } from 'firebase-admin/firestore'
-import type { AuthService, ClipRecord, Store, Take, TakeStatus } from '../ports.ts'
+import type { AuthService, ClipRecord, ReviewedClip, Store, Take, TakeStatus } from '../ports.ts'
 
 export function initFirebase(serviceAccount: Record<string, string>): App {
   return initializeApp({ credential: cert(serviceAccount) })
@@ -97,6 +97,9 @@ export function firestoreStore(app: App): Store {
         recordedAt: FieldValue.serverTimestamp(), // server time, not the phone clock
       })
       return ref.id
+    },
+    async clipsFor(uid) {
+      return (await db.collection(CLIPS).where('uid', '==', uid).get()).docs.map((d) => d.data() as ReviewedClip)
     },
     async getClip(docId) {
       const snap = await db.collection(CLIPS).doc(docId).get()

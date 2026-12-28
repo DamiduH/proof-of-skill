@@ -16,6 +16,9 @@ export const extFor = (type: string | null | undefined): string => {
   return m === 'video/mp4' ? 'mp4' : m === 'video/quicktime' ? 'mov' : 'webm'
 }
 
+/** Filmed tasks an assessor must have approved before they can approve the portfolio. A team choice, not a TVEC rule. */
+export const MIN_APPROVED_TASKS = 1
+
 // The spoken knowledge test.
 export const TEST_QUESTIONS = 5
 /** From opening a question to the last moment an answer is accepted. Includes hearing the question. */

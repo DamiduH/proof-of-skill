@@ -24,6 +24,7 @@ import {
   FINAL_ASSESSORS,
   finalSlots,
   makeCertificateCode,
+  MIN_APPROVED_TASKS,
   OPTIONAL_DOCUMENTS,
   t,
   type AssessorFinal,
@@ -35,9 +36,10 @@ import {
 } from '@pos/shared'
 import type { AppEnv } from '../app.ts'
 import { ApiFailure, readBody } from '../lib/errors.ts'
+import { reviewedTasks } from '../lib/reviewed-tasks.ts'
 import type { Application, FinalAssessment, KnowledgeAttempt } from '../ports-rpl.ts'
 import type { Deps } from '../ports.ts'
-import { currentTest } from './knowledge.ts'
+import { countedTest } from './knowledge.ts'
 
 const Book = z.object({ slot: z.string().max(40) })
 const Portfolio = z.object({ approved: z.boolean() })
@@ -59,11 +61,12 @@ const newest = (finals: FinalAssessment[]) => [...finals].sort((a, b) => b.booke
 // ── Worker ──
 export const finalRoutes = new Hono<AppEnv>()
 
-async function workerView({ rpl, now }: Deps, uid: string): Promise<WorkerFinal> {
+async function workerView(deps: Deps, uid: string): Promise<WorkerFinal> {
+  const { rpl, now } = deps
   const a = await rpl.getApplication(uid)
   const final = a && newest((await rpl.finalsFor(uid)).filter((f) => f.trade === a.trade))
   return {
-    missing: missingFor(a, a && currentTest(await rpl.attemptsFor(uid), a.trade)),
+    missing: missingFor(a, a && (await countedTest(deps, uid, a.trade))),
     slots: finalSlots(now()),
     final: final && {
       id: final.id,
@@ -84,7 +87,7 @@ finalRoutes.post('/book', async (c) => {
   const { slot } = await readBody(c.req, Book)
   if (!finalSlots(now()).includes(slot)) throw new ApiFailure(409, 'slot_gone', 'This time is not free any more. Please pick another.')
   const a = await rpl.getApplication(uid)
-  if (!a || missingFor(a, currentTest(await rpl.attemptsFor(uid), a.trade)).length) {
+  if (!a || missingFor(a, await countedTest(deps, uid, a.trade)).length) {
     throw new ApiFailure(409, 'not_ready', 'You can book once your documents, knowledge test and portfolio are approved.')
   }
   const finals = await rpl.finalsFor(uid)
@@ -128,11 +131,18 @@ const portfolioView = (a: Application | null) => ({ joined: Boolean(a), approved
 portfolioRoutes.get('/:uid', async (c) => c.json(portfolioView(await c.get('deps').rpl.getApplication(c.req.param('uid')))))
 
 portfolioRoutes.post('/:uid/decision', async (c) => {
-  const { rpl, now } = c.get('deps')
+  const { rpl, store, now } = c.get('deps')
   const by = c.get('user').uid
   const uid = c.req.param('uid')
   if (uid === by) throw new ApiFailure(403, 'own_application', 'You can’t approve your own portfolio.')
   const { approved } = await readBody(c.req, Portfolio)
+  if (approved) {
+    const trade = (await rpl.getApplication(uid))?.trade
+    if (!trade) throw new ApiFailure(409, 'join_first', 'This worker has not filled in their details yet.')
+    const tasks = reviewedTasks(await store.clipsFor(uid), trade)
+    if (tasks.undecided) throw new ApiFailure(409, 'clips_undecided', 'Decide on every clip first.')
+    if (tasks.approved < MIN_APPROVED_TASKS) throw new ApiFailure(409, 'no_approved_tasks', 'Approve a filmed task before you approve the portfolio.')
+  }
   const saved = await rpl.changeApplication(uid, (current) => {
     if (!current) throw new ApiFailure(409, 'join_first', 'This worker has not filled in their details yet.')
     const { portfolio: _portfolio, ...rest } = current

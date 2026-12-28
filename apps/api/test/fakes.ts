@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto'
 import { normaliseAnalysis, sampleAnalysis } from '@pos/shared'
 import { createApp } from '../src/app.ts'
 import type { Application, FinalAssessment, KnowledgeAttempt } from '../src/ports-rpl.ts'
-import type { AuthUser, ClipRecord, Deps, Take } from '../src/ports.ts'
+import type { AuthUser, ClipRecord, Deps, ReviewedClip, Take } from '../src/ports.ts'
 
 export const WORKER: AuthUser = { uid: 'worker-1', email: 'worker@example.com', assessor: false, officer: false }
 export const OTHER: AuthUser = { uid: 'worker-2', email: 'other@example.com', assessor: false, officer: false }
@@ -76,6 +76,9 @@ export function setup(overrides: Partial<Deps['config']> = {}) {
         const id = `clip-${++ids}`
         clips.set(id, { ...clip, recordedAt: clock })
         return id
+      },
+      async clipsFor(uid) {
+        return structuredClone([...clips.values()].filter((c) => c.uid === uid)) as unknown as ReviewedClip[]
       },
       async getClip(docId) {
         const c = clips.get(docId)

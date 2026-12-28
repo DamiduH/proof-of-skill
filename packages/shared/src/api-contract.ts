@@ -17,6 +17,7 @@ export interface GpsArea {
 /** POST /v1/takes: the server issues the spoken code and starts the clock. */
 export interface StartTakeRequest {
   criterionId: string
+  /** 'upload' (a saved video) is refused with 403 film_in_app unless the user is an assessor or an admin. */
   source?: 'in-app' | 'upload'
 }
 export interface StartTakeResponse {
@@ -44,7 +45,7 @@ export interface AnalyzeRequest {
   language?: Lang
 }
 export interface ServerChecks {
-  /** SHA-256 of the stored object equals the hash the phone sent before upload. */
+  /** SHA-256 of the object the phone uploaded equals the hash it sent before upload. */
   hashMatches: boolean
   /** The spoken code came from the server, not the phone. */
   codeIssuedByServer: boolean
@@ -56,6 +57,7 @@ export interface ServerChecks {
 export interface AnalyzeResponse {
   clipDocId: string
   analysis: Analysis & { _prompt?: string; _model?: string; _sample?: boolean }
+  /** Hash of the stored file. For uploads that is the copy without hidden details, not the file the phone sent. */
   sha256: string
   serverChecks: ServerChecks
 }

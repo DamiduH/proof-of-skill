@@ -49,7 +49,8 @@ const EnvSchema = z.object({
   TAKES_PER_HOUR: z.coerce.number().int().positive().default(40),
   /** How many knowledge tests one worker may start per day. */
   KNOWLEDGE_TESTS_PER_DAY: z.coerce.number().int().positive().default(10),
-  PLAYBACK_URL_TTL_SECONDS: z.coerce.number().int().positive().default(3600),
+  /** How long a video link works. Short, because anyone holding the link can watch; the web app renews it. */
+  PLAYBACK_URL_TTL_SECONDS: z.coerce.number().int().positive().default(300),
 })
 
 export type Env = z.infer<typeof EnvSchema>

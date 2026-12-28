@@ -67,7 +67,7 @@ describe('officer', () => {
     await join(s)
     const nic = await addDocument(s, 'nic')
     const gn = await addDocument(s, 'gn-certificate')
-    assert.match((await s.call('GET', `${BASE}/documents/nic/view`, officer)).json.url, /private\.test\/view\/documents\/worker-1\/nic-.*ttl=600/)
+    assert.match((await s.call('GET', `${BASE}/documents/nic/view`, officer)).json.url, /private\.test\/view\/documents\/worker-1\/nic-.*ttl=300/)
     const decide = (type: string, body: unknown) => s.call('POST', `${BASE}/documents/${type}/decision`, { ...officer, body: { updatedAt: '2026-12-09T10:00:00.000Z', ...(body as object) } })
     assert.equal((await decide('nic', { decision: 'accepted', uploadedAt: nic })).json.application.documents.nic.review.decision, 'accepted')
     assert.equal((await decide('gn-certificate', { decision: 'again', uploadedAt: gn })).status, 400, 'a reason is needed')

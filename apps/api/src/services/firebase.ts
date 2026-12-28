@@ -87,6 +87,9 @@ export function firestoreStore(app: App): Store {
         return { ...take, status: to }
       })
     },
+    async hasConsent(uid, version) {
+      return (await db.doc(`users/${uid}/consents/${version}`).get()).exists
+    },
     async countTakesSince(uid, since) {
       const q = db.collection(TAKES).where('uid', '==', uid).where('issuedAt', '>=', since)
       return (await q.count().get()).data().count

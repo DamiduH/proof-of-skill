@@ -2,9 +2,11 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { AuthProvider, useAuth } from './lib/auth'
 import { getProfile } from './lib/clips'
+import { hasConsent } from './lib/consent'
 import { setActiveTrade } from './lib/checklist'
 import SignIn from './pages/SignIn'
 import Setup from './pages/Setup'
+import Consent from './pages/Consent'
 import Home from './pages/Home'
 import Record from './pages/Record'
 import LoadingScreen from './components/LoadingScreen'
@@ -34,14 +36,13 @@ function ScrollToTop() {
 
 function Routed() {
   const { user, loading } = useAuth()
-  const [loaded, setLoaded] = useState({ uid: null, profile: undefined })
+  const [loaded, setLoaded] = useState({ uid: null, profile: undefined, agreed: false })
 
   useEffect(() => {
     if (!user) return
     let active = true
-    getProfile(user.uid)
-      .then((p) => { if (active) setLoaded({ uid: user.uid, profile: p }) })
-      .catch(() => { if (active) setLoaded({ uid: user.uid, profile: null }) })
+    Promise.all([getProfile(user.uid).catch(() => null), hasConsent(user.uid).catch(() => false)])
+      .then(([profile, agreed]) => { if (active) setLoaded({ uid: user.uid, profile, agreed }) })
     return () => { active = false }
   }, [user])
 
@@ -55,8 +56,11 @@ function Routed() {
   if (loading || (user && profile === undefined)) return <LoadingScreen />
   if (!user) return <SignIn />
 
-  const setProfile = (p) => setLoaded({ uid: user.uid, profile: p })
+  const setProfile = (p) => setLoaded((was) => ({ ...was, uid: user.uid, profile: p }))
   const needsSetup = !profile
+  // Filming, and the pages that lead to it, need the worker's agreement to the current text first.
+  const withConsent = (page) =>
+    loaded.agreed ? page : <Consent language={activeLang} onAgreed={() => setLoaded((was) => ({ ...was, agreed: true }))} />
   setActiveTrade(profile?.trade)
   return (
     <Suspense fallback={<LoadingScreen />}>
@@ -73,9 +77,9 @@ function Routed() {
         <Route path="/officer" element={<Officer />} />
         <Route path="/officer/:uid" element={<OfficerApplication />} />
         <Route path="/export/:uid" element={<Export />} />
-        <Route path="/demo" element={needsSetup ? <Navigate to="/setup" /> : <Demo profile={profile} />} />
-        <Route path="/record" element={needsSetup ? <Navigate to="/setup" /> : <Record profile={profile} />} />
-        <Route path="/" element={needsSetup ? <Navigate to="/setup" /> : <Home profile={profile} />} />
+        <Route path="/demo" element={needsSetup ? <Navigate to="/setup" /> : withConsent(<Demo profile={profile} />)} />
+        <Route path="/record" element={needsSetup ? <Navigate to="/setup" /> : withConsent(<Record profile={profile} />)} />
+        <Route path="/" element={needsSetup ? <Navigate to="/setup" /> : withConsent(<Home profile={profile} />)} />
         <Route path="*" element={<Navigate to="/" />} />
       </Routes>
     </Suspense>

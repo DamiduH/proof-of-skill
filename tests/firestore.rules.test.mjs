@@ -2,7 +2,7 @@
 import { after, before, beforeEach, test } from 'node:test'
 import { readFileSync } from 'node:fs'
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing'
-import { addDoc, collection, doc, getDoc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore'
+import { addDoc, collection, deleteDoc, doc, getDoc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore'
 
 let env
 const as = (uid, claims) => env.authenticatedContext(uid, claims).firestore()
@@ -87,4 +87,21 @@ test('an assessor can only write the decision; other workers can do nothing', as
   await assertFails(updateDoc(saved(as('worker', { app_role: 'assessor' }), 'sent'), { decision: { status: 'approved' } }))
   await assertFails(getDoc(saved(as('someone'))))
   await assertFails(updateDoc(saved(as('someone')), { status: 'submitted' }))
+})
+
+test('a worker records their own consent once, with the server time, and cannot change it', async () => {
+  const consent = (db, uid = 'worker', version = 'v1') => doc(db, 'users', uid, 'consents', version)
+  const agreed = { version: 'v1', language: 'si', agreedAt: serverTimestamp() }
+  await assertFails(setDoc(consent(worker()), { ...agreed, agreedAt: new Date(0) }))
+  await assertFails(setDoc(consent(worker()), { ...agreed, version: 'v2' }))
+  await assertFails(setDoc(consent(worker()), { ...agreed, extra: 1 }))
+  await assertFails(setDoc(consent(worker()), { version: 'v1', agreedAt: serverTimestamp() }))
+  await assertFails(setDoc(consent(as('someone')), agreed))
+  await assertFails(setDoc(consent(assessor()), agreed))
+  await assertSucceeds(setDoc(consent(worker()), agreed))
+  await assertSucceeds(getDoc(consent(worker())))
+  await assertFails(getDoc(consent(as('someone'))))
+  await assertFails(setDoc(consent(worker()), agreed))
+  await assertFails(updateDoc(consent(worker()), { language: 'en' }))
+  await assertFails(deleteDoc(consent(worker())))
 })

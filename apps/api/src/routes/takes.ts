@@ -11,6 +11,7 @@ import { z } from 'zod'
 import {
   baseMime,
   CODE_TTL_SECONDS,
+  CONSENT_VERSION,
   extFor,
   findCriterion,
   makeSpokenCode,
@@ -64,6 +65,10 @@ takeRoutes.post('/', async (c) => {
   }
   const criterion = findCriterion(body.criterionId)
   if (!criterion) throw new ApiFailure(400, 'unknown_criterion', `Unknown criterion ${body.criterionId}.`)
+
+  if (config.consentEnforce && !(await store.hasConsent(user.uid, CONSENT_VERSION))) {
+    throw new ApiFailure(403, 'consent_needed', 'Please read and accept how we use your videos first. Reload the page to see it.')
+  }
 
   const issuedAt = now()
   const hourAgo = new Date(issuedAt.getTime() - 3600_000)

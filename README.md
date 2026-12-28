@@ -230,6 +230,14 @@ live app sends tokens locks everyone out.
 
 To undo, reverse steps 5 and 6.
 
+### 7. Turn on the consent check
+
+The website asks every worker to agree before filming (`packages/shared/src/consent.ts`) and saves the answer in
+`users/{uid}/consents/{version}`. Deploy the web app with `npm run deploy:web`, which also publishes the Firestore
+rules this needs: without them nobody can agree. Once the live site shows the screen, set `CONSENT_ENFORCE` to
+`"true"` in `render.yaml`, so the API refuses a take without an agreement. If the text changes, change
+`CONSENT_VERSION` too: everyone is asked again.
+
 ### Checks
 
 ```bash

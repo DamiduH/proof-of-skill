@@ -90,6 +90,8 @@ export interface Store {
   updateTake(id: string, patch: Partial<Take>): Promise<void>
   /** Atomically moves a take from one of `from` to `to`. Returns the take, or null if it was not in `from`. */
   transitionTake(id: string, from: TakeStatus[], to: TakeStatus): Promise<Take | null>
+  /** Did the user agree to this version of the consent text? */
+  hasConsent(uid: string, version: string): Promise<boolean>
   /** Number of takes the user started since `since`. */
   countTakesSince(uid: string, since: Date): Promise<number>
   /** Writes clips/{docId}; recordedAt is set to the server's own clock. Returns the doc id. */
@@ -136,6 +138,7 @@ export interface Deps {
   config: {
     allowedOrigins: string[]
     appCheckEnforce: boolean
+    consentEnforce: boolean
     adminEmails: string[]
     takesPerHour: number
     playbackTtlSeconds: number

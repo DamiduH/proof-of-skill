@@ -14,7 +14,7 @@ export interface GpsArea {
   label: string
 }
 
-/** POST /v1/takes: the server issues the spoken code and starts the clock. */
+/** POST /v1/takes: the server issues the spoken code and starts the clock. 403 consent_needed until the worker agreed (consent.ts). */
 export interface StartTakeRequest {
   criterionId: string
   /** 'upload' (a saved video) is refused with 403 film_in_app unless the user is an assessor or an admin. */

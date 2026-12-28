@@ -25,6 +25,8 @@ services:
         sync: false
       - key: APP_CHECK_ENFORCE
         value: "false"
+      - key: CONSENT_ENFORCE
+        value: "false" # "true" once the deployed website shows the consent screen
       - key: GEMINI_API_KEY
         sync: false
       - key: GEMINI_MODEL

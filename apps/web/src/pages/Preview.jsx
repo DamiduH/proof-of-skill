@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
 import { PreviewAuthProvider } from '../lib/auth'
 import Setup from './Setup'
+import Consent from './Consent'
 import Home from './Home'
 import Record from './Record'
 import Export from './Export'
@@ -126,6 +127,9 @@ const candidatePage = (uid) => () => (
 const SCREENS = {
   signin: { label: 'Sign in', render: () => <SignIn /> },
   setup: { label: 'Setup (About your work)', render: () => <Setup preview /> },
+  consent: { label: 'Consent (before filming)', render: () => <Consent language="en" preview /> },
+  'consent-si': { label: 'Consent in Sinhala', render: () => <Consent language="si" preview /> },
+  'consent-ta': { label: 'Consent in Tamil', render: () => <Consent language="ta" preview /> },
   home: { label: 'Home (sample clips)', render: () => <Home profile={{ language: 'en' }} previewClips={SAMPLE_CLIPS} /> },
   'home-si': { label: 'Home in Sinhala (sample clips)', render: () => <Home profile={{ language: 'si' }} previewClips={SAMPLE_CLIPS} /> },
   'home-noredo': { label: 'Home, nothing to redo', render: () => <Home profile={{ language: 'en' }} previewClips={SAMPLE_CLIPS.slice(0, 4)} /> },

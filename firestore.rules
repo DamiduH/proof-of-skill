@@ -14,6 +14,17 @@ service cloud.firestore {
     match /users/{uid} {
       allow read: if isOwner(uid) || isAssessor();
       allow create, update: if isOwner(uid);
+
+      // What the worker agreed to before filming, one document per version of the text.
+      // Written once with the server's time; nobody can change or remove it from a browser.
+      match /consents/{version} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid)
+          && request.resource.data.keys().hasOnly(['version', 'language', 'agreedAt'])
+          && request.resource.data.version == version
+          && request.resource.data.language in ['si', 'ta', 'en']
+          && request.resource.data.agreedAt == request.time;
+      }
     }
 
     // Takes are the API's server-side record of issued codes and claimed hashes.

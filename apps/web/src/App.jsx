@@ -55,7 +55,7 @@ function Routed() {
   useEffect(() => {
     document.documentElement.lang = activeLang
   }, [activeLang])
-  // So sign-in, the privacy policy and the delete page open in the worker's language next time.
+  // So the privacy policy and the delete page open in the worker's language next time.
   useEffect(() => { if (profile?.language) saveLanguage(profile.language) }, [profile?.language])
 
   if (loading || (user && profile === undefined)) return <LoadingScreen />
@@ -65,7 +65,7 @@ function Routed() {
   const needsSetup = !profile
   // Every page that takes a worker's details, voice or video needs their agreement to the current text first.
   const withConsent = (page) =>
-    loaded.agreed ? page : <Consent language={profile?.language || savedLanguage()} onAgreed={(language) => setLoaded((was) => ({ ...was, agreed: true, language }))} />
+    loaded.agreed ? page : <Consent language={profile?.language || savedLanguage('si')} onAgreed={(language) => setLoaded((was) => ({ ...was, agreed: true, language }))} />
   setActiveTrade(profile?.trade)
   return (
     <Suspense fallback={<LoadingScreen />}>

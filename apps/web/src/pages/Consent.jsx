@@ -56,7 +56,8 @@ export default function Consent({ language = 'en', onAgreed, preview = false }) 
           ))}
         </ul>
 
-        <Link className="link consent-policy" to="/privacy">{links.readPolicy}</Link>
+        {/* The linked pages open in the language shown here. */}
+        <Link className="link consent-policy" to="/privacy" onClick={() => saveLanguage(lang)}>{links.readPolicy}</Link>
 
         <p className="consent-statement">{text.statement}</p>
 
@@ -73,7 +74,7 @@ export default function Consent({ language = 'en', onAgreed, preview = false }) 
           {saving ? text.saving : text.agree}
         </button>
         <button type="button" className="link" onClick={() => !preview && signOut()}>{text.decline}</button>
-        <Link className="link" to="/delete-my-data">{links.deleteData}</Link>
+        <Link className="link" to="/delete-my-data" onClick={() => saveLanguage(lang)}>{links.deleteData}</Link>
       </div>
     </main>
   )

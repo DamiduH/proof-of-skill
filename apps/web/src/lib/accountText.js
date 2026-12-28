@@ -1,4 +1,4 @@
-// Text for sign in, the delete page and the links to the privacy policy. Each line is [English, Sinhala, Tamil].
+// Text for the delete page and the links to the privacy policy. Each line is [English, Sinhala, Tamil].
 // The Sinhala and Tamil are the team's draft and need a native speaker's check.
 import { forEachLanguage, listOf } from './languages'
 
@@ -8,43 +8,6 @@ const LINES = {
     policy: ['Privacy policy', 'පෞද්ගලිකත්ව ප්‍රතිපත්තිය', 'தனியுரிமைக் கொள்கை'],
     readPolicy: ['Read the full privacy policy', 'සම්පූර්ණ පෞද්ගලිකත්ව ප්‍රතිපත්තිය කියවන්න', 'முழுத் தனியுரிமைக் கொள்கையைப் படியுங்கள்'],
     deleteData: ['Delete my data', 'මගේ දත්ත මකන්න', 'என் தரவை நீக்கு'],
-  },
-
-  signIn: {
-    title: [['Your Skill', 'On record'], ['ඔබේ හැකියාව', 'සාක්ෂි සමඟ'], ['உங்கள் திறமை', 'சான்றுடன்']],
-    lead: [
-      'Film your work. Build your NVQ evidence portfolio.',
-      'ඔබේ වැඩ රූගත කරන්න. NVQ සඳහා ඔබේ සාක්ෂි ගොනුව හදාගන්න.',
-      'உங்கள் வேலையை வீடியோ எடுங்கள். உங்கள் NVQ சான்றுகளைச் சேருங்கள்.',
-    ],
-    start: ['Start my portfolio', 'මගේ ගොනුව අරඹන්න', 'தொடங்குங்கள்'],
-    say: ['SAY THE CODE', 'කේතය කියන්න', 'குறியீட்டைச் சொல்க'],
-    prompt: ['Wire the new circuit', 'අලුත් පරිපථය වයර් කරන්න', 'புதிய மின்சுற்று அமைக்க'],
-    google: ['Continue with Google', 'Google සමඟ ඉදිරියට', 'Google மூலம் தொடரவும்'],
-    opening: ['Opening Google…', 'Google විවෘත කරමින්…', 'Google திறக்கிறது…'],
-    free: ['Signs in with Google · Free', 'Google මගින් පිවිසේ · නොමිලේ', 'Google மூலம் உள்நுழைவு · இலவசம்'],
-    fine: [
-      'Pre-assessment only. The NVQ assessor makes the decision.',
-      'මෙය පෙර තක්සේරුවක් පමණයි. තීරණය ගන්නේ NVQ තක්සේරුකරුයි.',
-      'இது முன் மதிப்பீடு மட்டுமே. முடிவு செய்பவர் NVQ மதிப்பீட்டாளர்.',
-    ],
-    popupBlocked: [
-      'Your browser blocked the Google window. Allow pop-ups for this page and try again.',
-      'ඔබේ බ්‍රවුසරය Google කවුළුව අවහිර කළා. මෙම පිටුවට pop-up සඳහා අවසර දී නැවත උත්සාහ කරන්න.',
-      'உங்கள் உலாவி Google சாளரத்தைத் தடுத்தது. இந்தப் பக்கத்துக்கு pop-up அனுமதி கொடுத்து மீண்டும் முயலவும்.',
-    ],
-    failed: [
-      'We couldn’t sign you in. Check your connection and try again.',
-      'පිවිසීමට නොහැකි වුණා. ඔබේ සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.',
-      'உள்நுழைய முடியவில்லை. உங்கள் இணைப்பைச் சரிபார்த்து மீண்டும் முயலவும்.',
-    ],
-    quotesLabel: ['What trade workers told us', 'වෘත්තීය සේවකයන් අපට කී දේ', 'தொழிலாளர்கள் எங்களிடம் சொன்னவை'],
-    quotes: listOf([
-      { text: ['This is the first time I’m hearing about RPL.', 'RPL ගැන මම අහන පළමු වතාව මේක.', 'RPL பற்றி நான் கேள்விப்படுவது இதுவே முதல் முறை.'], who: ['Returnee from Kurunegala, 10+ years in Dubai', 'කුරුණෑගල, ඩුබායි හි වසර 10කට වැඩි සේවයෙන් පසු පැමිණි අයෙක්', 'குருநாகல், துபாயில் 10 ஆண்டுகளுக்கு மேல் வேலை செய்து திரும்பியவர்'] },
-      { text: ['I’ve wired half the houses in this village. But on paper I don’t exist.', 'මේ ගමේ ගෙවල්වලින් බාගෙක වයරින් කළේ මම. ඒත් ලියවිල්ලක මම නැහැ.', 'இந்தக் கிராமத்தில் பாதி வீடுகளுக்கு வயரிங் செய்தது நான்தான். ஆனால் எந்த ஆவணத்திலும் நான் இல்லை.'], who: ['Sunil, 45, self-employed', 'සුනිල්, 45, ස්වයං රැකියා', 'சுனில், 45, சுயதொழில்'] },
-      { text: ['Every day I’m at the centre is a day I’m not earning.', 'මධ්‍යස්ථානයට යන හැම දවසක්ම මට ආදායමක් නැති දවසක්.', 'நிலையத்துக்குச் செல்லும் ஒவ்வொரு நாளும் எனக்கு வருமானம் இல்லாத நாள்.'], who: ['Trade worker', 'වෘත්තීය සේවකයෙක්', 'தொழிலாளி'] },
-      { text: ['The unit names are in English and I don’t know what half of them mean.', 'ඒකකවල නම් තියෙන්නේ ඉංග්‍රීසියෙන්. ඒවායින් බාගයක තේරුම මම දන්නේ නැහැ.', 'அலகுகளின் பெயர்கள் ஆங்கிலத்தில் உள்ளன. அவற்றில் பாதிக்கு அர்த்தம் எனக்குத் தெரியாது.'], who: ['Trade worker', 'වෘත්තීය සේවකයෙක්', 'தொழிலாளி'] },
-    ]),
   },
 
   remove: {

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { signIn } from '../lib/auth'
 import { firebaseConfigured } from '../lib/firebase'
 import Icon from '../components/Icon'
@@ -81,6 +82,7 @@ export default function SignIn() {
           </button>
           <p className="signin-note"><GoogleMark />Signs in with Google · Free</p>
           <p className="fine">Pre-assessment only. The NVQ assessor makes the decision.</p>
+          <Link className="link intro-policy" to="/privacy">Privacy policy</Link>
         </div>
       </main>
     </div>

@@ -4,6 +4,7 @@ import { AuthProvider, useAuth } from './lib/auth'
 import { getProfile } from './lib/clips'
 import { hasConsent } from './lib/consent'
 import { setActiveTrade } from './lib/checklist'
+import { saveLanguage, savedLanguage } from './lib/language'
 import SignIn from './pages/SignIn'
 import Setup from './pages/Setup'
 import Consent from './pages/Consent'
@@ -17,6 +18,8 @@ const OfficerApplication = lazy(() => import('./pages/OfficerApplication'))
 const Final = lazy(() => import('./pages/Final'))
 const Finals = lazy(() => import('./pages/Finals'))
 const FinalMarking = lazy(() => import('./pages/FinalMarking'))
+const Privacy = lazy(() => import('./pages/Privacy'))
+const DeleteData = lazy(() => import('./pages/DeleteData'))
 const Certificate = lazy(() => import('./pages/Certificate'))
 const YourRoute = lazy(() => import('./pages/YourRoute'))
 const Letter = lazy(() => import('./pages/Letter'))
@@ -52,6 +55,8 @@ function Routed() {
   useEffect(() => {
     document.documentElement.lang = activeLang
   }, [activeLang])
+  // So sign-in, the privacy policy and the delete page open in the worker's language next time.
+  useEffect(() => { if (profile?.language) saveLanguage(profile.language) }, [profile?.language])
 
   if (loading || (user && profile === undefined)) return <LoadingScreen />
   if (!user) return <SignIn />
@@ -60,7 +65,7 @@ function Routed() {
   const needsSetup = !profile
   // Every page that takes a worker's details, voice or video needs their agreement to the current text first.
   const withConsent = (page) =>
-    loaded.agreed ? page : <Consent language={profile?.language || 'si'} onAgreed={(language) => setLoaded((was) => ({ ...was, agreed: true, language }))} />
+    loaded.agreed ? page : <Consent language={profile?.language || savedLanguage()} onAgreed={(language) => setLoaded((was) => ({ ...was, agreed: true, language }))} />
   setActiveTrade(profile?.trade)
   return (
     <Suspense fallback={<LoadingScreen />}>
@@ -96,6 +101,10 @@ export default function App() {
           <Route path="/design" element={<Suspense fallback={null}><DesignSystem /></Suspense>} />
           {/* The page a certificate's QR code opens: no sign-in. */}
           <Route path="/check/:code" element={<Suspense fallback={null}><Certificate /></Suspense>} />
+          {/* Public, so anyone can read it before signing in. */}
+          <Route path="/privacy" element={<Suspense fallback={null}><Privacy /></Suspense>} />
+          {/* Outside the consent check: someone who says no can still delete their account. */}
+          <Route path="/delete-my-data" element={<Suspense fallback={null}><DeleteData /></Suspense>} />
           {Preview && <Route path="/preview/:screen?" element={<Suspense fallback={null}><Preview /></Suspense>} />}
           <Route path="*" element={<Routed />} />
         </Routes>

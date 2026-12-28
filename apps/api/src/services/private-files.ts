@@ -1,6 +1,7 @@
 // The private Supabase bucket for ID documents and test recordings. Used with the secret key only.
 import { createClient } from '@supabase/supabase-js'
 import type { PrivateFiles } from '../ports-rpl.ts'
+import { listFiles, removeFiles } from './bucket.ts'
 
 const missing = (error: { message: string }) =>
   String((error as { statusCode?: unknown }).statusCode ?? (error as { status?: unknown }).status) === '404' || /not found/i.test(error.message)
@@ -32,9 +33,7 @@ export function privateFiles({ url, secretKey, bucket }: { url: string; secretKe
       if (error && !missing(error)) throw error
       return !error
     },
-    async remove(path) {
-      const { error } = await files().remove([path])
-      if (error) throw error
-    },
+    remove: (paths) => removeFiles(files(), paths),
+    list: (folder) => listFiles(files(), folder),
   }
 }

@@ -9,6 +9,7 @@ import { secureHeaders } from 'hono/secure-headers'
 import type { ApiError } from '@pos/shared'
 import { ApiFailure } from './lib/errors.ts'
 import type { AuthUser, Deps } from './ports.ts'
+import { accountRoutes } from './routes/account.ts'
 import { adminRoutes } from './routes/admin.ts'
 import { applicationRoutes } from './routes/application.ts'
 import { clipRoutes } from './routes/clips.ts'
@@ -71,6 +72,7 @@ export function createApp(deps: Deps, { log = false } = {}) {
   app.route('/v1/final', finalRoutes)
   app.route('/v1/finals', finalsRoutes)
   app.route('/v1/portfolios', portfolioRoutes)
+  app.route('/v1/account', accountRoutes)
   app.route('/v1/admin', adminRoutes)
 
   app.notFound((c) => c.json<ApiError>({ error: { code: 'not_found', message: 'No such endpoint.' } }, 404))

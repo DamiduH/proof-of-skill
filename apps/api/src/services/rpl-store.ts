@@ -53,6 +53,18 @@ export function firestoreRplStore(app: App): RplStore {
     async listFinals(limit) {
       return (await finals.orderBy('slot', 'desc').limit(limit).get()).docs.map((d) => d.data() as FinalAssessment)
     },
+    async finishedFinals(before) {
+      return (await finals.where('result.at', '<=', before).get()).docs.map((d) => d.data() as FinalAssessment)
+    },
+    async deleteApplication(uid) {
+      await applications.doc(uid).delete()
+    },
+    async deleteAttempts(ids) {
+      await Promise.all(ids.map((id) => attempts.doc(id).delete()))
+    },
+    async deleteFinals(ids) {
+      await Promise.all(ids.map((id) => finals.doc(id).delete()))
+    },
     async finalByCertificate(code) {
       const snap = await finals.where('certificate.code', '==', code).limit(1).get()
       return snap.empty ? null : (snap.docs[0]!.data() as FinalAssessment)

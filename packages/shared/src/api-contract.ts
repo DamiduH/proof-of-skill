@@ -209,6 +209,8 @@ export interface OfficerTest {
   finishedAt: string
   spokenCode: string
   hasRecording: boolean
+  /** The camera video and spoken answers were deleted some time after the final result (retention.ts). */
+  recordingsDeleted: boolean
   marks: number
   outOf: number
   flags: TestResult['flags']
@@ -275,6 +277,11 @@ export interface PublicCertificate {
   level: number
   issuedAt: string
   units: string[]
+}
+
+/** POST /v1/account/delete: deletes the account and everything kept about it. Assessors and officers get 409 staff_account. */
+export interface DeleteAccountRequest {
+  confirm: true
 }
 
 /** POST /v1/admin/officers (admin only). */

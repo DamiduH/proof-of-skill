@@ -191,6 +191,9 @@ takeRoutes.post('/:takeId/analyze', async (c) => {
       durationSec,
     })
 
+    // Gemini takes a while. If the worker deleted their data meanwhile, don't save a new clip.
+    if (!(await store.getTake(take.id))) throw new ApiFailure(404, 'take_not_found', 'No such take.')
+
     const serverChecks = { hashMatches, codeIssuedByServer, secondsFromIssueToCheck, withinTimeWindow }
     const clipDocId = await store.createClip({
       uid: take.uid,
@@ -221,7 +224,9 @@ takeRoutes.post('/:takeId/analyze', async (c) => {
   } catch (err) {
     // A bad file is final, because an upload can't be replaced; anything else (Gemini busy, upload late) can be retried.
     const final = err instanceof ApiFailure && FINAL.includes(err.code)
-    await store.updateTake(take.id, { status: final ? 'rejected' : 'failed', error: String((err as Error).message || err) })
+    await store
+      .updateTake(take.id, { status: final ? 'rejected' : 'failed', error: String((err as Error).message || err) })
+      .catch((e) => console.error('take not updated', take.id, e))
     if (err instanceof ApiFailure) throw err
     console.error('analyze failed', take.id, err)
     throw new ApiFailure(502, 'analysis_failed', 'The clip check failed. Please try again in a minute.')

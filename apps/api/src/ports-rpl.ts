@@ -1,5 +1,6 @@
 // What the onboarding and knowledge test routes need: their own records, a private file store and
 // Gemini for spoken answers. Kept apart from ports.ts, which covers the filmed clips.
+import type { StoredFile } from './ports.ts'
 import type { AnswerResult, ApplicationRequest, DocumentReview, DocumentType, FinalResult, Lang, Marks, Route, TestFlag, TestReview } from '@pos/shared'
 
 /** `by` is the officer's uid, kept for the record and never shown to the worker. */
@@ -10,7 +11,8 @@ export interface Application extends ApplicationRequest {
   uid: string
   route: Route
   updatedAt: string
-  documents: Partial<Record<DocumentType, { path: string; uploadedAt: string; review?: StoredReview<DocumentReview> }>>
+  /** `path` is null once the photo was deleted after a competent result; the decision on it stays. */
+  documents: Partial<Record<DocumentType, { path: string | null; uploadedAt: string; review?: StoredReview<DocumentReview> }>>
   /** An assessor approved the filmed tasks for the final (the pre-assessment). Counts for that trade only. */
   portfolio?: { trade: string; at: string; by: string }
   /** The face cropped from the accepted NIC photo, for the final's two assessors. */
@@ -50,6 +52,8 @@ export interface KnowledgeAttempt {
   answers: TestAnswer[]
   flags: { type: TestFlag; at: string; seconds?: number }[]
   recordingPath: string | null
+  /** When the camera video and spoken answers were deleted. The written answers and marks stay. */
+  recordingsDeletedAt?: string
 }
 
 /** finals/{uid}_{n}. Server-only collection: marks, the result and the certificate. */
@@ -88,6 +92,11 @@ export interface RplStore {
   finalsFor(uid: string): Promise<FinalAssessment[]>
   /** Latest time first. */
   listFinals(limit: number): Promise<FinalAssessment[]>
+  /** Finals with a result from `before` (ISO time) or earlier. */
+  finishedFinals(before: string): Promise<FinalAssessment[]>
+  deleteApplication(uid: string): Promise<void>
+  deleteAttempts(ids: string[]): Promise<void>
+  deleteFinals(ids: string[]): Promise<void>
   finalByCertificate(code: string): Promise<FinalAssessment | null>
 }
 
@@ -97,7 +106,9 @@ export interface PrivateFiles {
   createViewUrl(path: string, ttlSeconds: number): Promise<string>
   download(path: string): Promise<Uint8Array | null>
   exists(path: string): Promise<boolean>
-  remove(path: string): Promise<void>
+  remove(paths: string | string[]): Promise<void>
+  /** Every file under a folder, at any depth. */
+  list(folder: string): Promise<StoredFile[]>
 }
 
 export interface TestMarker {

@@ -7,6 +7,7 @@ import { criterionStatus, nextCriterion, totals } from '../lib/coverage'
 import { checklist, filmable, findCriterion, instructionFor, setActiveTrade, t } from '../lib/checklist'
 import { devUploadEnabled } from '../lib/integrity'
 import { workText } from '../lib/workText'
+import { accountText } from '../lib/accountText'
 import { itemDecision, openRetakes, RETAKE_UI, retakeHeading, reviewItems, rollup } from '../lib/review'
 import { errorText } from '../lib/rplText'
 import ArcGauge from '../components/ArcGauge'
@@ -39,6 +40,7 @@ export default function Home({ profile, previewClips = null, previewJourney = nu
   const lang = profile.language || 'en'
   const text = workText(lang)
   const x = text.home
+  const links = accountText(lang).links
   setActiveTrade(profile.trade) // coverage, next prompt and the meter follow this worker's trade
 
   const load = () => (previewClips ? Promise.resolve() : myClips(user.uid).then(setClips).catch((e) => setError(errorText(e, lang))))
@@ -262,6 +264,21 @@ export default function Home({ profile, previewClips = null, previewJourney = nu
             </ul>
           </section>
         )}
+
+        <section className="home-section" aria-labelledby="data-title">
+          <h2 id="data-title" className="section-label">{links.yourData}</h2>
+          <ul className="group-list">
+            {[['/privacy', 'shield', links.policy], ['/delete-my-data', 'trash', links.deleteData]].map(([to, icon, label]) => (
+              <li key={to}>
+                <Link className="group-row" to={to}>
+                  <Icon name={icon} size={22} />
+                  <span className="body"><span className="title">{label}</span></span>
+                  <span className="trail"><Icon name="chevron-right" size={20} /></span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
 
         {error && (
           <div className="banner danger" role="alert" style={{ marginTop: 'var(--space-4)' }}>

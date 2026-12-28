@@ -66,7 +66,8 @@ export function withoutReviewer<T>({ by: _by, ...review }: StoredReview<T>): T {
 const CHECKED = ['trade', 'fullName', 'nic', 'birthDate', 'address', 'district', 'workType', 'yearsExperience', 'startYear', 'heldLevel'] as const
 function keepReviews(current: Application | null, body: z.infer<typeof Details>): Application['documents'] {
   if (!current || CHECKED.every((k) => current[k] === body[k])) return current?.documents ?? {}
-  return Object.fromEntries(Object.entries(current.documents).map(([type, { review: _review, ...d }]) => [type, d]))
+  // A decision on a photo that has been deleted can't be looked at again, so that document is asked for again.
+  return Object.fromEntries(Object.entries(current.documents).filter(([, d]) => d.path).map(([type, { review: _review, ...d }]) => [type, d]))
 }
 
 export const applicationRoutes = new Hono<AppEnv>()
@@ -122,7 +123,7 @@ applicationRoutes.post('/documents/:type/confirm', async (c) => {
     throw new ApiFailure(415, 'unsupported_type', 'This is not a photo we can keep. Please take it again in the app.')
   }
 
-  let replaced: (string | undefined)[] = []
+  let replaced: (string | null | undefined)[] = []
   const saved = await rpl.changeApplication(uid, (current) => {
     const a = joined(current)
     if (a.pending[type] !== path) throw new ApiFailure(409, 'photo_replaced', 'A newer photo was sent. Please try again.')

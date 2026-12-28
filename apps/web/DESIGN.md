@@ -119,7 +119,7 @@ Screens open scrolled to the top (`ScrollToTop` in `App.jsx`).
 Every screen now uses the system; `legacy.css` is gone. What each one is built from:
 
 - **Sign in** (`SignIn.jsx`). `.screen` on `.glow`: brandmark, headline, the tagline in Sinhala and Tamil
-  with `lang`, and `.btn.dark.lg.block` pinned at the bottom. Workers and assessors use the same screen.
+  with `lang`, and `.btn.dark.lg.block` pinned at the bottom with the privacy policy link under it. Workers and assessors use the same screen.
 - **Your route** (`YourRoute.jsx`, `/route`). The end of Join: `.route-card` with the level and why, documents as
   `.doc-row` (a label over a camera input), and the Grama Niladhari letter (`Letter.jsx`, `/letter`, prints alone).
 - **Knowledge test** (`KnowledgeTest.jsx`, `/test`). `.kt-page` keeps one `<video>` mounted: `.kt-cam.large` for the face

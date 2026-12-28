@@ -1,5 +1,6 @@
 // Shared helpers for the assessor list and candidate pages.
 import { itemDecision, reviewItems } from './review'
+import { shortDay } from './rpl'
 
 export const firstChar = (s) => ([...(String(s || '').trim())][0] || '?').toUpperCase()
 
@@ -9,9 +10,15 @@ export const candidateRef = (uid) => `POS-${String(uid || '').slice(0, 6).toUppe
 export const tsMillis = (ts) =>
   ts?.toMillis ? ts.toMillis() : ts?.toDate ? ts.toDate().getTime() : ts?.seconds ? ts.seconds * 1000 : typeof ts === 'number' ? ts : ts ? Date.parse(ts) || 0 : 0
 
-export const fmtDay = (ts) => {
+export const fmtDay = (ts, lang) => {
   const ms = tsMillis(ts)
-  return ms ? new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '–'
+  return ms ? shortDay(ms, lang) : '–'
+}
+
+/** Day, year and clock time, or '' when unknown. */
+export const fmtMoment = (ts, lang) => {
+  const ms = tsMillis(ts)
+  return ms ? `${shortDay(ms, lang)} ${new Date(ms).getFullYear()}, ${new Date(ms).toLocaleTimeString('en-GB')}` : ''
 }
 
 /** Item counts by decision across clips: { pending, approved, rejected }. */

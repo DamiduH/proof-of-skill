@@ -72,7 +72,7 @@ export default function Final({ profile, client = finalClient, preview = null })
           <>
             <header className="route-card">
               <p className="route-kicker">{x.final.yours}</p>
-              <h1>{slotTime(final.slot)}</h1>
+              <h1>{slotTime(final.slot, lang)}</h1>
               <p>{x.final.onCall(slotDay(final.slot, lang))}</p>
             </header>
             <section className="home-section">
@@ -119,7 +119,7 @@ export default function Final({ profile, client = finalClient, preview = null })
             <button type="button" className="btn dark block cta" onClick={() => { setError(''); load() }}>{x.tryAgain}</button>
           ) : choosing ? (
             <>
-              {slot && <button type="button" className="btn dark block cta" disabled={busy} onClick={book}>{busy && <span className="spinner" aria-hidden="true" />}{x.final.bookSlot(slotDay(slot, lang), slotTime(slot))}</button>}
+              {slot && <button type="button" className="btn dark block cta" disabled={busy} onClick={book}>{busy && <span className="spinner" aria-hidden="true" />}{x.final.bookSlot(slotDay(slot, lang), slotTime(slot, lang))}</button>}
               {picking && <button type="button" className="btn ghost block" onClick={() => setPicking(false)}>{x.final.goBack}</button>}
             </>
           ) : again ? (
@@ -149,7 +149,7 @@ function Slots({ slots, lang, value, onPick }) {
       <h2 className="section-label">{day}</h2>
       <div className="choices">
         {slots.filter((s) => slotDay(s, lang) === day).map((s) => (
-          <button key={s} type="button" className="choice" aria-pressed={value === s} onClick={() => onPick(s)}><span className="native">{slotTime(s)}</span></button>
+          <button key={s} type="button" className="choice" aria-pressed={value === s} onClick={() => onPick(s)}><span className="native">{slotTime(s, lang)}</span></button>
         ))}
       </div>
     </section>

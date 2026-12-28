@@ -145,6 +145,7 @@ Errors look like `{ "error": { "code", "message" } }`. Types: `packages/shared/s
 | `POST /v1/takes/:id/analyze` | owner | `{gpsArea?, language}` → `{clipDocId, analysis, sha256, serverChecks}` |
 | `GET /v1/clips/:id/playback` | owner, assessor | `{url, expiresInSec}` |
 | `POST /v1/retake-message` | assessor | `{reason, criterionId, language}` → `{text, method}` |
+| `POST /v1/translate` | assessor | `{texts, language}` → `{texts}`: the AI's notes on a clip in the assessor's language |
 | `POST /v1/admin/assessors` | `ADMIN_EMAILS` | `{email, assessor}` sets or clears `app_role=assessor` |
 | `POST /v1/admin/officers` | `ADMIN_EMAILS` | `{email, officer}` sets or clears `tvec_officer`. Officers can open ID documents and test recordings, so give it to few people. |
 | `/v1/officer/*` | officer | applications, documents, the knowledge test and the decisions on them (`routes/officer.ts`) |

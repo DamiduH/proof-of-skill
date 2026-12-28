@@ -22,6 +22,8 @@ npm workspaces monorepo. Read README.md → Architecture first.
 - The app never says a knowledge test is passed or failed: it shows marks, and an official decides. Keep the "Simulation" labels.
 - A knowledge test counts from the first question shown, even if the worker leaves. The server closes it and sends it to the officer, and only the officer can ask for a new one (`countedTest` in `routes/knowledge.ts`).
 - Text on the worker's RPL screens comes from `apps/web/src/lib/rplText.js`, in all three languages.
+- Home, filming, clip results and the portfolio page use `lib/workText.js`; assessor pages use `lib/deskText.js`, in the language picked on the desk (`lib/deskLanguage.js`). Never write screen text straight into those pages. TVEC officer pages are in English only.
+- One name for each thing: "film again" (never re-take), "approved" (documents are "accepted"), "worker", "NVQ Level 4". Keep "RPL" in English letters in every language.
 - Final assessment: two assessors mark separately and the API hides each sheet until both are sent. They see only the face an officer cropped from the NIC, never the card, number, birth date or address. The certificate stays marked "Sample", with no TVEC logo.
 - NVQ level and document rules live in `packages/shared/src/route.ts` with the TVEC circular each one comes from.
 - New API routes get a test in `apps/api/test` using the fakes in `test/fakes.ts`.

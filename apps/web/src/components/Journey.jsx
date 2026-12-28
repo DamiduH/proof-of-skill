@@ -26,7 +26,7 @@ export function journeyState({ application, result, final: state, skillsDone }, 
   let next = null
   if (final?.certificateCode) next = step('/final', x.certificate)
   else if (outcome) next = step('/final', x.result)
-  else if (final) next = step('/final', [x.booked, `${slotDay(final.slot, lang)}, ${slotTime(final.slot)}`])
+  else if (final) next = step('/final', [x.booked, `${slotDay(final.slot, lang)}, ${slotTime(final.slot, lang)}`])
   else if (ready) next = step('/final', x.book)
   else if (!application) next = step('/setup', x.details)
   else if (sentBack.length) next = step('/route', x.photosAgain(sentBack.length))

@@ -3,17 +3,22 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
 import { apiEnabled } from '../lib/api'
 import { allSubmittedClips, getProfile } from '../lib/clips'
-import { LANGUAGE_NAMES } from '../lib/gemini'
-import { TRADES, checklistFor } from '../lib/checklist'
+import { TRADES, checklistFor, t } from '../lib/checklist'
 import { candidateRef, firstChar, fmtDay, itemCounts, tsMillis } from '../lib/assessor'
+import { useDeskLanguage } from '../lib/deskLanguage'
+import { deskError, deskText } from '../lib/deskText'
+import { workText } from '../lib/workText'
+import { DeskLanguageChoice, DeskLanguageSwitch } from '../components/DeskLanguage'
 import Icon from '../components/Icon'
 
-// Assessor home: every candidate who has sent clips, as one table with the totals on top.
+// Assessor home: every worker who has sent clips, as one table with the totals on top.
 // A row opens that candidate's review page (/assessor/:uid).
 // `preview` (dev-only /preview/assessor*): { clips, profiles, linkFor }. Nothing is loaded or saved.
 export default function Assessor({ preview = null }) {
   const { claims } = useAuth()
   const nav = useNavigate()
+  const [lang, chooseLang] = useDeskLanguage()
+  const x = deskText(lang)
   const isAssessor = Boolean(preview) || claims.app_role === 'assessor'
   const [clips, setClips] = useState(preview?.clips || null)
   const [profiles, setProfiles] = useState(preview?.profiles || {})
@@ -22,7 +27,7 @@ export default function Assessor({ preview = null }) {
   const [error, setError] = useState('')
   const linkFor = preview?.linkFor || ((uid) => `/assessor/${uid}`)
 
-  const load = () => allSubmittedClips().then(setClips).catch((e) => setError(e.message))
+  const load = () => allSubmittedClips().then(setClips).catch((e) => setError(e))
   useEffect(() => {
     if (!preview && isAssessor) load()
   }, [isAssessor]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -68,57 +73,60 @@ export default function Assessor({ preview = null }) {
     return (
       <main className="page stack">
         <div className="topbar">
-          <Link className="icon-btn back" to="/" aria-label="Back to home"><Icon name="chevron-left" /></Link>
+          <Link className="icon-btn back" to="/" aria-label={x.backHome}><Icon name="chevron-left" /></Link>
         </div>
         <div className="banner danger" role="alert">
           <Icon name="alert" size={20} />
           <div className="body">
-            <strong>Assessor access only</strong>
-            <span className="small">Run <code>scripts/set-claims.mjs --assessor &lt;email&gt;</code> to grant access.</span>
+            <strong>{x.onlyAssessors}</strong>
+            <span className="small">{x.grant} <code>scripts/set-claims.mjs --assessor &lt;email&gt;</code></span>
           </div>
         </div>
       </main>
     )
   }
 
+  if (!lang) return <DeskLanguageChoice onChange={chooseLang} />
+
   return (
-    <div className="desk as-shell">
+    <div className="desk as-shell" lang={lang}>
       <header className="as-topbar">
         <img className="brand-logo" src="/logo.png" alt="bluetick" width={109} height={24} />
-        <span className="as-crumb">Assessor desk</span>
-        {(preview || apiEnabled) && <Link className="btn secondary sm" to={preview ? '/preview/finals' : '/finals'} style={{ marginLeft: 'auto' }}><Icon name="users" size={16} />Final assessments</Link>}
-        <Link className="btn secondary sm" to="/" style={preview || apiEnabled ? undefined : { marginLeft: 'auto' }}><Icon name="home" size={16} />Worker home</Link>
+        <span className="as-crumb">{x.desk.title}</span>
+        <DeskLanguageSwitch lang={lang} onChange={chooseLang} />
+        {(preview || apiEnabled) && <Link className="btn secondary sm" to={preview ? '/preview/finals' : '/finals'}><Icon name="users" size={16} />{x.desk.finals}</Link>}
+        <Link className="btn secondary sm" to="/"><Icon name="home" size={16} />{x.desk.workerHome}</Link>
       </header>
 
       <main className="as-main">
         <div className="as-head">
           <div>
-            <p className="slot-kicker">{TRADES.map((tr) => checklistFor(tr.id).trade.name.en).join(' · ')} · NVQ {checklistFor(TRADES[0].id).trade.nvq_level}</p>
-            <h1 className="as-title">Candidates</h1>
+            <p className="slot-kicker">{TRADES.map((tr) => t(checklistFor(tr.id).trade.name, lang)).join(' · ')} · {workText(lang).common.level(checklistFor(TRADES[0].id).trade.nvq_level)}</p>
+            <h1 className="as-title">{x.desk.workers}</h1>
           </div>
         </div>
 
         {error && (
-          <div className="banner danger" role="alert"><Icon name="alert" size={20} /><div className="body small">{error}</div></div>
+          <div className="banner danger" role="alert"><Icon name="alert" size={20} /><div className="body small">{deskError(error, lang)}</div></div>
         )}
 
         <div className="as-metrics">
-          <Metric label="To review" value={total.pending} tone="brand" hint="criteria waiting for a decision" />
-          <Metric label="Approved" value={total.approved} tone="success" hint="criteria accepted" />
-          <Metric label="Sent back" value={total.rejected} tone="warning" hint="re-takes requested" />
-          <Metric label="Candidates" value={rows.length} hint="with clips sent" />
+          <Metric label={x.status.pending} value={total.pending} tone="brand" hint={x.desk.toReviewHint} />
+          <Metric label={x.status.approved} value={total.approved} tone="success" hint={x.desk.approvedHint} />
+          <Metric label={x.status.rejected} value={total.rejected} tone="warning" hint={x.desk.sentBackHint} />
+          <Metric label={x.desk.workers} value={rows.length} hint={x.desk.workersHint} />
         </div>
 
         <section className="as-card">
           <div className="as-tools">
             <label className="as-search">
               <Icon name="search" size={16} />
-              <span className="sr-only">Search candidates</span>
-              <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search by name or ID" />
+              <span className="sr-only">{x.desk.search}</span>
+              <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={x.desk.searchHint} />
             </label>
-            <div className="segmented sm" role="group" aria-label="Filter candidates">
-              <button type="button" aria-pressed={filter === 'pending'} onClick={() => setFilter('pending')}>To review</button>
-              <button type="button" aria-pressed={filter === 'all'} onClick={() => setFilter('all')}>All</button>
+            <div className="segmented sm" role="group" aria-label={x.desk.filter}>
+              <button type="button" aria-pressed={filter === 'pending'} onClick={() => setFilter('pending')}>{x.status.pending}</button>
+              <button type="button" aria-pressed={filter === 'all'} onClick={() => setFilter('all')}>{x.desk.all}</button>
             </div>
           </div>
 
@@ -130,16 +138,16 @@ export default function Assessor({ preview = null }) {
             <table className="as-table">
               <thead>
                 <tr>
-                  <th>Candidate</th>
-                  <th>ID</th>
-                  <th>Language</th>
-                  <th className="num">Experience</th>
-                  <th className="num">Clips</th>
-                  <th className="num">To review</th>
-                  <th className="num">Approved</th>
-                  <th className="num">Sent back</th>
-                  <th>Last sent</th>
-                  <th aria-label="Open" />
+                  <th>{x.desk.worker}</th>
+                  <th>{x.desk.id}</th>
+                  <th>{x.language}</th>
+                  <th className="num">{x.desk.experience}</th>
+                  <th className="num">{x.desk.clips}</th>
+                  <th className="num">{x.status.pending}</th>
+                  <th className="num">{x.status.approved}</th>
+                  <th className="num">{x.status.rejected}</th>
+                  <th>{x.desk.lastSent}</th>
+                  <th aria-label={x.open} />
                 </tr>
               </thead>
               <tbody>
@@ -152,13 +160,13 @@ export default function Assessor({ preview = null }) {
                       </Link>
                     </td>
                     <td className="as-ref">{candidateRef(r.uid)}</td>
-                    <td>{LANGUAGE_NAMES[r.profile?.language] || '–'}</td>
-                    <td className="num">{r.profile?.yearsExperience != null ? `${r.profile.yearsExperience} yrs` : '–'}</td>
+                    <td>{x.languages[r.profile?.language] || '–'}</td>
+                    <td className="num">{r.profile?.yearsExperience != null ? x.desk.years(r.profile.yearsExperience) : '–'}</td>
                     <td className="num">{r.clips}</td>
                     <td className="num">{r.pending ? <span className="as-count brand">{r.pending}</span> : <span className="muted">0</span>}</td>
                     <td className="num">{r.approved}</td>
                     <td className="num">{r.rejected}</td>
-                    <td className="muted">{fmtDay(r.last)}</td>
+                    <td className="muted">{fmtDay(r.last, lang)}</td>
                     <td className="as-chev"><Icon name="chevron-right" size={18} /></td>
                   </tr>
                 ))}
@@ -167,9 +175,9 @@ export default function Assessor({ preview = null }) {
           ) : (
             <div className="as-empty">
               <span className="icon-orb" aria-hidden="true"><Icon name="users" size={26} /></span>
-              <h2>{rows.length ? 'Nobody matches' : 'No clips sent yet'}</h2>
+              <h2>{rows.length ? x.desk.nobody : x.desk.noClips}</h2>
               <p className="muted small">
-                {rows.length ? 'Try All, or search for another name or ID.' : 'Candidates appear here after a worker sends clips for review.'}
+                {rows.length ? x.desk.nobodyText : x.desk.noClipsText}
               </p>
             </div>
           )}

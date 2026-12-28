@@ -1127,6 +1127,7 @@ button.stamp:active:not(:disabled), button.timestamp:active:not(:disabled) { tra
 .as-chips ~ .as-lang { margin-left: 0; }
 .as-choose { width: 100%; max-width: 420px; margin: auto; padding: var(--space-8) var(--space-4); display: flex; flex-direction: column; gap: var(--space-6); }
 .as-choose h1 { display: flex; flex-direction: column; gap: var(--space-2); font-size: var(--text-xl); }
+.as-choose .choice { background: var(--surface-raised); box-shadow: var(--shadow-sm); }
 .as-official > summary { cursor: pointer; }
 .as-crumb { color: var(--text-muted); font-size: var(--text-sm); font-weight: var(--weight-bold); padding-left: var(--space-3); border-left: 1px solid var(--border); }
 .as-main { width: 100%; max-width: var(--desk-max); margin-inline: auto; padding: var(--space-8) var(--space-6) var(--space-12); display: flex; flex-direction: column; gap: var(--space-6); }

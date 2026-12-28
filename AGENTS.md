@@ -29,6 +29,8 @@ npm workspaces monorepo. Read README.md → Architecture first.
 - New API routes get a test in `apps/api/test` using the fakes in `test/fakes.ts`.
 - Never weaken integrity: candidates film in the app only (no upload on the Record screen; the API and Firestore rules refuse one), demo uploads by assessors or admins always "Uploaded: not verified", hash wording "unchanged since recorded in the app", coarse location only, `serverVerified`/`serverChecks` written by the API only (Firestore rules enforce it).
 - The consent text (`packages/shared/src/consent.ts`) must match what the app does. Collect, share or keep something new: update all three languages and `CONSENT_VERSION`.
+- The privacy policy (`apps/web/src/lib/privacyText.js`) follows the same rule. Automatic deletion has one switch, `AUTO_DELETE_ON` in `packages/shared/src/retention.ts`: the server and both texts read it. Never turn it on without the owner's say.
+- Anything new kept about a worker must also be deleted in `apps/api/src/lib/erase.ts`, and by `lib/cleanup.ts` if it isn't needed after the final. Files before records.
 - UI follows the design system in `apps/web/DESIGN.md` (tokens in `apps/web/src/styles/tokens.css`, live reference at `/design`). Use its tokens and classes; no raw hex colours, no UI library. Worker screens are phone-first; assessor screens use `.desk` and are built for a PC.
 - `npm run check` (lint, typecheck, tests, build) must pass before merging.
 

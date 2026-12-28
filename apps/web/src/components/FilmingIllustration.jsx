@@ -6,7 +6,7 @@
 
 const reduceMotion = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
-export default function FilmingIllustration({ className = '' }) {
+export default function FilmingIllustration({ say, prompt, className = '' }) {
   return (
     <span className={`illo-frame ${className}`} aria-hidden="true">
       <svg className="illo" viewBox="0 0 280 520" focusable="false">
@@ -40,13 +40,13 @@ export default function FilmingIllustration({ className = '' }) {
         <text className="illo-text illo-time" x="131" y="66.5">0:42</text>
 
         <rect className="illo-hud" x="80" y="82" width="120" height="42" rx="14" />
-        <text className="illo-text illo-say" x="140" y="96" textAnchor="middle">SAY THE CODE</text>
+        <text className="illo-text illo-say" x="140" y="96" textAnchor="middle">{say}</text>
         <text className="illo-text illo-code" x="140" y="117" textAnchor="middle">4 7 2</text>
 
         <path className="illo-focus" d="M74 142 v-12 h12 M238 130 h12 v12 M250 372 v12 h-12 M86 384 h-12 v-12" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none" />
 
         <rect className="illo-hud" x="60" y="420" width="160" height="26" rx="13" />
-        <text className="illo-text illo-prompt" x="140" y="437" textAnchor="middle">Wire the new circuit</text>
+        <text className="illo-text illo-prompt" x="140" y="437" textAnchor="middle">{prompt}</text>
       </g>
       </svg>
     </span>

@@ -2,6 +2,7 @@
 // private: phones get one-time signed upload URLs, assessors get short-lived playback URLs.
 import { createClient } from '@supabase/supabase-js'
 import type { ClipStorage } from '../ports.ts'
+import { listFiles, removeFiles } from './bucket.ts'
 
 export function supabaseStorage({ url, secretKey, bucket }: { url: string; secretKey: string; bucket: string }): ClipStorage {
   const supabase = createClient(url, secretKey, { auth: { persistSession: false, autoRefreshToken: false } })
@@ -27,10 +28,8 @@ export function supabaseStorage({ url, secretKey, bucket }: { url: string; secre
       const { error } = await files().upload(path, bytes, { contentType: mimeType, upsert: true })
       if (error) throw error
     },
-    async remove(path) {
-      const { error } = await files().remove([path])
-      if (error) throw error
-    },
+    remove: (paths) => removeFiles(files(), paths),
+    list: (folder) => listFiles(files(), folder),
     async createPlaybackUrl(path, ttlSeconds) {
       const { data, error } = await files().createSignedUrl(path, ttlSeconds)
       if (error) throw error

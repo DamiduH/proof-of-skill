@@ -1,6 +1,10 @@
 import { describe, expect, test, vi } from 'vitest'
 import { DOCUMENT_REASONS, languageOf, TEST_REASONS } from '@pos/shared'
 import { mapNotes, notesToTranslate } from '../analysisIn'
+import { CONSENT_TEXT } from '@pos/shared'
+import { ACCOUNT_TEXT } from '../accountText'
+import { PRIVACY_TEXT } from '../privacyText'
+import { AUTO_DELETE_ON } from '@pos/shared/retention'
 import { DESK_ERRORS, DESK_TEXT, deskError } from '../deskText'
 import { englishReason, REJECT_REASONS, reasonIn } from '../review'
 import { slotTime } from '../rpl'
@@ -15,14 +19,14 @@ const SCRIPT = { si: /[\u0D80-\u0DFF]/, ta: /[\u0B80-\u0BFF]/ }
 const lines = (x, path = '') =>
   typeof x === 'object' ? Object.entries(x).flatMap(([k, v]) => lines(v, `${path}.${k}`)) : [[path, typeof x === 'function' ? x(2, 3) : x]]
 
-describe.each([['worker', WORK_TEXT], ['desk', DESK_TEXT], ['desk errors', DESK_ERRORS]])('%s text', (_name, TEXT) => {
+describe.each([['worker', WORK_TEXT], ['desk', DESK_TEXT], ['desk errors', DESK_ERRORS], ['account', ACCOUNT_TEXT], ['privacy', PRIVACY_TEXT]])('%s text', (_name, TEXT) => {
   test.each(['si', 'ta'])('%s has every line, in its own script and with the same numbers', (lang) => {
     const own = lines(TEXT[lang])
     const english = lines(TEXT.en)
     expect(own.map(([path]) => path)).toEqual(english.map(([path]) => path))
     const other = lang === 'si' ? 'ta' : 'si'
     for (const [path, text] of own) {
-      if (path.startsWith('.languages')) continue
+      if (path.startsWith('.languages') || path.endsWith('.id')) continue
       expect(text, path).toMatch(SCRIPT[lang])
       expect(text, path).not.toMatch(SCRIPT[other])
     }
@@ -30,7 +34,7 @@ describe.each([['worker', WORK_TEXT], ['desk', DESK_TEXT], ['desk errors', DESK_
 })
 
 test('RPL is always written in English letters', () => {
-  const all = [WORK_TEXT, DESK_TEXT, ERRORS, DOCUMENT_REASONS, TEST_REASONS].flatMap((x) => lines(x)).map(([, text]) => text).join('\n')
+  const all = [WORK_TEXT, DESK_TEXT, ACCOUNT_TEXT, PRIVACY_TEXT, ERRORS, DOCUMENT_REASONS, TEST_REASONS].flatMap((x) => lines(x)).map(([, text]) => text).join('\n')
   expect(all).not.toMatch(/පූර්ව ඉගෙනුම්|முன் கற்ற|முன்னைய கற்ற/)
 })
 
@@ -67,4 +71,10 @@ test('languageOf, clock times and assessor errors', () => {
   const e = Object.assign(new Error('This worker has not filled in their details yet.'), { code: 'join_first' })
   expect(deskError(e, 'si')).toBe(DESK_ERRORS.si.join_first)
   expect(deskError(e, 'en')).toBe(e.message)
+})
+
+test('the consent and privacy texts promise automatic deletion only while it is switched on', () => {
+  const keep = CONSENT_TEXT.en.points.find((p) => p.id === 'keep').text
+  const time = PRIVACY_TEXT.en.sections.find((s) => s.id === 'time').items.join(' ')
+  for (const text of [keep, time]) expect(/Nothing is deleted automatically yet/.test(text)).toBe(!AUTO_DELETE_ON)
 })

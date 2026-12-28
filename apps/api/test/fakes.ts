@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto'
 import { normaliseAnalysis, sampleAnalysis } from '@pos/shared'
 import { createApp } from '../src/app.ts'
 import type { Application, FinalAssessment, KnowledgeAttempt } from '../src/ports-rpl.ts'
-import type { AuthUser, ClipRecord, Deps, ReviewedClip, Take } from '../src/ports.ts'
+import type { AuthUser, ClipRecord, Deps, ReviewedClip, SavedClip, Take } from '../src/ports.ts'
 
 export const WORKER: AuthUser = { uid: 'worker-1', email: 'worker@example.com', assessor: false, officer: false }
 export const OTHER: AuthUser = { uid: 'worker-2', email: 'other@example.com', assessor: false, officer: false }
@@ -27,6 +27,18 @@ export function setup(overrides: Partial<Deps['config']> = {}) {
   const consents = new Set<string>()
   const geminiCalls: unknown[] = []
   const applications = new Map<string, Application>()
+  /** When a file was stored; tests can set it. */
+  const storedAt = new Map<string, Date>()
+  const deletedUsers: string[] = []
+  const profiles = new Set<string>()
+  const files = {
+    async remove(paths: string | string[]) {
+      for (const path of [paths].flat()) objects.delete(path)
+    },
+    async list(folder: string) {
+      return [...objects.keys()].filter((p) => p.startsWith(`${folder}/`)).map((path) => ({ path, createdAt: storedAt.get(path) ?? clock }))
+    },
+  }
   const attempts = new Map<string, KnowledgeAttempt>()
   const finals = new Map<string, FinalAssessment>()
   // Tests set these to control what Gemini "hears" and how it marks.
@@ -53,6 +65,9 @@ export function setup(overrides: Partial<Deps['config']> = {}) {
         if (!u) throw Object.assign(new Error('no user'), { code: 'auth/user-not-found' })
         claims.set(u.uid, officer)
         return { uid: u.uid }
+      },
+      async deleteUser(uid) {
+        deletedUsers.push(uid)
       },
     },
     store: {
@@ -85,6 +100,22 @@ export function setup(overrides: Partial<Deps['config']> = {}) {
       async clipsFor(uid) {
         return structuredClone([...clips.values()].filter((c) => c.uid === uid)) as unknown as ReviewedClip[]
       },
+      async savedClipsFor(uid) {
+        return structuredClone([...clips].filter(([, c]) => c.uid === uid).map(([docId, c]) => ({ ...c, docId }))) as unknown as SavedClip[]
+      },
+      async takesFor(uid) {
+        return structuredClone([...takes.values()].filter((t) => t.uid === uid))
+      },
+      async deleteClips(docIds) {
+        for (const id of docIds) clips.delete(id)
+      },
+      async deleteTakes(takeIds) {
+        for (const id of takeIds) takes.delete(id)
+      },
+      async deleteProfile(uid) {
+        profiles.delete(uid)
+        for (const key of consents) if (key.startsWith(`${uid}/`)) consents.delete(key)
+      },
       async getClip(docId) {
         const c = clips.get(docId)
         return c ? { uid: c.uid, storagePath: c.storagePath } : null
@@ -100,9 +131,7 @@ export function setup(overrides: Partial<Deps['config']> = {}) {
       async replace(path, bytes) {
         objects.set(path, bytes)
       },
-      async remove(path) {
-        objects.delete(path)
-      },
+      ...files,
       async createPlaybackUrl(path, ttl) {
         return `https://storage.test/play/${path}?ttl=${ttl}`
       },
@@ -177,6 +206,18 @@ export function setup(overrides: Partial<Deps['config']> = {}) {
       async listFinals(limit) {
         return structuredClone([...finals.values()].sort((a, b) => b.slot.localeCompare(a.slot)).slice(0, limit))
       },
+      async finishedFinals(before) {
+        return structuredClone([...finals.values()].filter((f) => f.result && f.result.at <= before))
+      },
+      async deleteApplication(uid) {
+        applications.delete(uid)
+      },
+      async deleteAttempts(attemptIds) {
+        for (const id of attemptIds) attempts.delete(id)
+      },
+      async deleteFinals(finalIds) {
+        for (const id of finalIds) finals.delete(id)
+      },
       async finalByCertificate(code) {
         return structuredClone([...finals.values()].find((f) => f.certificate?.code === code) ?? null)
       },
@@ -194,9 +235,7 @@ export function setup(overrides: Partial<Deps['config']> = {}) {
       async exists(path) {
         return objects.has(path)
       },
-      async remove(path) {
-        objects.delete(path)
-      },
+      ...files,
     },
     now: () => clock,
     newId: () => `id-${++ids}`,
@@ -233,6 +272,9 @@ export function setup(overrides: Partial<Deps['config']> = {}) {
     takes,
     clips,
     objects,
+    storedAt,
+    deletedUsers,
+    profiles,
     claims,
     consents,
     geminiCalls,

@@ -1,9 +1,10 @@
 // What a worker agrees to before giving any details or filming. The screen (apps/web/src/pages/Consent.jsx) shows it, the
 // API checks it. It must describe what the app really does: when that changes, change the text in all
 // three languages and CONSENT_VERSION together, and every worker is asked again.
+import { AUTO_DELETE_ON, RETENTION_DAYS } from './retention.ts'
 import type { Lang } from './types.ts'
 
-export const CONSENT_VERSION = '2026-12-28-rpl'
+export const CONSENT_VERSION = AUTO_DELETE_ON ? '2026-12-28-privacy-autodelete' : '2026-12-28-privacy'
 
 /** users/{uid}/consents/{version}: written once by the worker, never changed (firestore.rules). */
 export interface ConsentRecord {
@@ -56,12 +57,14 @@ export const CONSENT_TEXT: Record<Lang, ConsentText> = {
       {
         id: 'keep',
         label: 'How long we keep it',
-        text: 'Everything stays in private storage until the bluetick team deletes it. Nothing is deleted automatically yet.',
+        text: AUTO_DELETE_ON
+          ? `Your details, approved clips, portfolio and results stay while you have an account. Document photos, test recordings and clips that were not approved are deleted ${RETENTION_DAYS} days after your final result.`
+          : 'Everything stays in private storage while you have an account. Nothing is deleted automatically yet, but you can delete it all yourself.',
       },
       {
         id: 'choice',
         label: 'You can change your mind',
-        text: 'You don’t have to agree, but you can’t use bluetick without agreeing. To stop later, or to have your information deleted, ask the bluetick team.',
+        text: 'You don’t have to agree, but you can’t use bluetick without agreeing. You can stop at any time: “Delete my data” on the home page removes everything we keep about you. It can’t remove what Google already received.',
       },
     ],
     statement: 'By tapping “I agree”, you let bluetick keep your details and documents, record your face and voice, and send your clips and spoken answers to Google outside Sri Lanka.',
@@ -97,12 +100,14 @@ export const CONSENT_TEXT: Record<Lang, ConsentText> = {
       {
         id: 'keep',
         label: 'තබා ගන්නා කාලය',
-        text: 'bluetick කණ්ඩායම මකා දමන තෙක් සියල්ල පෞද්ගලික ගබඩාවක තබා ගනු ලැබේ. තවම කිසිවක් ස්වයංක්‍රීයව මැකෙන්නේ නැත.',
+        text: AUTO_DELETE_ON
+          ? `ඔබට ගිණුමක් ඇති තෙක් ඔබේ විස්තර, අනුමත වීඩියෝ, සාක්ෂි ගොනුව සහ ප්‍රතිඵල තබා ගනිමු. ලියවිලිවල ඡායාරූප, පරීක්ෂණයේ පටිගත කිරීම් සහ අනුමත නොවූ වීඩියෝ ඔබේ අවසාන ප්‍රතිඵලයෙන් දින ${RETENTION_DAYS}කට පසු මකා දමනු ලැබේ.`
+          : 'ඔබට ගිණුමක් ඇති තෙක් සියල්ල පෞද්ගලික ගබඩාවක තබා ගනු ලැබේ. තවම කිසිවක් ස්වයංක්‍රීයව මැකෙන්නේ නැත. නමුත් ඔබටම සියල්ල මකා දැමිය හැකිය.',
       },
       {
         id: 'choice',
         label: 'ඔබට අදහස වෙනස් කළ හැකිය',
-        text: 'එකඟ වීම අනිවාර්ය නැත, නමුත් එකඟ නොවී bluetick භාවිත කළ නොහැක. පසුව නතර කිරීමට හෝ ඔබේ තොරතුරු මකා දැමීමට bluetick කණ්ඩායමට කියන්න.',
+        text: 'එකඟ වීම අනිවාර්ය නැත, නමුත් එකඟ නොවී bluetick භාවිත කළ නොහැක. ඔබට ඕනෑම වේලාවක නතර කළ හැකිය: මුල් පිටුවේ “මගේ දත්ත මකන්න” මගින් අප ඔබ ගැන තබා ගන්නා සියල්ල මකා දැමේ. Google වෙත දැනටමත් ගිය දේ එයින් මැකෙන්නේ නැත.',
       },
     ],
     statement: '“මම එකඟයි” එබීමෙන්, ඔබේ විස්තර සහ ලියවිලි තබා ගැනීමටත්, ඔබේ මුහුණ සහ හඬ පටිගත කිරීමටත්, ඔබේ වීඩියෝ සහ කියන පිළිතුරු ශ්‍රී ලංකාවෙන් පිටත Google වෙත යැවීමටත් ඔබ bluetick වෙත අවසර දෙයි.',
@@ -138,12 +143,14 @@ export const CONSENT_TEXT: Record<Lang, ConsentText> = {
       {
         id: 'keep',
         label: 'எவ்வளவு காலம் வைத்திருப்போம்',
-        text: 'bluetick குழு நீக்கும் வரை எல்லாம் தனிப்பட்ட சேமிப்பகத்தில் இருக்கும். இப்போதைக்கு எதுவும் தானாக நீக்கப்படாது.',
+        text: AUTO_DELETE_ON
+          ? `உங்களிடம் கணக்கு இருக்கும் வரை உங்கள் விபரங்கள், அங்கீகரிக்கப்பட்ட வீடியோக்கள், சான்றுக் கோப்புறை, முடிவுகள் இருக்கும். ஆவணப் படங்கள், பரீட்சைப் பதிவுகள், அங்கீகரிக்கப்படாத வீடியோக்கள் உங்கள் இறுதி முடிவுக்கு ${RETENTION_DAYS} நாட்களுக்குப் பிறகு நீக்கப்படும்.`
+          : 'உங்களிடம் கணக்கு இருக்கும் வரை எல்லாம் தனிப்பட்ட சேமிப்பகத்தில் இருக்கும். இப்போதைக்கு எதுவும் தானாக நீக்கப்படாது. ஆனால் எல்லாவற்றையும் நீங்களே நீக்கலாம்.',
       },
       {
         id: 'choice',
         label: 'உங்கள் முடிவை மாற்றலாம்',
-        text: 'நீங்கள் சம்மதிக்க வேண்டிய கட்டாயம் இல்லை, ஆனால் சம்மதிக்காமல் bluetick-ஐப் பயன்படுத்த முடியாது. பின்னர் நிறுத்த அல்லது உங்கள் தகவல்களை நீக்க, bluetick குழுவிடம் கேளுங்கள்.',
+        text: 'நீங்கள் சம்மதிக்க வேண்டிய கட்டாயம் இல்லை, ஆனால் சம்மதிக்காமல் bluetick-ஐப் பயன்படுத்த முடியாது. எப்போது வேண்டுமானாலும் நிறுத்தலாம்: முகப்பில் உள்ள “என் தரவை நீக்கு” நாங்கள் உங்களைப் பற்றி வைத்திருக்கும் எல்லாவற்றையும் நீக்கும். Google-க்கு ஏற்கனவே சென்றதை அது நீக்காது.',
       },
     ],
     statement: '“சம்மதிக்கிறேன்” என்பதைத் தட்டினால், உங்கள் விபரங்களையும் ஆவணங்களையும் வைத்திருக்கவும், முகத்தையும் குரலையும் பதிவு செய்யவும், வீடியோக்களையும் பேசும் பதில்களையும் இலங்கைக்கு வெளியே Google-க்கு அனுப்பவும் bluetick-க்கு அனுமதி தருகிறீர்கள்.',

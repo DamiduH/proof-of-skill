@@ -20,6 +20,8 @@ export interface AuthService {
   setAssessor(email: string, assessor: boolean): Promise<{ uid: string }>
   /** Sets or clears tvec_officer=true. Keeps other claims. */
   setOfficer(email: string, officer: boolean): Promise<{ uid: string }>
+  /** Deletes the sign-in account. No error when it is already gone. */
+  deleteUser(uid: string): Promise<void>
 }
 
 export type TakeStatus = 'issued' | 'upload-url-issued' | 'analyzing' | 'done' | 'failed' | 'rejected'
@@ -84,6 +86,14 @@ export interface ReviewedClip {
   decision?: { status?: string; items?: Record<string, { status?: string } | undefined> } | null
 }
 
+/** What decides whether a saved clip is kept, and where its video is. */
+export interface SavedClip extends ReviewedClip {
+  docId: string
+  takeId?: string
+  storagePath: string | null
+  recordedAt: Date
+}
+
 export interface Store {
   createTake(take: Take): Promise<void>
   getTake(id: string): Promise<Take | null>
@@ -98,7 +108,19 @@ export interface Store {
   createClip(clip: ClipRecord): Promise<string>
   /** The worker's saved clips, with what the assessor decided. */
   clipsFor(uid: string): Promise<ReviewedClip[]>
+  /** The same clips, with where their videos are. */
+  savedClipsFor(uid: string): Promise<SavedClip[]>
+  takesFor(uid: string): Promise<Take[]>
+  deleteClips(docIds: string[]): Promise<void>
+  deleteTakes(ids: string[]): Promise<void>
+  /** Deletes users/{uid} and the agreements under it. */
+  deleteProfile(uid: string): Promise<void>
   getClip(docId: string): Promise<(Pick<ClipRecord, 'uid' | 'storagePath'> & { storagePath: string | null }) | null>
+}
+
+export interface StoredFile {
+  path: string
+  createdAt: Date
 }
 
 export interface ClipStorage {
@@ -108,7 +130,9 @@ export interface ClipStorage {
   download(path: string): Promise<Uint8Array | null>
   /** Overwrites a stored clip. Only the server can. */
   replace(path: string, bytes: Uint8Array, mimeType: string): Promise<void>
-  remove(path: string): Promise<void>
+  remove(paths: string | string[]): Promise<void>
+  /** Every file under a folder, at any depth. */
+  list(folder: string): Promise<StoredFile[]>
   createPlaybackUrl(path: string, ttlSeconds: number): Promise<string>
 }
 

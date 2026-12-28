@@ -2,6 +2,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { PreviewAuthProvider } from '../lib/auth'
 import Setup from './Setup'
 import Consent from './Consent'
+import DeleteData from './DeleteData'
 import Home from './Home'
 import Record from './Record'
 import Export from './Export'
@@ -314,6 +315,9 @@ const SCREENS = {
   consent: { label: 'Consent (after sign-in)', render: () => <Consent language="en" preview /> },
   'consent-si': { label: 'Consent in Sinhala', render: () => <Consent language="si" preview /> },
   'consent-ta': { label: 'Consent in Tamil', render: () => <Consent language="ta" preview /> },
+  delete: { label: 'Delete my data', render: () => <DeleteData preview="ask" /> },
+  'delete-confirm': { label: 'Delete my data: last question', render: () => <DeleteData preview="confirm" /> },
+  'delete-done': { label: 'Delete my data: done', render: () => <DeleteData preview="done" /> },
   home: { label: 'Home (sample clips)', render: (lang = 'en') => <Home profile={{ language: lang }} previewClips={SAMPLE_CLIPS} /> },
   'home-si': { label: 'Home in Sinhala (sample clips)', render: () => <Home profile={{ language: 'si' }} previewClips={SAMPLE_CLIPS} /> },
   'home-noredo': { label: 'Home, nothing to redo', render: (lang = 'en') => <Home profile={{ language: lang }} previewClips={SAMPLE_CLIPS.slice(0, 4)} /> },

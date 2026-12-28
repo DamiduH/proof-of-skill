@@ -132,7 +132,7 @@ export default function OfficerApplication({ client = officerClient, preview = n
         <div className="as-review">
           <section className="as-left" aria-label="Evidence">
             {active.key === 'test'
-              ? <Recording key={test?.attemptId || 'none'} id={test?.hasRecording ? test.attemptId : null} load={() => client.recordingLink(uid, test.attemptId)} empty={test ? 'The camera recording was not saved.' : 'Not taken yet'} />
+              ? <Recording key={test?.attemptId || 'none'} id={test?.hasRecording ? test.attemptId : null} load={() => client.recordingLink(uid, test.attemptId)} empty={test?.recordingsDeleted ? 'Deleted after the final result, as the privacy policy says.' : test ? 'The camera recording was not saved.' : 'Not taken yet'} />
               : <Photo key={`${active.key}${a.documents[active.key]?.uploadedAt}`} alt={active.title} load={a.documents[active.key] ? () => client.documentLink(uid, active.key) : null} empty="Not added yet" />}
             <div className="as-clips">
               <div className="as-clips-head"><h2 className="section-label">To check</h2><span className="count">{items.length}</span></div>

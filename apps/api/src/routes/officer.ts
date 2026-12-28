@@ -163,10 +163,11 @@ officerRoutes.post('/applications/:uid/test/:attemptId/decision', async (c) => {
   const body = await readBody(c.req, TestDecision)
   const { application, test } = await findTest(c.get('deps'), uid, c.req.param('attemptId'))
   const at = now().toISOString()
-  const saved = await rpl.changeAttempt(test.id, (current) => ({
-    ...current!,
-    review: body.decision === 'approved' ? { decision: body.decision, at, by } : { decision: body.decision, reason: body.reason, at, by },
-  }))
+  const saved = await rpl.changeAttempt(test.id, (current) => {
+    // The worker may have deleted their data meanwhile. Don't write any of it back.
+    if (!current) throw new ApiFailure(404, 'test_not_found', 'No such test.')
+    return { ...current, review: body.decision === 'approved' ? { decision: body.decision, at, by } : { decision: body.decision, reason: body.reason, at, by } }
+  })
   return c.json<OfficerApplication>(view(application, saved))
 })
 
@@ -227,6 +228,7 @@ function testView(a: KnowledgeAttempt): OfficerTest {
     finishedAt: a.finishedAt!,
     spokenCode: a.spokenCode,
     hasRecording: Boolean(a.recordingPath),
+    recordingsDeleted: Boolean(a.recordingsDeletedAt),
     marks: answers.reduce((sum, x) => sum + x.marks, 0),
     outOf: answers.reduce((sum, x) => sum + x.outOf, 0),
     flags: a.flags,

@@ -1,10 +1,13 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { CONSENT_TEXT } from '@pos/shared/consent'
 import { signOut, useAuth } from '../lib/auth'
 import { saveConsent } from '../lib/consent'
+import { saveLanguage } from '../lib/language'
+import { accountText } from '../lib/accountText'
 import Icon from '../components/Icon'
+import LanguageSwitch from '../components/LanguageSwitch'
 
-const LANGUAGES = [['si', 'සිංහල'], ['ta', 'தமிழ்'], ['en', 'English']]
 const ICONS = { record: 'video', details: 'doc', ai: 'sparkle', person: 'user', keep: 'clock', choice: 'retake' }
 
 // Shown right after sign-in, before any personal details, until the worker agrees to the current text
@@ -15,6 +18,8 @@ export default function Consent({ language = 'en', onAgreed, preview = false }) 
   const [saving, setSaving] = useState(false)
   const [failed, setFailed] = useState(false)
   const text = CONSENT_TEXT[lang]
+  const links = accountText(lang).links
+  const choose = (next) => { setLang(next); saveLanguage(next) }
 
   async function agree() {
     if (preview) return
@@ -37,11 +42,7 @@ export default function Consent({ language = 'en', onAgreed, preview = false }) 
           <p className="page-lead">{text.lead}</p>
         </header>
 
-        <div className="segmented" role="group" aria-label="Language">
-          {LANGUAGES.map(([code, name]) => (
-            <button key={code} type="button" lang={code} aria-pressed={lang === code} onClick={() => setLang(code)}>{name}</button>
-          ))}
-        </div>
+        <LanguageSwitch lang={lang} onChange={choose} />
 
         <ul className="rec-steps">
           {text.points.map((p) => (
@@ -54,6 +55,8 @@ export default function Consent({ language = 'en', onAgreed, preview = false }) 
             </li>
           ))}
         </ul>
+
+        <Link className="link consent-policy" to="/privacy">{links.readPolicy}</Link>
 
         <p className="consent-statement">{text.statement}</p>
 
@@ -70,6 +73,7 @@ export default function Consent({ language = 'en', onAgreed, preview = false }) 
           {saving ? text.saving : text.agree}
         </button>
         <button type="button" className="link" onClick={() => !preview && signOut()}>{text.decline}</button>
+        <Link className="link" to="/delete-my-data">{links.deleteData}</Link>
       </div>
     </main>
   )

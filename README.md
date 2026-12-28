@@ -146,6 +146,7 @@ Errors look like `{ "error": { "code", "message" } }`. Types: `packages/shared/s
 | `GET /v1/clips/:id/playback` | owner, assessor | `{url, expiresInSec}` |
 | `POST /v1/retake-message` | assessor | `{reason, criterionId, language}` → `{text, method}` |
 | `POST /v1/translate` | assessor | `{texts, language}` → `{texts}`: the AI's notes on a clip in the assessor's language |
+| `POST /v1/account/delete` | worker | `{confirm: true}` deletes the account and everything kept about it. Can't be undone. Assessor and officer accounts are refused |
 | `POST /v1/admin/assessors` | `ADMIN_EMAILS` | `{email, assessor}` sets or clears `app_role=assessor` |
 | `POST /v1/admin/officers` | `ADMIN_EMAILS` | `{email, officer}` sets or clears `tvec_officer`. Officers can open ID documents and test recordings, so give it to few people. |
 | `/v1/officer/*` | officer | applications, documents, the knowledge test and the decisions on them (`routes/officer.ts`) |
@@ -238,6 +239,22 @@ saves the answer in `users/{uid}/consents/{version}`. Deploy the web app with `n
 publishes the Firestore rules this needs: without them nobody can agree. Once the live site shows the screen, set
 `CONSENT_ENFORCE` to `"true"` in `render.yaml`, so the API refuses details, documents, a knowledge test, a final
 booking or a take without an agreement. If the text changes, change `CONSENT_VERSION` too: everyone is asked again.
+
+### 8. Privacy policy and deleting data
+
+- **Contact.** `apps/web/src/lib/contact.js` holds a made-up address and number, and the pages say they don't work
+  yet. Put in real ones and set `example` to `false` before real workers use the app.
+- **Policy.** `/privacy` is public, in three languages (`apps/web/src/lib/privacyText.js`). Keep it and the consent text true.
+- **Delete my data.** `/delete-my-data` removes a worker's files, records, results, certificate and sign-in account
+  (`apps/api/src/lib/erase.ts`). It can't remove what Gemini already received.
+- **Automatic deletion is off.** When on, the API deletes document photos, test recordings and clips that were not
+  approved 90 days after the final result (`apps/api/src/lib/cleanup.ts`). Approved clips, the portfolio, written answers,
+  marks and results stay. `npm run cleanup:list -w apps/api` prints what would go and deletes nothing; add
+  `-- --days 0` to see everything a finished worker would lose.
+- **To turn it on**, read that list first, then set `AUTO_DELETE_ON` to `true` in `packages/shared/src/retention.ts`.
+  One switch changes the server, both texts and `CONSENT_VERSION`, so every worker is asked again. Change `POLICY_DATE`
+  in `privacyText.js`, then deploy the website and the API together. The free server sleeps, so it runs when the server
+  wakes and once a day after that.
 
 ### Checks
 

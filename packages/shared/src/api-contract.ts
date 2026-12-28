@@ -145,10 +145,15 @@ export interface AnswerResult {
   /** Points the answer got, with the worker's own words. Missed points are never listed. */
   covered: { point: string; quote: string }[]
 }
-export type TestFlag = 'left-app' | 'camera-stopped' | 'no-recording'
+/** `quit`: the worker left before the end, so later questions have no answer. */
+export type TestFlag = 'left-app' | 'camera-stopped' | 'no-recording' | 'quit'
+/** POST /v1/knowledge/attempts/:id/leave. `counts` is false when no question had been shown yet. */
+export interface LeaveTestResponse {
+  counts: boolean
+}
 /** POST /v1/knowledge/attempts/:id/flags */
 export interface FlagRequest {
-  type: Exclude<TestFlag, 'no-recording'>
+  type: Exclude<TestFlag, 'no-recording' | 'quit'>
   seconds?: number
 }
 /** POST /v1/knowledge/attempts/:id/finish and GET /v1/knowledge/result */

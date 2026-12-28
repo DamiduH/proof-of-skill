@@ -33,7 +33,7 @@ import { ApiFailure, readBody } from '../lib/errors.ts'
 import type { Application, KnowledgeAttempt } from '../ports-rpl.ts'
 import type { Deps } from '../ports.ts'
 import { applicationView, isPlainJpeg, withoutReviewer } from './application.ts'
-import { currentTest } from './knowledge.ts'
+import { countedTest } from './knowledge.ts'
 
 const DocumentDecision = z.discriminatedUnion('decision', [
   z.object({ decision: z.literal('accepted'), uploadedAt: z.string().max(40), updatedAt: z.string().max(40) }),
@@ -55,10 +55,10 @@ officerRoutes.use('*', async (c, next) => {
 })
 
 officerRoutes.get('/applications', async (c) => {
-  const { rpl } = c.get('deps')
+  const deps = c.get('deps')
   const rows = await Promise.all(
-    (await rpl.listApplications(LIST_LIMIT)).map(async (a): Promise<OfficerListItem> => {
-      const test = currentTest(await rpl.attemptsFor(a.uid), a.trade)
+    (await deps.rpl.listApplications(LIST_LIMIT)).map(async (a): Promise<OfficerListItem> => {
+      const test = await countedTest(deps, a.uid, a.trade)
       const asked = a.route.documents
       return {
         uid: a.uid,
@@ -77,9 +77,8 @@ officerRoutes.get('/applications', async (c) => {
 })
 
 officerRoutes.get('/applications/:uid', async (c) => {
-  const { rpl } = c.get('deps')
   const a = await find(c.get('deps'), c.req.param('uid'))
-  return c.json<OfficerApplication>(view(a, currentTest(await rpl.attemptsFor(a.uid), a.trade)))
+  return c.json<OfficerApplication>(view(a, await countedTest(c.get('deps'), a.uid, a.trade)))
 })
 
 officerRoutes.get('/applications/:uid/documents/:type/view', async (c) => {
@@ -104,7 +103,7 @@ officerRoutes.post('/applications/:uid/documents/:type/decision', async (c) => {
     const review = body.decision === 'accepted' ? { decision: body.decision, at, by } : { decision: body.decision, reason: body.reason, at, by }
     return { ...current!, documents: { ...current!.documents, [type]: { ...doc, review } } }
   })
-  return c.json<OfficerApplication>(view(saved, currentTest(await rpl.attemptsFor(uid), saved.trade)))
+  return c.json<OfficerApplication>(view(saved, await countedTest(c.get('deps'), uid, saved.trade)))
 })
 
 // The final's assessors compare the live video with this crop, so they never see the NIC itself.
@@ -143,7 +142,7 @@ officerRoutes.post('/applications/:uid/face/confirm', async (c) => {
     return { ...rest, face: { path: pending.path, at: now().toISOString(), by } }
   })
   if (old) await privateFiles.remove(old).catch((err) => console.error('old face photo not deleted', err))
-  return c.json<OfficerApplication>(view(saved, currentTest(await rpl.attemptsFor(uid), saved.trade)))
+  return c.json<OfficerApplication>(view(saved, await countedTest(c.get('deps'), uid, saved.trade)))
 })
 
 officerRoutes.get('/applications/:uid/test/:attemptId/recording', async (c) => {
@@ -180,7 +179,7 @@ const find = async ({ rpl }: Deps, uid: string) => found(await rpl.getApplicatio
 /** Only the test that counts can be opened or decided, so an old one can't be approved by mistake. */
 async function findTest(deps: Deps, uid: string, attemptId: string) {
   const application = await find(deps, uid)
-  const test = currentTest(await deps.rpl.attemptsFor(uid), application.trade)
+  const test = await countedTest(deps, uid, application.trade)
   if (test?.id !== attemptId) throw new ApiFailure(409, 'newer_test', 'The worker has taken a newer test. Reload to see it.')
   return { application, test }
 }

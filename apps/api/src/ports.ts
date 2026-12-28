@@ -75,6 +75,15 @@ export interface ClipRecord {
   decision: null
 }
 
+/** The parts of a saved clip that show what the assessor decided (written by apps/web/src/lib/review.js). */
+export interface ReviewedClip {
+  criterionId: string
+  unitId: string
+  status: string
+  analysis?: { matches?: { criterion_id: string }[] } | null
+  decision?: { status?: string; items?: Record<string, { status?: string } | undefined> } | null
+}
+
 export interface Store {
   createTake(take: Take): Promise<void>
   getTake(id: string): Promise<Take | null>
@@ -85,6 +94,8 @@ export interface Store {
   countTakesSince(uid: string, since: Date): Promise<number>
   /** Writes clips/{docId}; recordedAt is set to the server's own clock. Returns the doc id. */
   createClip(clip: ClipRecord): Promise<string>
+  /** The worker's saved clips, with what the assessor decided. */
+  clipsFor(uid: string): Promise<ReviewedClip[]>
   getClip(docId: string): Promise<(Pick<ClipRecord, 'uid' | 'storagePath'> & { storagePath: string | null }) | null>
 }
 

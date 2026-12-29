@@ -96,7 +96,6 @@ export default function FinalMarking({ client = finalsClient, preview = null }) 
           </>
         )}
         <DeskLanguageSwitch lang={lang} onChange={chooseLang} />
-        <span className="pill pill-neutral no-dot">{d.simulation}</span>
       </header>
 
       {error && (

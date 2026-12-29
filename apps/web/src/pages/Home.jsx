@@ -242,9 +242,6 @@ export default function Home({ profile, previewClips = null, previewJourney = nu
               {sending ? <span className="spinner" aria-hidden="true" /> : <Icon name="send" size={20} />}
               {sending ? x.sending : drafts ? x.send(drafts) : x.noNewClips}
             </button>
-            <p className="form-hint" style={{ textAlign: 'center' }}>
-              {x.demoNote}
-            </p>
           </div>
         </section>
 

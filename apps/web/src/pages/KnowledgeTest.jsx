@@ -29,7 +29,6 @@ function TestResultView({ result, lang }) {
           <p className="progress-big"><b>{result.marks}</b><span>{x.test.ofMarks(result.outOf)}</span></p>
           <p className="page-lead">{result.review ? x.test.resultApproved : x.test.resultWaiting}</p>
         </header>
-        <p className="kt-sim"><span className="pill pill-neutral no-dot">{x.simulation}</span>{x.test.notOfficial}</p>
 
         {result.flags.length > 0 && (
           <div className="banner warning">
@@ -392,15 +391,13 @@ export default function KnowledgeTest({ profile, client = testClient, preview = 
                 <li key={label}><span className="ic"><Icon name={TIP_ICONS[i]} size={20} /></span><span className="body"><span className="label">{label}</span><span className="text">{text}</span></span></li>
               ))}
             </ul>
-            <p className="kt-sim"><span className="pill pill-neutral no-dot">{x.simulation}</span>{x.test.notOfficial}</p>
           </div>
         )}
 
         {phase === 'face' && (
           <header className="kt-center">
             <h1 className="rec-title">{faceOk ? x.test.faceDone : x.lookAtCamera}</h1>
-            <p className="page-lead">{x.faceLive}</p>
-            <p className="kt-sim"><span className="pill pill-neutral no-dot">{x.simulation}</span>{x.noFaceMatch}</p>
+            <p className="page-lead">{x.faceHint}</p>
           </header>
         )}
 

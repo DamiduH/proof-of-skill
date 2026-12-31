@@ -22,6 +22,8 @@ describe('RPL text', () => {
     expect(errorText(e, 'ta')).toBe(ERRORS.too_many_tests.ta)
     expect(errorText(new Error('boom'), 'si')).toMatch(SCRIPT.si)
     expect(rplText('fr')).toBe(TEXT.en)
+    const refused = Object.assign(new Error('yearsExperience: Too big'), { code: 'bad_request' })
+    expect(errorText(refused, 'en')).toBe('Something went wrong. Please try again.')
   })
 })
 

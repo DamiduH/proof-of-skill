@@ -59,9 +59,11 @@ const en = {
     saveTasks: 'Save and see my tasks',
     next: 'Next',
     showRoute: 'Show my route',
-    loadFailed: 'We could not load your saved details. You can fill them in again.',
+    loadFailed: 'We couldn’t load your details',
+    checkConnection: 'Check your connection and try again. Nothing you saved is lost.',
     bad: {
       years: 'Enter how many years you have worked in this trade.',
+      yearsRange: 'Enter a number of years from 0 to 60.',
       work: 'Choose how you work now.',
       fullName: 'Enter your full name, as on your NIC.',
       nic: 'Check your NIC number. It has 12 digits, or 9 digits and a V or X.',
@@ -284,9 +286,11 @@ const si = {
     saveTasks: 'සුරකින්න, මගේ කාර්යයන් බලන්න',
     next: 'ඊළඟ',
     showRoute: 'මගේ මාර්ගය පෙන්වන්න',
-    loadFailed: 'ඔබ සුරැකි විස්තර ලබා ගැනීමට නොහැකි වුණා. ඒවා නැවත පුරවන්න පුළුවන්.',
+    loadFailed: 'ඔබේ විස්තර ලබා ගැනීමට නොහැකි වුණා',
+    checkConnection: 'ඔබේ සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න. ඔබ සුරැකි කිසිවක් නැති වී නැහැ.',
     bad: {
       years: 'ඔබ මෙම වෘත්තියේ වසර කීයක් වැඩ කර ඇත්දැයි ඇතුළත් කරන්න.',
+      yearsRange: 'වසර ගණන 0 සිට 60 දක්වා අගයක් විය යුතුයි.',
       work: 'ඔබ දැන් වැඩ කරන ආකාරය තෝරන්න.',
       fullName: 'හැඳුනුම්පතේ ඇති පරිදි ඔබේ සම්පූර්ණ නම ඇතුළත් කරන්න.',
       nic: 'හැඳුනුම්පත් අංකය පරීක්ෂා කරන්න. එහි ඉලක්කම් 12ක්, නැත්නම් ඉලක්කම් 9ක් සහ V හෝ X අකුරක් තිබිය යුතුයි.',
@@ -509,9 +513,11 @@ const ta = {
     saveTasks: 'சேமித்து என் பணிகளைக் காட்டு',
     next: 'அடுத்து',
     showRoute: 'என் வழியைக் காட்டு',
-    loadFailed: 'சேமித்த விபரங்களைப் பெற முடியவில்லை. மீண்டும் நிரப்பலாம்.',
+    loadFailed: 'உங்கள் விபரங்களைப் பெற முடியவில்லை',
+    checkConnection: 'உங்கள் இணைப்பைச் சரிபார்த்து மீண்டும் முயலவும். நீங்கள் சேமித்தது எதுவும் அழியவில்லை.',
     bad: {
       years: 'இத்தொழிலில் எத்தனை ஆண்டுகள் வேலை செய்தீர்கள் என்று உள்ளிடுங்கள்.',
+      yearsRange: 'ஆண்டுகள் 0 முதல் 60 வரை இருக்க வேண்டும்.',
       work: 'இப்போது எப்படி வேலை செய்கிறீர்கள் என்று தெரிவு செய்யுங்கள்.',
       fullName: 'அடையாள அட்டையில் உள்ளபடி உங்கள் முழுப் பெயரை உள்ளிடுங்கள்.',
       nic: 'அடையாள அட்டை இலக்கத்தைச் சரிபாருங்கள். அதில் 12 இலக்கங்கள், அல்லது 9 இலக்கங்களும் V அல்லது X எழுத்தும் இருக்கும்.',
@@ -683,7 +689,7 @@ const ta = {
 export const TEXT = { en, si, ta }
 export const rplText = (lang) => TEXT[lang] || en
 
-const GENERIC = { si: 'යම් වැරැද්දක් සිදු වුණා. නැවත උත්සාහ කරන්න.', ta: 'ஏதோ தவறு நடந்தது. மீண்டும் முயலவும்.' }
+const GENERIC = { en: 'Something went wrong. Please try again.', si: 'යම් වැරැද්දක් සිදු වුණා. නැවත උත්සාහ කරන්න.', ta: 'ஏதோ தவறு நடந்தது. மீண்டும் முயலவும்.' }
 export const ERRORS = {
   offline: { si: 'සේවාදායකයට සම්බන්ධ විය නොහැකි වුණා. ඔබේ සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.', ta: 'சேவையகத்தை அடைய முடியவில்லை. உங்கள் இணைப்பைச் சரிபார்த்து மீண்டும் முயலவும்.' },
   upload_failed: { si: 'යැවීම අසාර්ථකයි. ඔබේ සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.', ta: 'அனுப்ப முடியவில்லை. உங்கள் இணைப்பைச் சரிபார்த்து மீண்டும் முயலவும்.' },
@@ -728,6 +734,8 @@ export const ERRORS = {
 /** An error in the worker's language. English keeps the message it came with, which can say more. */
 export function errorText(e, lang) {
   if (e?.name === 'NotAllowedError') return rplText(lang).allowCamera
-  if (!GENERIC[lang]) return e?.message || String(e)
+  // A refused form field comes back as a line for developers, so don't show that one.
+  if (e?.code === 'bad_request') return GENERIC[lang] || GENERIC.en
+  if (!GENERIC[lang] || lang === 'en') return e?.message || String(e)
   return ERRORS[e?.code]?.[lang] || GENERIC[lang]
 }

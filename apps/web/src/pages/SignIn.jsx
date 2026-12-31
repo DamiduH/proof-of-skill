@@ -14,6 +14,16 @@ const QUOTES = [
   { text: 'The unit names are in English and I don’t know what half of them mean.', who: 'Trade worker' },
 ]
 
+// Closing the Google window is a choice, not an error.
+const CANCELLED = ['auth/popup-closed-by-user', 'auth/cancelled-popup-request', 'auth/user-cancelled']
+const ERRORS = {
+  'auth/popup-blocked': 'Your browser blocked the Google window. Allow pop-ups for this site, then try again.',
+  'auth/network-request-failed': 'We couldn’t reach Google. Check your connection and try again.',
+  'auth/operation-not-supported-in-this-environment': 'Open this page in Chrome (or Safari on iPhone) to sign in.',
+  'auth/web-storage-unsupported': 'Open this page in Chrome (or Safari on iPhone) to sign in.',
+  'auth/user-disabled': 'This account is closed. Please use another Google account.',
+}
+
 export default function SignIn() {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -22,7 +32,11 @@ export default function SignIn() {
     setError('')
     setBusy(true)
     signIn()
-      .catch((e) => setError(e.message))
+      .catch((e) => {
+        if (CANCELLED.includes(e.code)) return
+        console.error('sign-in failed', e)
+        setError(ERRORS[e.code] || 'We couldn’t sign you in. Please try again.')
+      })
       .finally(() => setBusy(false))
   }
 

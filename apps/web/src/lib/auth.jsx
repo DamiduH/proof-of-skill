@@ -11,7 +11,8 @@ export function AuthProvider({ children }) {
     () =>
       onIdTokenChanged(auth, async (user) => {
         if (!user) return setState({ user: null, claims: {}, loading: false })
-        const { claims } = await user.getIdTokenResult()
+        // No connection: go on without the claims, so the app can say so instead of loading forever.
+        const claims = await user.getIdTokenResult().then((r) => r.claims, () => ({}))
         setState({ user, claims, loading: false })
       }),
     [],

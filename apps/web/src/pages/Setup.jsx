@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { birthDateFromNic, DISTRICT_NAMES, DISTRICTS, WORK_TYPES } from '@pos/shared'
 import { apiEnabled } from '../lib/api'
 import { signOut, useAuth } from '../lib/auth'
 import { saveProfile } from '../lib/clips'
 import { checklistFor, TRADES } from '../lib/checklist'
+import { saveLanguage, usePageLanguage } from '../lib/language'
 import { getApplication, saveApplication } from '../lib/rpl'
 import { errorText, rplText } from '../lib/rplText'
 import Icon from '../components/Icon'
+import LoadFailed from '../components/LoadFailed'
 import LoadingScreen from '../components/LoadingScreen'
 import PainStack from '../components/PainStack'
 import TradeSelect from '../components/TradeSelect'
@@ -40,15 +42,20 @@ const HELD = [0, 2, 3]
 export default function Setup({ profile = null, language: agreedIn, onSaved, preview = false }) {
   const { user } = useAuth()
   const nav = useNavigate()
+  const location = useLocation()
   const askDetails = apiEnabled || Boolean(preview)
   const [loading, setLoading] = useState(askDetails && !preview && Boolean(profile))
-  const [step, setStep] = useState(preview?.step || 1)
   const [language, setLanguage] = useState(profile?.language || agreedIn || 'si')
   const [trade, setTrade] = useState(profile?.trade || TRADES[0].id)
   const [years, setYears] = useState(profile?.yearsExperience ? String(profile.yearsExperience) : '')
   const [workType, setWorkType] = useState('')
   const [heldLevel, setHeldLevel] = useState(0)
   const [person, setPerson] = useState({ fullName: profile?.name || user?.displayName || '', nic: '', birthDate: '', address: '', district: '' })
+  // The step lives in the browser's history, so the phone's back button goes from step 2 to step 1.
+  // After a reload nothing typed is left, so a new worker starts at step 1 again.
+  const asked = location.state?.step || preview?.step || 1
+  const step = preview || (years.trim() && workType) ? asked : 1
+  const goToStep = (n) => nav(location.pathname, { state: { step: n } })
   const checklist = checklistFor(trade)
   const x = rplText(language) // follows the language buttons straight away
   const [saving, setSaving] = useState(false)
@@ -56,10 +63,17 @@ export default function Setup({ profile = null, language: agreedIn, onSaved, pre
   const [bad, setBad] = useState('') // the field to correct
   const [notLoaded, setNotLoaded] = useState(false)
   const yearsRef = useRef(null)
+  const errorRef = useRef(null)
+  usePageLanguage(language)
+
+  useEffect(() => { window.scrollTo(0, 0) }, [step])
+  // A server error shows at the end of the form, which can be off screen.
+  useEffect(() => { if (error) errorRef.current?.scrollIntoView({ block: 'center' }) }, [error])
 
   // Coming back to change something: start from what was saved.
-  useEffect(() => {
-    if (!loading) return
+  function load() {
+    setNotLoaded(false)
+    setLoading(true)
     getApplication()
       .then((a) => {
         if (!a) return
@@ -72,23 +86,25 @@ export default function Setup({ profile = null, language: agreedIn, onSaved, pre
       })
       .catch(() => setNotLoaded(true))
       .finally(() => setLoading(false))
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  }
+  useEffect(() => { if (loading) load() }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (loading) return <LoadingScreen />
+  // An empty form here would overwrite what the worker saved before.
+  if (notLoaded) return <LoadFailed lang={language} onRetry={load} onLeave={() => nav('/')} />
 
   const yearsNum = Number(years) || 0
-  const yearsMissing = bad === 'years'
-  const problem = bad ? x.setup.bad[bad] : error ? errorText(error, language) : notLoaded ? x.setup.loadFailed : ''
+  const badYears = bad === 'years' || bad === 'yearsRange'
 
   function clearError() {
     setError(null)
     setBad('')
-    setNotLoaded(false)
   }
   function fail(field) {
     setBad(field)
-    if (field === 'years') yearsRef.current?.focus()
-    else document.getElementById(field)?.focus()
+    const input = field.startsWith('years') ? yearsRef.current : document.getElementById(field)
+    input?.focus({ preventScroll: true })
+    input?.scrollIntoView({ block: 'center' })
   }
 
   function bump(delta) {
@@ -108,11 +124,11 @@ export default function Setup({ profile = null, language: agreedIn, onSaved, pre
     e.preventDefault()
     if (step === 1) {
       if (!years.trim()) return fail('years')
+      if (!(yearsNum >= 0 && yearsNum <= MAX_YEARS)) return fail('yearsRange')
       if (askDetails && !workType) return fail('work')
       if (!askDetails) return save()
       clearError()
-      setStep(2)
-      window.scrollTo(0, 0)
+      goToStep(2)
       return
     }
     if (person.fullName.trim().length < 2) return fail('fullName')
@@ -143,7 +159,7 @@ export default function Setup({ profile = null, language: agreedIn, onSaved, pre
         yearsExperience: yearsNum,
       })
       onSaved?.(saved)
-      nav(askDetails ? '/route' : '/')
+      nav(askDetails ? '/route' : '/', { replace: true })
     } catch (err) {
       setError(err)
       setSaving(false)
@@ -153,7 +169,8 @@ export default function Setup({ profile = null, language: agreedIn, onSaved, pre
   function back() {
     if (step === 2) {
       clearError()
-      setStep(1)
+      if (location.state?.step === 2) nav(-1)
+      else goToStep(1)
       return
     }
     if (profile) return nav('/')
@@ -163,10 +180,19 @@ export default function Setup({ profile = null, language: agreedIn, onSaved, pre
     signOut()
   }
 
+  function chooseLanguage(code) {
+    setLanguage(code)
+    if (!profile && !preview) saveLanguage(code)
+  }
+
+  /** What to correct, right under the field it is about. */
+  const correct = (...fields) => fields.includes(bad) && <p id={`${bad}-error`} className="error" role="alert">{x.setup.bad[bad]}</p>
+
   const field = (name, label, props, hint) => (
     <div className="field">
       <label className="section-label" htmlFor={name}>{label}</label>
-      <input id={name} className="input" value={person[name]} aria-invalid={bad === name} aria-describedby={hint ? `${name}-hint` : undefined} onChange={(e) => setField(name, e.target.value)} {...props} />
+      <input id={name} className="input" value={person[name]} aria-invalid={bad === name} aria-describedby={bad === name ? `${name}-error` : hint ? `${name}-hint` : undefined} onChange={(e) => setField(name, e.target.value)} {...props} />
+      {correct(name)}
       {hint && <span id={`${name}-hint`} className="hint">{hint}</span>}
     </div>
   )
@@ -203,7 +229,7 @@ export default function Setup({ profile = null, language: agreedIn, onSaved, pre
               <span className="section-label" id="lang-label">{x.setup.language}</span>
               <div className="choices" role="group" aria-labelledby="lang-label">
                 {LANGUAGES.map(([code, native, english]) => (
-                  <button key={code} type="button" className="choice" aria-pressed={language === code} onClick={() => setLanguage(code)}>
+                  <button key={code} type="button" className="choice" aria-pressed={language === code} onClick={() => chooseLanguage(code)}>
                     <span className="native" lang={code}>{native}</span>
                     {code !== 'en' && <span className="en">{english}</span>}
                   </button>
@@ -218,7 +244,7 @@ export default function Setup({ profile = null, language: agreedIn, onSaved, pre
 
             <section>
               <label className="section-label" htmlFor="years">{x.setup.years}</label>
-              <div className="stepper" aria-invalid={yearsMissing}>
+              <div className="stepper" aria-invalid={badYears}>
                 <button type="button" onClick={() => bump(-1)} disabled={yearsNum <= 0} aria-label={x.setup.yearLess}>
                   <Icon name="minus" size={26} />
                 </button>
@@ -235,8 +261,8 @@ export default function Setup({ profile = null, language: agreedIn, onSaved, pre
                     step="0.5"
                     placeholder="0"
                     value={years}
-                    aria-invalid={yearsMissing}
-                    aria-describedby={askDetails ? undefined : 'years-hint'}
+                    aria-invalid={badYears}
+                    aria-describedby={badYears ? `${bad}-error` : askDetails ? undefined : 'years-hint'}
                     onChange={(e) => { setYears(e.target.value); clearError() }}
                     required
                   />
@@ -246,6 +272,7 @@ export default function Setup({ profile = null, language: agreedIn, onSaved, pre
                   <Icon name="plus" size={26} />
                 </button>
               </div>
+              {correct('years', 'yearsRange')}
               {!askDetails && (
                 <p id="years-hint" className="form-hint">{x.setup.yearsHint}</p>
               )}
@@ -254,7 +281,7 @@ export default function Setup({ profile = null, language: agreedIn, onSaved, pre
             {askDetails && <>
               <section>
                 <span className="section-label" id="work-label">{x.setup.workNow}</span>
-                <div className="rows" role="group" aria-labelledby="work-label" id="work" tabIndex={-1}>
+                <div className="rows" role="group" aria-labelledby="work-label" aria-describedby={bad === 'work' ? 'work-error' : undefined} id="work" tabIndex={-1}>
                   {WORK_TYPES.map((id) => (
                     <button key={id} type="button" className="row-item choice-row" aria-pressed={workType === id} onClick={() => { setWorkType(id); clearError() }}>
                       <span className="body">
@@ -265,6 +292,7 @@ export default function Setup({ profile = null, language: agreedIn, onSaved, pre
                     </button>
                   ))}
                 </div>
+                {correct('work')}
               </section>
 
               <section>
@@ -288,10 +316,11 @@ export default function Setup({ profile = null, language: agreedIn, onSaved, pre
                 {field('address', x.setup.address, { autoComplete: 'street-address', maxLength: 300 })}
                 <div className="field">
                   <label className="section-label" htmlFor="district">{x.setup.district}</label>
-                  <select id="district" className="select" value={person.district} aria-invalid={bad === 'district'} onChange={(e) => setField('district', e.target.value)}>
+                  <select id="district" className="select" value={person.district} aria-invalid={bad === 'district'} aria-describedby={bad === 'district' ? 'district-error' : undefined} onChange={(e) => setField('district', e.target.value)}>
                     <option value="" disabled>{x.setup.choose}</option>
                     {DISTRICTS.map((d) => <option key={d} value={d}>{DISTRICT_NAMES[d][language] || d}</option>)}
                   </select>
+                  {correct('district')}
                 </div>
                 <div className="rec-proof">
                   <span className="ic"><Icon name="shield" size={18} /></span>
@@ -300,10 +329,10 @@ export default function Setup({ profile = null, language: agreedIn, onSaved, pre
               </section>
             )}
 
-            {problem && (
-              <div className="banner danger" role="alert" aria-live="polite">
+            {error && (
+              <div ref={errorRef} className="banner danger" role="alert">
                 <Icon name="alert" size={20} />
-                <div className="body small">{problem}</div>
+                <div className="body small">{errorText(error, language)}</div>
               </div>
             )}
           </div>

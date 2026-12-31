@@ -41,7 +41,7 @@ export default function FilmingIllustration({ className = '' }) {
 
         <rect className="illo-hud" x="80" y="82" width="120" height="42" rx="14" />
         <text className="illo-text illo-say" x="140" y="96" textAnchor="middle">SAY THE CODE</text>
-        <text className="illo-text illo-code" x="140" y="117" textAnchor="middle">4 7 2</text>
+        <text className="illo-text illo-code" x="140" y="117" textAnchor="middle">4 7 2 9</text>
 
         <path className="illo-focus" d="M74 142 v-12 h12 M238 130 h12 v12 M250 372 v12 h-12 M86 384 h-12 v-12" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none" />
 

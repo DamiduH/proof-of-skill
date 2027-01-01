@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { apiEnabled } from '../lib/api'
-import { useAuth, signOut } from '../lib/auth'
+import { useAuth } from '../lib/auth'
 import { myClips, submitAll } from '../lib/clips'
 import { criterionStatus, nextCriterion, totals } from '../lib/coverage'
 import { checklist, filmable, findCriterion, instructionFor, setActiveTrade, t } from '../lib/checklist'
@@ -10,6 +10,7 @@ import { workText } from '../lib/workText'
 import { accountText } from '../lib/accountText'
 import { itemDecision, openRetakes, RETAKE_UI, retakeHeading, reviewItems, rollup } from '../lib/review'
 import { errorText } from '../lib/rplText'
+import AccountMenu from '../components/AccountMenu'
 import ArcGauge from '../components/ArcGauge'
 import CoverageMeter from '../components/CoverageMeter'
 import Icon from '../components/Icon'
@@ -95,7 +96,7 @@ export default function Home({ profile, previewClips = null, previewJourney = nu
             {devUploadEnabled() && <Link className="btn secondary sm" to="/demo">{x.demo}</Link>}
             {claims.app_role === 'assessor' && <Link className="btn secondary sm" to="/assessor">{x.assessor}</Link>}
             {claims.tvec_officer === true && <Link className="btn secondary sm" to="/officer">{x.officer}</Link>}
-            <button className="icon-btn" onClick={signOut} aria-label={x.signOut}><Icon name="logout" size={20} /></button>
+            <AccountMenu lang={lang} />
           </div>
         </div>
 
@@ -300,10 +301,6 @@ export default function Home({ profile, previewClips = null, previewJourney = nu
         <Link to={`/export/${user.uid}`}>
           <Icon name="doc" size={22} />
           {x.tabPortfolio}
-        </Link>
-        <Link to="/profile">
-          <Icon name="user" size={22} />
-          {x.tabProfile}
         </Link>
       </nav>
     </main>

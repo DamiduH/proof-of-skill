@@ -190,7 +190,8 @@ export interface OfficerListItem {
   documentsWaiting: number
   /** Asked for and not added yet, or sent back and not replaced. */
   documentsMissing: number
-  test: 'none' | 'waiting' | 'approved' | 'again'
+  /** `assessor`: an assessor has to check the answers before the officer can approve. */
+  test: 'none' | 'assessor' | 'waiting' | 'approved' | 'again'
   updatedAt: string
 }
 /** GET /v1/officer/applications/:uid (officer only) */
@@ -214,14 +215,54 @@ export interface OfficerTest {
   marks: number
   outOf: number
   flags: TestResult['flags']
+  /** When an assessor checked the answers. Null until then, and the marks are the AI's. */
+  checkedAt: string | null
   review: TestReview | null
-  /** Unlike the worker, the officer sees every marking point, with the worker's words where one was covered. */
-  answers: { question: string; questionEn: string; transcript: string | null; marks: number; outOf: number; hasAudio: boolean; points: { point: string; quote: string | null }[] }[]
+  answers: CheckedAnswer[]
+}
+/** Unlike the worker, officers and assessors see every marking point. */
+export interface CheckedAnswer {
+  question: string
+  questionEn: string
+  /** Empty when the AI heard nothing, null when the worker did not answer. */
+  transcript: string | null
+  /** The assessor's marks once checked, the AI's before that. */
+  marks: number
+  aiMarks: number
+  outOf: number
+  hasAudio: boolean
+  /** `quote`: the worker's words where the AI found the point. `covered`: whether it counts now. */
+  points: { point: string; quote: string | null; covered: boolean }[]
 }
 /** POST /v1/officer/applications/:uid/documents/:type/decision. `uploadedAt` and `updatedAt` name the photo and details that were looked at. */
 export type DocumentDecisionRequest = { uploadedAt: string; updatedAt: string } & ({ decision: 'accepted' } | { decision: 'again'; reason: DocumentReason })
-/** POST /v1/officer/applications/:uid/test/:attemptId/decision */
-export type TestDecisionRequest = { decision: 'approved' } | { decision: 'again'; reason: TestReason }
+/** POST /v1/officer/applications/:uid/test/:attemptId/decision. `checkedAt` names the assessor's check that was looked at, so an approval can't land on marks that changed meanwhile. */
+export type TestDecisionRequest = { decision: 'approved'; checkedAt: string } | { decision: 'again'; reason: TestReason }
+
+/** GET /v1/tests (assessor only). No NIC number, address or birth date. */
+export interface AssessorTestItem {
+  uid: string
+  fullName: string
+  trade: string
+  language: Lang
+  finishedAt: string
+  state: 'to-check' | 'checked' | 'approved' | 'again'
+  marks: number
+  outOf: number
+}
+/** GET /v1/tests/:uid. The camera recording and the flags are for the officer only. */
+export interface AssessorTest extends AssessorTestItem {
+  attemptId: string
+  checkedAt: string | null
+  answers: CheckedAnswer[]
+}
+/** POST /v1/tests/:uid/:attemptId/check */
+export interface CheckTestRequest {
+  /** The check this one replaces, or null for the first. */
+  checkedAt: string | null
+  /** For each answer, the numbers (from 0) of the marking points the worker made. */
+  answers: number[][]
+}
 
 /** GET /v1/final and POST /v1/final/book */
 export type FinalMissing = 'route' | 'documents' | 'test' | 'portfolio'

@@ -1,5 +1,5 @@
 // The TVEC officer's screen: check documents by eye, look over the knowledge test, decide.
-// Officers only (claim tvec_officer). Assessors can't open any of this. Nothing here calls Gemini.
+// Officers only (claim tvec_officer). Assessors check the test's answers first, on their own page (routes/tests.ts). Nothing here calls Gemini.
 //   GET  /v1/officer/applications                                     everyone who joined, newest first
 //   GET  /v1/officer/applications/:uid                                details, documents and the test that counts
 //   GET  /v1/officer/applications/:uid/documents/:type/view           short-lived URL for a document photo
@@ -8,7 +8,7 @@
 //   POST /v1/officer/applications/:uid/face/confirm                   check the crop and keep it for the final
 //   GET  /v1/officer/applications/:uid/test/:attemptId/recording      short-lived URL for the camera recording
 //   GET  /v1/officer/applications/:uid/test/:attemptId/answers/:n     short-lived URL for a spoken answer
-//   POST /v1/officer/applications/:uid/test/:attemptId/decision       approve it, or ask for the test again
+//   POST /v1/officer/applications/:uid/test/:attemptId/decision       approve it once an assessor has checked it, or ask for the test again
 import { Hono } from 'hono'
 import { z } from 'zod'
 import {
@@ -17,7 +17,6 @@ import {
   MAX_DOCUMENT_BYTES,
   OPTIONAL_DOCUMENTS,
   reasonsFor,
-  t,
   TEST_REASONS,
   type DocumentReason,
   type DocumentType,
@@ -27,9 +26,9 @@ import {
   type PlaybackResponse,
   type TestReason,
 } from '@pos/shared'
-import { findQuestion } from '@pos/shared/knowledge'
 import type { AppEnv } from '../app.ts'
 import { ApiFailure, readBody } from '../lib/errors.ts'
+import { checkedAnswers, hasAudio, totals } from '../lib/test-marks.ts'
 import type { Application, KnowledgeAttempt } from '../ports-rpl.ts'
 import type { Deps } from '../ports.ts'
 import { applicationView, isPlainJpeg, withoutReviewer } from './application.ts'
@@ -40,7 +39,7 @@ const DocumentDecision = z.discriminatedUnion('decision', [
   z.object({ decision: z.literal('again'), uploadedAt: z.string().max(40), updatedAt: z.string().max(40), reason: z.enum(Object.keys(DOCUMENT_REASONS) as [DocumentReason, ...DocumentReason[]]) }),
 ])
 const TestDecision = z.discriminatedUnion('decision', [
-  z.object({ decision: z.literal('approved') }),
+  z.object({ decision: z.literal('approved'), checkedAt: z.string().max(40) }),
   z.object({ decision: z.literal('again'), reason: z.enum(Object.keys(TEST_REASONS) as [TestReason, ...TestReason[]]) }),
 ])
 /** Each row also reads that worker's tests, so keep the list to what one officer can work through. */
@@ -68,7 +67,7 @@ officerRoutes.get('/applications', async (c) => {
         level: a.route.level,
         documentsWaiting: asked.filter((d) => a.documents[d] && !a.documents[d].review).length,
         documentsMissing: asked.filter((d) => a.documents[d]?.review?.decision === 'again' || (!a.documents[d] && !OPTIONAL_DOCUMENTS.includes(d))).length,
-        test: !test ? 'none' : (test.review?.decision ?? 'waiting'),
+        test: !test ? 'none' : (test.review?.decision ?? (test.check ? 'waiting' : 'assessor')),
         updatedAt: a.updatedAt,
       }
     }),
@@ -152,8 +151,8 @@ officerRoutes.get('/applications/:uid/test/:attemptId/recording', async (c) => {
 
 officerRoutes.get('/applications/:uid/test/:attemptId/answers/:n', async (c) => {
   const { test } = await findTest(c.get('deps'), c.req.param('uid'), c.req.param('attemptId'))
-  const answer = test.answers[Number(c.req.param('n'))]
-  return c.json(await viewUrl(c.get('deps'), answer?.transcript ? answer.audioPath : null))
+  const n = Number(c.req.param('n'))
+  return c.json(await viewUrl(c.get('deps'), hasAudio(test, n) ? test.answers[n]!.audioPath : null))
 })
 
 officerRoutes.post('/applications/:uid/test/:attemptId/decision', async (c) => {
@@ -166,6 +165,10 @@ officerRoutes.post('/applications/:uid/test/:attemptId/decision', async (c) => {
   const saved = await rpl.changeAttempt(test.id, (current) => {
     // The worker may have deleted their data meanwhile. Don't write any of it back.
     if (!current) throw new ApiFailure(404, 'test_not_found', 'No such test.')
+    if (body.decision === 'approved') {
+      if (!current.check) throw new ApiFailure(409, 'assessor_first', 'An assessor has to check the answers before you approve this test.')
+      if (current.check.at !== body.checkedAt) throw new ApiFailure(409, 'marks_changed', 'An assessor has changed the marks. Reload to see them.')
+    }
     return { ...current, review: body.decision === 'approved' ? { decision: body.decision, at, by } : { decision: body.decision, reason: body.reason, at, by } }
   })
   return c.json<OfficerApplication>(view(application, saved))
@@ -210,18 +213,7 @@ const view = (a: Application, test: KnowledgeAttempt | null): OfficerApplication
 })
 
 function testView(a: KnowledgeAttempt): OfficerTest {
-  const answers = a.answers.map((x) => {
-    const q = findQuestion(x.questionId)!
-    return {
-      question: t(q.question, a.language),
-      questionEn: q.question.en,
-      transcript: x.transcript,
-      marks: x.marks,
-      outOf: q.marks,
-      hasAudio: Boolean(x.transcript && x.audioPath),
-      points: q.points.map((point) => ({ point, quote: x.covered.find((k) => k.point === point)?.quote ?? null })),
-    }
-  })
+  const answers = checkedAnswers(a)
   return {
     attemptId: a.id,
     startedAt: a.startedAt,
@@ -229,9 +221,9 @@ function testView(a: KnowledgeAttempt): OfficerTest {
     spokenCode: a.spokenCode,
     hasRecording: Boolean(a.recordingPath),
     recordingsDeleted: Boolean(a.recordingsDeletedAt),
-    marks: answers.reduce((sum, x) => sum + x.marks, 0),
-    outOf: answers.reduce((sum, x) => sum + x.outOf, 0),
+    ...totals(answers),
     flags: a.flags,
+    checkedAt: a.check?.at ?? null,
     review: a.review ? withoutReviewer(a.review) : null,
     answers,
   }

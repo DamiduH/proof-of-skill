@@ -123,6 +123,8 @@ Every screen now uses the system; `legacy.css` is gone. What each one is built f
   with `lang`, and `.btn.dark.lg.block` pinned at the bottom with the privacy policy link under it. Workers and assessors use the same screen.
 - **Your route** (`YourRoute.jsx`, `/route`). The end of Join: `.route-card` with the level and why, documents as
   `.doc-row` (a label over a camera input), and the Grama Niladhari letter (`Letter.jsx`, `/letter`, prints alone).
+- **My profile** (`Profile.jsx`, `/profile`, from the Home tabs). What the worker told us and sent: `.facts` (label over value) for
+  work and personal details, `.group-list` for documents, clips, test and final. It only reads; Setup and Your route make the changes.
 - **Knowledge test** (`KnowledgeTest.jsx`, `/test`). `.kt-page` keeps one `<video>` mounted: `.kt-cam.large` for the face
   check and code, small during questions. Leaving says what happens to the test: free before the first question, sent to the officer as it is after it. One question per screen, one main button, `.kt-clock` for the time left.
 - **TVEC officer** (`Officer.jsx`, `OfficerApplication.jsx`, `/officer`). The assessor desk's `.as-*` layout, plus `.of-*` for the
@@ -143,7 +145,7 @@ Every screen now uses the system; `legacy.css` is gone. What each one is built f
 - **Home** (`Home.jsx`, `Journey.jsx`, `CoverageMeter.jsx`). `.journey` at the top shows the five RPL steps and the next thing to do. `.hero` with the trade, an Assessor button for assessors,
   sign out and a `.ring`; `.sheet-over` with re-take `.banner.warning`s first, then the next-clip
   `.action-tile`, then units as expandable rows with a `.meter`, then clips and "Send to assessor". The
-  `.tabbar` (Home · Film · Portfolio) appears on Home only.
+  `.tabbar` (Home · Film · Portfolio · Profile) appears on Home only.
 - **Record** (`Record.jsx`). Start screen as `.screen` (instruction, why, "say the code" banner, Open camera).
   Camera as `.cam-stage`: close and flip on top, `.rec-badge` timer, `.spoken-code` while recording,
   `.shutter` at the bottom. Then a checking screen and a result page (banners, `AnalysisView`, Re-take / Done).

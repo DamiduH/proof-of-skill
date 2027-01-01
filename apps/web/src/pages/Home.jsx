@@ -301,6 +301,10 @@ export default function Home({ profile, previewClips = null, previewJourney = nu
           <Icon name="doc" size={22} />
           {x.tabPortfolio}
         </Link>
+        <Link to="/profile">
+          <Icon name="user" size={22} />
+          {x.tabProfile}
+        </Link>
       </nav>
     </main>
   )

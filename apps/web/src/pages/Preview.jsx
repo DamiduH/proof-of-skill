@@ -7,6 +7,7 @@ import Home from './Home'
 import Record from './Record'
 import Export from './Export'
 import KnowledgeTest from './KnowledgeTest'
+import Profile from './Profile'
 import Letter from './Letter'
 import AccessLog from './AccessLog'
 import Officer from './Officer'
@@ -312,6 +313,16 @@ const SCREENS = {
   'route-added': { label: 'Your route: documents added', render: routePage(joined({}, { nic: added, 'gn-certificate': added })) },
   'route-l3': { label: 'Your route: Level 3 for now', render: routePage(joined({ yearsExperience: 2, workType: 'employee' })) },
   'route-none': { label: 'Your route: not open yet', render: routePage(joined({ yearsExperience: 1 })) },
+  profile: {
+    label: 'My profile',
+    render: (lang = 'en') => (
+      <Profile
+        profile={{ ...ELECTRICIAN, language: lang }}
+        preview={{ application: joined({ language: lang }, { nic: { ...added, review: accepted }, 'gn-certificate': { ...added, review: { decision: 'again', reason: 'not-signed', at: ago(2) } } }), result: sampleResult([]), final: { missing: ['documents'], slots: [], final: null }, clips: SAMPLE_CLIPS }}
+      />
+    ),
+  },
+  'profile-failed': { label: 'My profile, server not reached', render: (lang = 'en') => <Profile profile={{ ...ELECTRICIAN, name: 'Sunil Perera', yearsExperience: 12, language: lang }} preview={{ error: new Error('Could not reach the server. Check your connection and try again.'), clips: SAMPLE_CLIPS }} /> },
   letter: { label: 'Grama Niladhari request letter', render: () => <Letter profile={ELECTRICIAN} preview={{ application: joined() }} /> },
   test: { label: 'Knowledge test (sample answers, real camera)', render: () => <KnowledgeTest profile={ELECTRICIAN} client={SAMPLE_CLIENT} preview={{}} /> },
   'test-result': { label: 'Knowledge test result', render: () => <KnowledgeTest profile={ELECTRICIAN} preview={{ result: sampleResult([{ type: 'left-app', seconds: 6, at: '' }]) }} /> },

@@ -37,4 +37,4 @@ npm workspaces monorepo. Read README.md → Architecture first.
 
 ## Agent skills
 
-Vetted skills for this stack live in `.agents/skills/` (Firebase AI Logic, Auth, Firestore, rules, Hosting, Supabase, React, Vite, Vitest, UI design, Playwright testing, promptfoo evals). Sources, pinned commits and project overrides are in `.agents/skills/README.md`. Where a skill conflicts with this file, this file wins.
+Vetted skills for this stack live in `.agents/skills/` (Firebase AI Logic, Auth, Firestore, rules, Hosting, Supabase, React, Vite, Vitest, web design guidelines). Sources, pinned commits and project overrides are in `.agents/skills/README.md`. Where a skill conflicts with this file, this file wins.

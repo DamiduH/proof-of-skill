@@ -74,7 +74,7 @@ function Routed() {
   // When their account could not be read, they are not asked to start over.
   const withConsent = (page) => {
     if (loaded.failed) return <LoadFailed lang={early} onRetry={() => window.location.reload()} onLeave={signOut} leaveLabel={workText(early).home.signOut} leaveIcon="logout" />
-    return loaded.agreed ? page : <Consent language={profile?.language || early} onAgreed={agree} />
+    return loaded.agreed ? page : <Consent language={profile?.language || early} hasData={Boolean(profile)} onAgreed={agree} />
   }
   const forWorker = (page) => (profile || loaded.failed ? withConsent(page) : <Navigate to="/setup" replace />)
   setActiveTrade(profile?.trade)

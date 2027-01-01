@@ -315,6 +315,7 @@ const SCREENS = {
   consent: { label: 'Consent (after sign-in)', render: () => <Consent language="en" preview /> },
   'consent-si': { label: 'Consent in Sinhala', render: () => <Consent language="si" preview /> },
   'consent-ta': { label: 'Consent in Tamil', render: () => <Consent language="ta" preview /> },
+  'consent-again': { label: 'Consent asked again (has data)', render: () => <Consent language="en" hasData preview /> },
   delete: { label: 'Delete my data', render: () => <DeleteData preview="ask" /> },
   'delete-confirm': { label: 'Delete my data: last question', render: () => <DeleteData preview="confirm" /> },
   'delete-done': { label: 'Delete my data: done', render: () => <DeleteData preview="done" /> },

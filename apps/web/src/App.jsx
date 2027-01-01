@@ -20,6 +20,7 @@ const OfficerApplication = lazy(() => import('./pages/OfficerApplication'))
 const Final = lazy(() => import('./pages/Final'))
 const Finals = lazy(() => import('./pages/Finals'))
 const FinalMarking = lazy(() => import('./pages/FinalMarking'))
+const AccessLog = lazy(() => import('./pages/AccessLog'))
 const Tests = lazy(() => import('./pages/Tests'))
 const TestCheck = lazy(() => import('./pages/TestCheck'))
 const Privacy = lazy(() => import('./pages/Privacy'))
@@ -94,6 +95,7 @@ function Routed() {
         <Route path="/finals/:id" element={<FinalMarking />} />
         <Route path="/tests" element={<Tests />} />
         <Route path="/tests/:uid" element={<TestCheck />} />
+        <Route path="/access-log" element={<AccessLog />} />
         <Route path="/officer" element={<Officer />} />
         <Route path="/officer/:uid" element={<OfficerApplication />} />
         <Route path="/export/:uid" element={<Export />} />

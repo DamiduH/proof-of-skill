@@ -36,6 +36,7 @@ import {
 } from '@pos/shared'
 import type { AppEnv } from '../app.ts'
 import { requireConsent } from '../lib/consent.ts'
+import { openFile } from '../lib/access-log.ts'
 import { ApiFailure, readBody } from '../lib/errors.ts'
 import { reviewedTasks } from '../lib/reviewed-tasks.ts'
 import type { Application, FinalAssessment, KnowledgeAttempt } from '../ports-rpl.ts'
@@ -234,12 +235,12 @@ finalsRoutes.post('/:id/join', async (c) => {
 })
 
 finalsRoutes.get('/:id/face', async (c) => {
-  const { rpl, privateFiles, config } = c.get('deps')
+  const { rpl } = c.get('deps')
   const f = found(await rpl.getFinal(c.req.param('id')))
   if (!f.assessors.includes(c.get('user').uid)) throw new ApiFailure(403, 'join_final_first', 'Join this final assessment first.')
   const face = f.result ? undefined : (await rpl.getApplication(f.uid))?.face
   if (!face) throw new ApiFailure(404, 'no_file', 'There is no face photo to show.')
-  return c.json<PlaybackResponse>({ url: await privateFiles.createViewUrl(face.path, config.playbackTtlSeconds), expiresInSec: config.playbackTtlSeconds })
+  return c.json<PlaybackResponse>(await openFile(c.get('deps'), c.get('user'), 'assessor', { uid: f.uid, item: 'face', ref: f.id, bucket: 'private', path: face.path }))
 })
 
 finalsRoutes.post('/:id/sheet', async (c) => {

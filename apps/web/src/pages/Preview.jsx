@@ -8,6 +8,7 @@ import Record from './Record'
 import Export from './Export'
 import KnowledgeTest from './KnowledgeTest'
 import Letter from './Letter'
+import AccessLog from './AccessLog'
 import Officer from './Officer'
 import OfficerApplication from './OfficerApplication'
 import Tests from './Tests'
@@ -223,6 +224,8 @@ const officerSample = {
     return officerSample.get(uid)
   },
 }
+const opened = (hours, role, uid, item, ref) => ({ uid, item, ref, role, by: role, byEmail: `${role}@example.com`, at: ago(hours), lastAt: ago(hours) })
+const accessSample = [opened(1, 'officer', 'sunil7', 'document', 'nic'), opened(1.1, 'officer', 'sunil7', 'details', 'application'), opened(5, 'assessor', 'saman4', 'clip', 'c1'), opened(6, 'assessor', 'saman4', 'answer', 't1/2'), opened(26, 'assessor', 'saman4', 'face', 'f1'), opened(28, 'officer', 'saman4', 'test-video', 't1')]
 const officerPage = (uid) => () => <OfficerApplication client={officerSample} preview={{ uid, back: '/preview/officer' }} />
 
 // The assessor's side of the same tests. What they send shows up on the officer's page until the page reloads.
@@ -314,6 +317,7 @@ const SCREENS = {
   'test-result': { label: 'Knowledge test result', render: () => <KnowledgeTest profile={ELECTRICIAN} preview={{ result: sampleResult([{ type: 'left-app', seconds: 6, at: '' }]) }} /> },
   'test-again': { label: 'Knowledge test, sent back by the officer', render: () => <KnowledgeTest profile={ELECTRICIAN} client={SAMPLE_CLIENT} preview={{ sentBack: testAgain }} /> },
   'route-again': { label: 'Your route: one accepted, one sent back', render: routePage(joined({}, { nic: { ...added, review: accepted }, 'gn-certificate': { ...added, review: { decision: 'again', reason: 'not-signed', at: ago(2) } } })) },
+  'access-log': { label: 'Admin: who opened workers’ files', render: () => <AccessLog load={async () => accessSample} /> },
   officer: { label: 'TVEC officer desk (3 workers, PC)', render: () => <Officer client={officerSample} preview={{ linkFor: (uid) => `/preview/officer-${uid}` }} /> },
   'officer-sunil': { label: 'TVEC officer: check Sunil', render: officerPage('sunil') },
   'officer-kavitha': { label: 'TVEC officer: Kavitha (letter sent back, no test)', render: officerPage('kavitha') },

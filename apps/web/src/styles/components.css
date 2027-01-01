@@ -1235,6 +1235,7 @@ button.stamp:active:not(:disabled), button.timestamp:active:not(:disabled) { tra
 .as-table td { padding: var(--space-3) var(--space-4); border-top: 1px solid var(--border); white-space: nowrap; }
 .as-table .num { text-align: right; font-variant-numeric: tabular-nums; }
 .as-table th:first-child, .as-table td:first-child { padding-left: var(--space-5); }
+.as-table.log-table tbody tr { cursor: default; }
 .as-table tbody tr { cursor: pointer; transition: background-color var(--dur-fast) ease; }
 @media (hover: hover) and (pointer: fine) { .as-table tbody tr:hover { background: var(--brand-soft); } .as-table tbody tr:hover .as-chev { color: var(--brand); transform: translateX(2px); } }
 .as-chev { width: 1%; color: var(--gray-300); transition: transform var(--dur-fast) var(--ease-out), color var(--dur-fast) ease; }
@@ -1347,7 +1348,7 @@ button.stamp:active:not(:disabled), button.timestamp:active:not(:disabled) { tra
   .as-review { grid-template-columns: minmax(0, 1fr); padding-inline: var(--space-4); }
   .as-left, .as-panel-body { overflow: visible; }
   .fa-units .segmented > button { min-height: 44px; white-space: normal; }
-  .as-table th:nth-child(3), .as-table td:nth-child(3), .as-table th:nth-child(4), .as-table td:nth-child(4), .as-table th:nth-child(9), .as-table td:nth-child(9) { display: none; }
+  .as-table:not(.log-table) th:nth-child(3), .as-table:not(.log-table) td:nth-child(3), .as-table:not(.log-table) th:nth-child(4), .as-table:not(.log-table) td:nth-child(4), .as-table th:nth-child(9), .as-table td:nth-child(9) { display: none; }
 }
 /* Phones: the status goes under the clip's name, so the name keeps the width. */
 @media (max-width: 559px) {

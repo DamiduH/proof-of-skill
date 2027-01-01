@@ -26,6 +26,7 @@ npm workspaces monorepo. Read README.md → Architecture first.
 - One name for each thing: "film again" (never re-take), "approved" (documents are "accepted"), "worker", "NVQ Level 4". Keep "RPL" in English letters in every language.
 - Final assessment: two assessors mark separately and the API hides each sheet until both are sent. They see only the face an officer cropped from the NIC, never the card, number, birth date or address. The certificate stays marked "Sample", with no TVEC logo.
 - NVQ level and document rules live in `packages/shared/src/route.ts` with the TVEC circular each one comes from.
+- A link to a worker's clip, photo or recording is made only with `openFile()` in `apps/api/src/lib/access-log.ts`, which first records who opened it. No record, no link. A test fails if a route makes a link by itself.
 - New API routes get a test in `apps/api/test` using the fakes in `test/fakes.ts`.
 - Never weaken integrity: candidates film in the app only (no upload on the Record screen; the API and Firestore rules refuse one), demo uploads by assessors or admins always "Uploaded: not verified", hash wording "unchanged since recorded in the app", coarse location only, `serverVerified`/`serverChecks` written by the API only (Firestore rules enforce it).
 - The consent text (`packages/shared/src/consent.ts`) must match what the app does. Collect, share or keep something new: update all three languages and `CONSENT_VERSION`.

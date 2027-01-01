@@ -1,7 +1,7 @@
 // What the routes need from the outside world. src/services/ implements these with
 // Firebase Admin, Supabase and Gemini; the tests pass in-memory fakes (test/fakes.ts).
 import type { PrivateFiles, RplStore, TestMarker } from './ports-rpl.ts'
-import type { Analysis, Criterion, GpsArea, Lang, ServerChecks } from '@pos/shared'
+import type { AccessLogEntry, Analysis, Criterion, GpsArea, Lang, ServerChecks } from '@pos/shared'
 
 export interface AuthUser {
   uid: string
@@ -152,6 +152,15 @@ export interface GeminiService {
   speak(text: string): Promise<{ audio: Uint8Array; mimeType: string } | null>
 }
 
+/** accessLog/{id}: an assessor or officer opened something of a worker's. */
+export interface AccessLog {
+  /** Writes a new record, or only moves `lastAt` when this id is there already. */
+  record(id: string, entry: Omit<AccessLogEntry, 'lastAt'>): Promise<void>
+  /** Newest first. */
+  latest(limit: number): Promise<AccessLogEntry[]>
+  removeFor(uid: string): Promise<void>
+}
+
 export interface Deps {
   auth: AuthService
   store: Store
@@ -159,6 +168,7 @@ export interface Deps {
   gemini: GeminiService & TestMarker
   rpl: RplStore
   privateFiles: PrivateFiles
+  accessLog: AccessLog
   now: () => Date
   newId: () => string
   config: {

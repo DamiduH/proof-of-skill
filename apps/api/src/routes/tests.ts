@@ -9,6 +9,7 @@ import { z } from 'zod'
 import type { AssessorTest, AssessorTestItem, PlaybackResponse } from '@pos/shared'
 import { findQuestion } from '@pos/shared/knowledge'
 import type { AppEnv } from '../app.ts'
+import { openFile } from '../lib/access-log.ts'
 import { ApiFailure, readBody } from '../lib/errors.ts'
 import { checkedAnswers, hasAudio, totals } from '../lib/test-marks.ts'
 import type { Application, KnowledgeAttempt } from '../ports-rpl.ts'
@@ -46,11 +47,12 @@ testRoutes.get('/:uid', async (c) => {
 })
 
 testRoutes.get('/:uid/:attemptId/answers/:n', async (c) => {
-  const { privateFiles, config } = c.get('deps')
-  const { test } = await find(c.get('deps'), c.req.param('uid'), c.req.param('attemptId'))
+  const { application, test } = await find(c.get('deps'), c.req.param('uid'), c.req.param('attemptId'))
   const n = Number(c.req.param('n'))
   if (!hasAudio(test, n)) throw new ApiFailure(404, 'no_file', 'There is no file to show.')
-  return c.json<PlaybackResponse>({ url: await privateFiles.createViewUrl(test.answers[n]!.audioPath!, config.playbackTtlSeconds), expiresInSec: config.playbackTtlSeconds })
+  return c.json<PlaybackResponse>(
+    await openFile(c.get('deps'), c.get('user'), 'assessor', { uid: application.uid, item: 'answer', ref: `${test.id}/${n + 1}`, bucket: 'private', path: test.answers[n]!.audioPath! }),
+  )
 })
 
 testRoutes.post('/:uid/:attemptId/check', async (c) => {

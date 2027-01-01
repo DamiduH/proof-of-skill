@@ -1,6 +1,6 @@
 // In-memory stand-ins for Firebase, Supabase and Gemini, so route tests run offline.
 import { createHash } from 'node:crypto'
-import { normaliseAnalysis, sampleAnalysis } from '@pos/shared'
+import { normaliseAnalysis, sampleAnalysis, type AccessLogEntry } from '@pos/shared'
 import { createApp } from '../src/app.ts'
 import type { Application, FinalAssessment, KnowledgeAttempt } from '../src/ports-rpl.ts'
 import type { AuthUser, ClipRecord, Deps, ReviewedClip, SavedClip, Take } from '../src/ports.ts'
@@ -41,6 +41,7 @@ export function setup(overrides: Partial<Deps['config']> = {}) {
   }
   const attempts = new Map<string, KnowledgeAttempt>()
   const finals = new Map<string, FinalAssessment>()
+  const accessLog = new Map<string, AccessLogEntry>()
   // Tests set these to control what Gemini "hears" and how it marks.
   const voice = { transcript: 'switch off the main switch first', mark: null as null | (() => unknown) }
 
@@ -237,6 +238,17 @@ export function setup(overrides: Partial<Deps['config']> = {}) {
       },
       ...files,
     },
+    accessLog: {
+      async record(id, entry) {
+        accessLog.set(id, { ...(accessLog.get(id) ?? entry), lastAt: entry.at })
+      },
+      async latest(limit) {
+        return structuredClone([...accessLog.values()].sort((a, b) => b.at.localeCompare(a.at)).slice(0, limit))
+      },
+      async removeFor(uid) {
+        for (const [id, r] of accessLog) if (r.uid === uid) accessLog.delete(id)
+      },
+    },
     now: () => clock,
     newId: () => `id-${++ids}`,
     config: {
@@ -281,6 +293,7 @@ export function setup(overrides: Partial<Deps['config']> = {}) {
     applications,
     attempts,
     finals,
+    accessLog,
     voice,
     advance(seconds: number) {
       clock = new Date(clock.getTime() + seconds * 1000)

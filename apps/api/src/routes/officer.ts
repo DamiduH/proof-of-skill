@@ -9,7 +9,7 @@
 //   GET  /v1/officer/applications/:uid/test/:attemptId/recording      short-lived URL for the camera recording
 //   GET  /v1/officer/applications/:uid/test/:attemptId/answers/:n     short-lived URL for a spoken answer
 //   POST /v1/officer/applications/:uid/test/:attemptId/decision       approve it once an assessor has checked it, or ask for the test again
-import { Hono } from 'hono'
+import { Hono, type Context } from 'hono'
 import { z } from 'zod'
 import {
   DOCUMENT_REASONS,
@@ -18,6 +18,7 @@ import {
   OPTIONAL_DOCUMENTS,
   reasonsFor,
   TEST_REASONS,
+  type AccessItem,
   type DocumentReason,
   type DocumentType,
   type OfficerApplication,
@@ -27,6 +28,7 @@ import {
   type TestReason,
 } from '@pos/shared'
 import type { AppEnv } from '../app.ts'
+import { openFile, recordAccess } from '../lib/access-log.ts'
 import { ApiFailure, readBody } from '../lib/errors.ts'
 import { checkedAnswers, hasAudio, totals } from '../lib/test-marks.ts'
 import type { Application, KnowledgeAttempt } from '../ports-rpl.ts'
@@ -77,12 +79,14 @@ officerRoutes.get('/applications', async (c) => {
 
 officerRoutes.get('/applications/:uid', async (c) => {
   const a = await find(c.get('deps'), c.req.param('uid'))
+  await recordAccess(c.get('deps'), c.get('user'), 'officer', { uid: a.uid, item: 'details', ref: 'application' })
   return c.json<OfficerApplication>(view(a, await countedTest(c.get('deps'), a.uid, a.trade)))
 })
 
 officerRoutes.get('/applications/:uid/documents/:type/view', async (c) => {
   const a = await find(c.get('deps'), c.req.param('uid'))
-  return c.json(await viewUrl(c.get('deps'), a.documents[documentType(c.req.param('type'))]?.path))
+  const type = documentType(c.req.param('type'))
+  return c.json(await viewUrl(c, { uid: a.uid, item: 'document', ref: type }, a.documents[type]?.path))
 })
 
 officerRoutes.post('/applications/:uid/documents/:type/decision', async (c) => {
@@ -145,14 +149,14 @@ officerRoutes.post('/applications/:uid/face/confirm', async (c) => {
 })
 
 officerRoutes.get('/applications/:uid/test/:attemptId/recording', async (c) => {
-  const { test } = await findTest(c.get('deps'), c.req.param('uid'), c.req.param('attemptId'))
-  return c.json(await viewUrl(c.get('deps'), test.recordingPath))
+  const { application, test } = await findTest(c.get('deps'), c.req.param('uid'), c.req.param('attemptId'))
+  return c.json(await viewUrl(c, { uid: application.uid, item: 'test-video', ref: test.id }, test.recordingPath))
 })
 
 officerRoutes.get('/applications/:uid/test/:attemptId/answers/:n', async (c) => {
-  const { test } = await findTest(c.get('deps'), c.req.param('uid'), c.req.param('attemptId'))
+  const { application, test } = await findTest(c.get('deps'), c.req.param('uid'), c.req.param('attemptId'))
   const n = Number(c.req.param('n'))
-  return c.json(await viewUrl(c.get('deps'), hasAudio(test, n) ? test.answers[n]!.audioPath : null))
+  return c.json(await viewUrl(c, { uid: application.uid, item: 'answer', ref: `${test.id}/${n + 1}` }, hasAudio(test, n) ? test.answers[n]!.audioPath : null))
 })
 
 officerRoutes.post('/applications/:uid/test/:attemptId/decision', async (c) => {
@@ -199,9 +203,9 @@ function documentType(value: string): DocumentType {
   return type
 }
 
-async function viewUrl({ privateFiles, config }: Deps, path: string | null | undefined): Promise<PlaybackResponse> {
+async function viewUrl(c: Context<AppEnv>, opened: { uid: string; item: AccessItem; ref: string }, path: string | null | undefined): Promise<PlaybackResponse> {
   if (!path) throw new ApiFailure(404, 'no_file', 'There is no file to show.')
-  return { url: await privateFiles.createViewUrl(path, config.playbackTtlSeconds), expiresInSec: config.playbackTtlSeconds }
+  return openFile(c.get('deps'), c.get('user'), 'officer', { ...opened, bucket: 'private', path })
 }
 
 const view = (a: Application, test: KnowledgeAttempt | null): OfficerApplication => ({

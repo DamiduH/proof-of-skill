@@ -15,6 +15,7 @@ import {
   type TranslateResponse,
 } from '@pos/shared'
 import type { AppEnv } from '../app.ts'
+import { openFile } from '../lib/access-log.ts'
 import { ApiFailure, readBody } from '../lib/errors.ts'
 
 const RetakeMessage = z.object({
@@ -31,13 +32,14 @@ const Translate = z.object({
 export const clipRoutes = new Hono<AppEnv>()
 
 clipRoutes.get('/clips/:clipDocId/playback', async (c) => {
-  const { store, storage, config } = c.get('deps')
+  const { store } = c.get('deps')
   const user = c.get('user')
   const clip = await store.getClip(c.req.param('clipDocId'))
   if (!clip || (clip.uid !== user.uid && !user.assessor)) throw new ApiFailure(404, 'clip_not_found', 'No such clip.')
   if (!clip.storagePath) throw new ApiFailure(404, 'no_video', 'This clip has no stored video.')
-  const url = await storage.createPlaybackUrl(clip.storagePath, config.playbackTtlSeconds)
-  return c.json<PlaybackResponse>({ url, expiresInSec: config.playbackTtlSeconds })
+  return c.json<PlaybackResponse>(
+    await openFile(c.get('deps'), user, 'assessor', { uid: clip.uid, item: 'clip', ref: c.req.param('clipDocId'), bucket: 'clips', path: clip.storagePath }),
+  )
 })
 
 clipRoutes.post('/retake-message', async (c) => {

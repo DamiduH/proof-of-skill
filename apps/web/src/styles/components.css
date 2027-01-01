@@ -921,6 +921,8 @@ a.row-item:active, button.row-item:active { transform: scale(0.985); background:
 .tabbar > [aria-current="page"], .tabbar > .active { color: var(--text); }
 .tabbar > [aria-current="page"] svg, .tabbar > .active svg { background: var(--surface-pressed); }
 .tabbar > a:active, .tabbar > button:active { transform: scale(0.96); }
+.tabbar.home-nav > a { flex: 1 1 auto; white-space: nowrap; } /* four tabs: a long Tamil word takes the room a short one leaves */
+@media (max-width: 379px) { .tabbar.home-nav:lang(ta) > a { font-size: 0.6875rem; } .tabbar.home-nav > a svg { width: 48px; padding-inline: 12px; } }
 .tabbar.static { position: static; border: 0; border-radius: var(--radius-lg); }
 
 /* ── Record: brief, checking and result (worker, phone-first) ── */
@@ -953,6 +955,17 @@ a.row-item:active, button.row-item:active { transform: scale(0.985); background:
 .contact-card .banner { margin-top: var(--space-4); }
 .policy > .cta { margin-top: var(--space-8); }
 .policy > .link { justify-content: center; width: 100%; min-height: 48px; margin-top: var(--space-2); }
+
+/* My profile (/profile): what the worker told us, as label over value. */
+.profile-head { display: flex; align-items: center; gap: var(--space-4); margin-top: var(--space-6); }
+.profile-head > div { min-width: 0; overflow-wrap: anywhere; }
+.profile-head .avatar { width: 56px; height: 56px; background: var(--brand-soft); color: var(--brand-strong); }
+.facts { margin: 0; padding: 0 var(--space-4); border-radius: var(--radius-lg); background: var(--surface); }
+.facts > div { padding: var(--space-3) 0; }
+.facts > div + div { border-top: 1px solid var(--border); }
+.facts dt { font-size: var(--text-sm); color: var(--text-muted); }
+.facts dd { margin: 2px 0 0; font-weight: var(--weight-bold); overflow-wrap: anywhere; }
+.profile-wait { display: flex; align-items: center; gap: var(--space-3); color: var(--text-muted); }
 
 /* Consent, before the first film: Record's brief layout, with a language switch and what "I agree" means. */
 .consent > .segmented { margin-top: var(--space-6); }
@@ -1470,7 +1483,7 @@ button.stamp:active:not(:disabled), button.timestamp:active:not(:disabled) { tra
   .home-side .home-send { max-width: 420px; }
 
   .tabbar.home-nav {
-    position: absolute; top: var(--space-6); bottom: auto; left: 50%; right: auto; transform: translateX(-50%);
+    position: absolute; top: var(--space-6); bottom: auto; left: 50%; right: auto; transform: translateX(-50%); width: max-content;
     gap: var(--space-1); padding: var(--space-1);
     border: 1px solid var(--border); border-radius: var(--radius-pill);
     background: var(--surface-raised); box-shadow: var(--shadow-xs); backdrop-filter: none; -webkit-backdrop-filter: none;

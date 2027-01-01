@@ -55,7 +55,8 @@ export default function Setup({ profile = null, language: agreedIn, onSaved, pre
   // After a reload nothing typed is left, so a new worker starts at step 1 again.
   const asked = location.state?.step || preview?.step || 1
   const step = preview || (years.trim() && workType) ? asked : 1
-  const goToStep = (n) => nav(location.pathname, { state: { step: n } })
+  const from = location.state?.from // the profile page, when the worker came from there
+  const goToStep = (n) => nav(location.pathname, { state: { step: n, from } })
   const checklist = checklistFor(trade)
   const x = rplText(language) // follows the language buttons straight away
   const [saving, setSaving] = useState(false)
@@ -91,7 +92,7 @@ export default function Setup({ profile = null, language: agreedIn, onSaved, pre
 
   if (loading) return <LoadingScreen />
   // An empty form here would overwrite what the worker saved before.
-  if (notLoaded) return <LoadFailed lang={language} onRetry={load} onLeave={() => nav('/')} />
+  if (notLoaded) return <LoadFailed lang={language} onRetry={load} onLeave={() => nav(from || '/')} />
 
   const yearsNum = Number(years) || 0
   const badYears = bad === 'years' || bad === 'yearsRange'
@@ -159,7 +160,7 @@ export default function Setup({ profile = null, language: agreedIn, onSaved, pre
         yearsExperience: yearsNum,
       })
       onSaved?.(saved)
-      nav(askDetails ? '/route' : '/', { replace: true })
+      nav(from || (askDetails ? '/route' : '/'), { replace: true })
     } catch (err) {
       setError(err)
       setSaving(false)
@@ -173,7 +174,7 @@ export default function Setup({ profile = null, language: agreedIn, onSaved, pre
       else goToStep(1)
       return
     }
-    if (profile) return nav('/')
+    if (profile) return nav(from || '/')
     // Back to Sign in: nothing is saved yet, so signing out is the way back
     // (e.g. the worker picked the wrong Google account).
     nav('/', { replace: true })

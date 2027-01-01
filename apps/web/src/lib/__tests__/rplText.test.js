@@ -27,6 +27,13 @@ describe('RPL text', () => {
   })
 })
 
+test('a birth date reads the same in every time zone', async () => {
+  const { dateOnly } = await import('../rpl')
+  expect(dateOnly('1985-03-01', 'en')).toBe('1 March 1985')
+  expect(dateOnly('1985-03-01', 'si')).toBe('1985 මාර්තු 1')
+  expect(dateOnly('1985-03-01', 'ta')).toBe('1985 மார்ச் 1')
+})
+
 test('final times use Sri Lanka days in every language', async () => {
   const { slotDay } = await import('../rpl')
   const lateUtc = '2026-12-31T19:00:00.000Z' // already Friday 1 January in Colombo

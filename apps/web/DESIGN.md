@@ -136,7 +136,10 @@ Every screen now uses the system; `legacy.css` is gone. What each one is built f
   agrees before reaching the end. The words are in `packages/shared/src/consent.ts`; keep them true, and change
   `CONSENT_VERSION` with them.
 - **Privacy policy** (`Privacy.jsx`, `/privacy`) and **Delete my data** (`DeleteData.jsx`, `/delete-my-data`). `.policy`: headings and
-  short bullets, then `.contact-card`. Deleting asks twice, with `.btn.danger`, and works without the consent.
+  short bullets, then `.contact-card`. On desktop the left column lists the sections (`.policy-nav`). Deleting asks twice, with `.btn.danger`, and works without the consent.
+- **Reading pages on desktop** (`.side-page`). From 1024px the page's `<header>` stays in view on the left and the rest
+  scrolls on the right: privacy policy, delete my data, your route, the final, the knowledge test's first and last
+  screens, the letter and the certificate. Short messages (`.rec-notice`) sit in the middle with the button under the text.
 - **Home** (`Home.jsx`, `Journey.jsx`, `CoverageMeter.jsx`). `.journey` at the top shows the five RPL steps and the next thing to do. `.hero` with the trade, an Assessor button for assessors,
   sign out and a `.ring`; `.sheet-over` with re-take `.banner.warning`s first, then the next-clip
   `.action-tile`, then units as expandable rows with a `.meter`, then clips and "Send to assessor". The

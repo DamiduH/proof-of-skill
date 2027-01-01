@@ -20,7 +20,7 @@ function TestResultView({ result, lang }) {
   const x = rplText(lang)
   return (
     <main className="wash" lang={lang}>
-      <div className="page kt-page cascade">
+      <div className="page side-page kt-page cascade">
         <div className="topnav">
           <span className={`pill ${result.review ? 'pill-approved' : 'pill-pending'}`}>{result.review ? x.test.approved : x.test.waiting}</span>
           <Link className="icon-btn" to="/" aria-label={x.close} style={{ marginLeft: 'auto' }}><Icon name="close" /></Link>
@@ -330,7 +330,7 @@ export default function KnowledgeTest({ profile, client = testClient, preview = 
 
   return (
     <main className="wash" lang={lang}>
-      <div className="page kt-page">
+      <div className={`page kt-page ${phase === 'intro' ? 'side-page' : ''}`}>
         <div className="topnav">
           {testing ? (
             <button type="button" className="icon-btn" onClick={() => setLeaving(true)} aria-label={x.test.leaveLabel}><Icon name="close" /></button>
@@ -372,7 +372,7 @@ export default function KnowledgeTest({ profile, client = testClient, preview = 
         </div>
 
         {phase === 'intro' && (
-          <div className="cascade">
+          <div className="cascade side-body">
             {sentBack && (
               <div className="banner warning">
                 <Icon name="retake" size={20} />

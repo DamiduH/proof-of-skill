@@ -27,6 +27,7 @@ const Privacy = lazy(() => import('./pages/Privacy'))
 const DeleteData = lazy(() => import('./pages/DeleteData'))
 const Certificate = lazy(() => import('./pages/Certificate'))
 const YourRoute = lazy(() => import('./pages/YourRoute'))
+const Profile = lazy(() => import('./pages/Profile'))
 const Letter = lazy(() => import('./pages/Letter'))
 const KnowledgeTest = lazy(() => import('./pages/KnowledgeTest'))
 const Export = lazy(() => import('./pages/Export'))
@@ -86,6 +87,7 @@ function Routed() {
       <Routes>
         <Route path="/setup" element={withConsent(<Setup profile={profile} language={early} onSaved={setProfile} />)} />
         <Route path="/route" element={forWorker(<YourRoute profile={profile} />)} />
+        <Route path="/profile" element={forWorker(<Profile profile={profile} />)} />
         <Route path="/letter" element={forWorker(<Letter profile={profile} />)} />
         <Route path="/test" element={forWorker(<KnowledgeTest profile={profile} />)} />
         <Route path="/assessor" element={<Assessor />} />

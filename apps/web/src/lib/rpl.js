@@ -43,6 +43,14 @@ export function shortDay(ms, lang) {
   return MONTHS[lang] ? `${MONTHS[lang][d.getMonth()]} ${d.getDate()}` : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
 }
 
+/** "1 March 1985" from YYYY-MM-DD. A calendar date, so no time zone moves it. */
+export function dateOnly(ymd, lang) {
+  const [year, month, day] = ymd.split('-').map(Number)
+  return MONTHS[lang]
+    ? `${year} ${MONTHS[lang][month - 1]} ${day}`
+    : new Date(ymd).toLocaleDateString('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' })
+}
+
 export const getApplication = async () => (await api('/application')).application
 export const saveApplication = async (details) => (await post('/application', details)).application
 

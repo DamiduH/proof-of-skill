@@ -109,6 +109,19 @@ const en = {
     detailsFirst: 'Fill in your details first.',
   },
 
+  profile: {
+    title: 'My profile',
+    loading: 'Getting your details… This can take a minute.',
+    documents: 'Your documents',
+    notAdded: 'Not added yet',
+    evidence: 'Your evidence',
+    clips: (n, approved) => `${n} filmed · ${approved} approved`,
+    notTaken: 'Not taken yet',
+    marks: (n, outOf) => `${n} of ${outOf} marks`,
+    notBooked: 'Not booked yet',
+    checkedAgain: 'If you change your details, an officer has to check your documents again.',
+  },
+
   journey: {
     label: 'Your NVQ route',
     steps: ['Join', 'Test', 'Tasks', 'Final', 'Certificate'],
@@ -336,6 +349,19 @@ const si = {
     detailsFirst: 'මුලින්ම ඔබේ විස්තර පුරවන්න.',
   },
 
+  profile: {
+    title: 'මගේ පැතිකඩ',
+    loading: 'ඔබේ විස්තර ලබා ගනිමින්… විනාඩියක් පමණ ගත විය හැක.',
+    documents: 'ඔබේ ලියවිලි',
+    notAdded: 'තවම එක් කර නැහැ',
+    evidence: 'ඔබේ සාක්ෂි',
+    clips: (n, approved) => `රූගත කළා ${n} · අනුමතයි ${approved}`,
+    notTaken: 'තවම පෙනී සිට නැහැ',
+    marks: (n, outOf) => `ලකුණු ${outOf}න් ${n}`,
+    notBooked: 'තවම වේලාවක් වෙන් කර නැහැ',
+    checkedAgain: 'ඔබේ විස්තර වෙනස් කළොත්, නිලධාරියෙකුට ඔබේ ලියවිලි නැවත පරීක්ෂා කිරීමට සිදු වේ.',
+  },
+
   journey: {
     label: 'ඔබේ NVQ මාර්ගය',
     steps: ['එක්වීම', 'පරීක්ෂණය', 'කාර්යයන්', 'අවසානය', 'සහතිකය'],
@@ -561,6 +587,19 @@ const ta = {
     language: 'கடிதத்தின் மொழி',
     print: 'அச்சிடு அல்லது PDF ஆகச் சேமி',
     detailsFirst: 'முதலில் உங்கள் விபரங்களை நிரப்புங்கள்.',
+  },
+
+  profile: {
+    title: 'என் சுயவிபரம்',
+    loading: 'உங்கள் விபரங்களைப் பெறுகிறது… ஒரு நிமிடம் ஆகலாம்.',
+    documents: 'உங்கள் ஆவணங்கள்',
+    notAdded: 'இன்னும் சேர்க்கவில்லை',
+    evidence: 'உங்கள் சான்றுகள்',
+    clips: (n, approved) => `எடுத்தவை ${n} · அங்கீகரிக்கப்பட்டவை ${approved}`,
+    notTaken: 'இன்னும் எழுதவில்லை',
+    marks: (n, outOf) => `${outOf} இல் ${n} புள்ளிகள்`,
+    notBooked: 'இன்னும் பதிவு செய்யவில்லை',
+    checkedAgain: 'உங்கள் விபரங்களை மாற்றினால், ஓர் அதிகாரி உங்கள் ஆவணங்களை மீண்டும் சரிபார்க்க வேண்டும்.',
   },
 
   journey: {

@@ -87,3 +87,10 @@ export function applySilentCheck(a: Analysis, raw: unknown, target: { id: string
     ],
   }
 }
+
+/** The second look could not be done. Nothing is known to be missing, so no gaps are added, but the match isn't confirmed. */
+export const withoutSilentCheck = (a: Analysis, criterionId: string): Analysis => ({
+  ...a,
+  quality: { ...a.quality, issues: [...a.quality.issues, 'The check without sound could not be done, so this result is not confirmed.'] },
+  matches: a.matches.map((m) => (m.criterion_id === criterionId ? { ...m, strength: 'partial' as const } : m)),
+})

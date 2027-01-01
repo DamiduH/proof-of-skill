@@ -20,6 +20,7 @@ import {
   silentCheckRequest,
   translatedNotesSchema,
   translateNotesPrompt,
+  withoutSilentCheck,
 } from '@pos/shared'
 import { markPrompt, markSchema, TEST_THINKING, transcribePrompt, transcriptSchema } from '@pos/shared/knowledge'
 import { withoutSound } from '../lib/video.ts'
@@ -169,11 +170,17 @@ export function geminiService({
       const { json, used } = await generateJson(request)
       let analysis = norm(json)
       if (needsSilentCheck(analysis, criterion.id, PROMPT_VERSION)) {
-        const silent = await withoutSound(bytes)
-        const second = await generateJson(
-          silentCheckRequest({ model, mimeType, base64: Buffer.from(silent).toString('base64'), prompt: silentCheckPrompt(args) }),
-        )
-        analysis = applySilentCheck(analysis, second.json, args.target)
+        try {
+          const silent = await withoutSound(bytes)
+          const second = await generateJson(
+            silentCheckRequest({ model, mimeType, base64: Buffer.from(silent).toString('base64'), prompt: silentCheckPrompt(args) }),
+          )
+          analysis = applySilentCheck(analysis, second.json, args.target)
+        } catch (err) {
+          // Gemini busy or out of free requests. Keep the first look, but not as strong: an assessor decides.
+          console.error('silent check failed, keeping the match as partial', err)
+          analysis = withoutSilentCheck(analysis, criterion.id)
+        }
       }
       return { ...analysis, _prompt: PROMPT_VERSION, _model: used }
     },

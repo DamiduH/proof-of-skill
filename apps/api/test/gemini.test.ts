@@ -85,3 +85,17 @@ test('a match that is already partial costs one request, and a broken reply is a
   assert.equal(strengthOf(await service.analyzeClip(clip)), 'partial')
   assert.equal(calls.length, 2)
 })
+
+test('when the check without sound fails, the first result is kept as partial instead of being lost', async (t) => {
+  const refused = () => Response.json({ error: { code: 400, message: 'no' } }, { status: 400 })
+  const broken = () => Response.json({ candidates: [{ content: { parts: [{ text: '{"timeline": [' }] } }] })
+  t.mock.method(console, 'error', () => {})
+  for (const second of [refused, broken]) {
+    let n = 0
+    const { service } = fakeGemini(t, () => (++n === 1 ? says(firstLook) : second()))
+    const a = await service.analyzeClip(clip)
+    assert.equal(strengthOf(a), 'partial')
+    assert.deepEqual(a.gaps, [])
+    assert.match(a.quality.issues.at(-1)!, /without sound/)
+  }
+})

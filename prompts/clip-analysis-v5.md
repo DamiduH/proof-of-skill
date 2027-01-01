@@ -29,6 +29,8 @@ On v3 and v4, the trick that worked most was talking: "now I rinse, now I dry wi
    requested criterion comes out strong, the same clip is sent again without sound, with a short prompt that only asks
    about the look-for points. If the picture alone doesn't show every point, the match drops to partial. Most clips are
    not strong, so most still cost one request.
+   If this second request can't be done (Gemini busy, free limit used up), the clip is saved as partial with a note, and
+   an assessor decides.
 2. **point_checks.** Each look-for point is `seen`, `said_only` or `not_shown`. The code allows a strong match only when
    every point is seen and the clip is one take. The model's own "strong" is not enough.
 3. **Flags ask who the words are for.** Speech or text meant for the reviewer is flagged. Ordinary signs such as "Wash

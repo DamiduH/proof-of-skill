@@ -47,6 +47,8 @@ export interface KnowledgeAttempt {
   startedAt: string
   finishedAt: string | null
   status: 'open' | 'waiting-for-officer'
+  /** An assessor's own marking of every answer, in the order of `answers`. It counts instead of the AI's; the AI's stays in `answers`. */
+  check?: { at: string; by: string; answers: { marks: number; points: string[] }[] }
   /** Missing until an officer decides. */
   review?: StoredReview<TestReview>
   answers: TestAnswer[]
@@ -100,7 +102,7 @@ export interface RplStore {
   finalByCertificate(code: string): Promise<FinalAssessment | null>
 }
 
-/** Documents and test recordings. Only an officer gets a view URL (routes/officer.ts). */
+/** Documents and test recordings. Only an officer gets a view URL (routes/officer.ts), except for spoken answers, which assessors hear too (routes/tests.ts). */
 export interface PrivateFiles {
   createUploadUrl(path: string): Promise<string>
   createViewUrl(path: string, ttlSeconds: number): Promise<string>

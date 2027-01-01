@@ -94,6 +94,7 @@ export default function Assessor({ preview = null }) {
         <img className="brand-logo" src="/logo.png" alt="bluetick" width={109} height={24} />
         <span className="as-crumb">{x.desk.title}</span>
         <DeskLanguageSwitch lang={lang} onChange={chooseLang} />
+        {(preview || apiEnabled) && <Link className="btn secondary sm" to={preview ? '/preview/tests' : '/tests'}><Icon name="mic" size={16} />{x.tests.title}</Link>}
         {(preview || apiEnabled) && <Link className="btn secondary sm" to={preview ? '/preview/finals' : '/finals'}><Icon name="users" size={16} />{x.desk.finals}</Link>}
         <Link className="btn secondary sm" to="/"><Icon name="home" size={16} />{x.desk.workerHome}</Link>
       </header>

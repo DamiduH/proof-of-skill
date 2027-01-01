@@ -10,6 +10,8 @@ import KnowledgeTest from './KnowledgeTest'
 import Letter from './Letter'
 import Officer from './Officer'
 import OfficerApplication from './OfficerApplication'
+import Tests from './Tests'
+import TestCheck from './TestCheck'
 import SignIn from './SignIn'
 import YourRoute from './YourRoute'
 import Final from './Final'
@@ -177,23 +179,24 @@ const SAMPLE_CLIENT = sampleClient()
 // TVEC officer: three invented workers. Decisions change this copy until the page reloads.
 const sampleDoc = (title, lines) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" font-family="sans-serif"><rect width="800" height="520" fill="#fff"/><text x="50" y="90" font-size="36" font-weight="700">${title}</text>${lines.map((x, i) => `<text x="50" y="${170 + i * 54}" font-size="27">${x}</text>`).join('')}<text x="50" y="480" font-size="24" fill="#888">SAMPLE, not a real document</text></svg>`)}`
 const ago = (h) => new Date(Date.now() - h * 3600000).toISOString()
-const officerTest = (review = null) => ({
+const officerTest = (review = null, checkedAt = null) => ({
+  checkedAt,
   attemptId: 'sample', startedAt: ago(5), finishedAt: ago(4.8), spokenCode: '4821', hasRecording: true, marks: 3, outOf: 5, review,
   flags: [{ type: 'left-app', seconds: 6, at: ago(4.9) }],
   answers: [
-    { question: SAMPLE_QA[0][0], questionEn: 'What do you do first if you find a person still touching a live conductor?', transcript: SAMPLE_QA[0][1], marks: 2, outOf: 3, hasAudio: true, points: [...SAMPLE_QA[0][3].map((point) => ({ point, quote: SAMPLE_QA[0][1] })), { point: 'Call for help', quote: null }] },
-    { question: SAMPLE_QA[1][0], questionEn: 'Why is a phase failure relay fitted to a three-phase motor?', transcript: SAMPLE_QA[1][1], marks: 1, outOf: 2, hasAudio: true, points: [{ point: SAMPLE_QA[1][3][0], quote: SAMPLE_QA[1][1] }, { point: 'A motor that loses a phase draws too much current', quote: null }] },
+    { question: SAMPLE_QA[0][0], questionEn: 'What do you do first if you find a person still touching a live conductor?', transcript: SAMPLE_QA[0][1], marks: 2, aiMarks: 2, outOf: 3, hasAudio: true, points: [...SAMPLE_QA[0][3].map((point) => ({ point, quote: SAMPLE_QA[0][1], covered: true })), { point: 'Call for help', quote: null, covered: false }] },
+    { question: SAMPLE_QA[1][0], questionEn: 'Why is a phase failure relay fitted to a three-phase motor?', transcript: SAMPLE_QA[1][1], marks: 1, aiMarks: 1, outOf: 2, hasAudio: true, points: [{ point: SAMPLE_QA[1][3][0], quote: SAMPLE_QA[1][1], covered: true }, { point: 'A motor that loses a phase draws too much current', quote: null, covered: false }] },
   ],
 })
 const accepted = { decision: 'accepted', at: ago(20) }
 const OFFICER_DATA = {
   sunil: { application: joined({}, { nic: { uploadedAt: ago(30) }, 'gn-certificate': { uploadedAt: ago(6) } }), test: officerTest() },
   kavitha: { application: joined({ fullName: 'Kavitha Rajan', nic: '907201234V', birthDate: '1990-07-08', language: 'ta', district: 'Jaffna', address: '4 Station Road, Jaffna', workType: 'employee', yearsExperience: 7, startYear: 2019 }, { nic: { uploadedAt: ago(50), review: accepted }, 'employer-letter': { uploadedAt: ago(49), review: { decision: 'again', reason: 'not-signed', at: ago(20) } } }), test: null },
-  saman: { application: joined({ fullName: 'Saman Kumara', trade: 'cook', language: 'en' }, { nic: { uploadedAt: ago(70), review: accepted }, 'gn-certificate': { uploadedAt: ago(70), review: accepted } }), test: officerTest({ decision: 'approved', at: ago(3) }) },
+  saman: { application: joined({ fullName: 'Saman Kumara', trade: 'cook', language: 'en' }, { nic: { uploadedAt: ago(70), review: accepted }, 'gn-certificate': { uploadedAt: ago(70), review: accepted } }), test: officerTest({ decision: 'approved', at: ago(3) }, ago(4)) },
 }
 const officerSample = {
   list: async () => Object.entries(OFFICER_DATA).map(([uid, { application: a, test }]) => ({
-    uid, fullName: a.fullName, trade: a.trade, district: a.district, level: a.route.level, updatedAt: ago(72), test: !test ? 'none' : test.review?.decision || 'waiting',
+    uid, fullName: a.fullName, trade: a.trade, district: a.district, level: a.route.level, updatedAt: ago(72), test: !test ? 'none' : test.review?.decision || (test.checkedAt ? 'waiting' : 'assessor'),
     documentsWaiting: a.route.documents.filter((d) => a.documents[d] && !a.documents[d].review).length,
     documentsMissing: a.route.documents.filter((d) => (d !== 'epf-etf' && !a.documents[d]) || a.documents[d]?.review?.decision === 'again').length,
   })),
@@ -221,6 +224,29 @@ const officerSample = {
   },
 }
 const officerPage = (uid) => () => <OfficerApplication client={officerSample} preview={{ uid, back: '/preview/officer' }} />
+
+// The assessor's side of the same tests. What they send shows up on the officer's page until the page reloads.
+const testFor = (uid) => {
+  const { application: a, test } = OFFICER_DATA[uid]
+  const { flags: _flags, spokenCode: _code, review, ...rest } = test
+  return structuredClone({ ...rest, uid, fullName: a.fullName, trade: a.trade, language: a.language, state: review?.decision || (test.checkedAt ? 'checked' : 'to-check') })
+}
+const testsSample = {
+  list: async () => Object.keys(OFFICER_DATA).filter((uid) => OFFICER_DATA[uid].test).map(testFor),
+  get: async (uid) => testFor(uid),
+  answerLink: async () => { throw new Error('No audio in the preview') },
+  check: async (uid, _id, { answers }) => {
+    await wait(400)
+    const { test } = OFFICER_DATA[uid]
+    test.checkedAt = new Date().toISOString()
+    test.answers.forEach((a, n) => {
+      a.points.forEach((p, i) => { p.covered = answers[n].includes(i) })
+      a.marks = Math.min(answers[n].length, a.outOf)
+    })
+    test.marks = test.answers.reduce((sum, a) => sum + a.marks, 0)
+    return testFor(uid)
+  },
+}
 const testAgain = { decision: 'again', reason: 'interrupted', at: ago(2) }
 
 // Final assessment: Sunil's, at each stage. Booking and marking change this copy until the page reloads.
@@ -301,6 +327,9 @@ const SCREENS = {
   'final-notyet': { label: 'Final assessment: not yet competent', render: finalPage([], finalOf({ canChange: false, result: finalResult([EL_UNITS[3], EL_UNITS[5]]) })) },
   'final-competent': { label: 'Final assessment: competent', render: finalPage([], finalOf({ canChange: false, result: finalResult([]), certificateCode: CODE })) },
   certificate: { label: 'Sample certificate and public check page', render: () => <Certificate preview={{ certificate: CERTIFICATE }} /> },
+  tests: { label: 'Assessor: knowledge tests (PC)', render: () => <Tests client={testsSample} preview={{ back: '/preview/assessor', linkFor: (uid) => `/preview/test-check-${uid}` }} /> },
+  'test-check-sunil': { label: 'Assessor: check a knowledge test', render: () => <TestCheck client={testsSample} preview={{ uid: 'sunil', back: '/preview/tests' }} /> },
+  'test-check-saman': { label: 'Assessor: a test the officer approved', render: () => <TestCheck client={testsSample} preview={{ uid: 'saman', back: '/preview/tests' }} /> },
   finals: { label: 'Assessor: final assessments (PC)', render: finalsPage(FINALS_LIST) },
   'finals-empty': { label: 'Assessor: no finals booked', render: finalsPage([]) },
   'final-join': { label: 'Assessor: join a final', render: markingPage({ seated: false, seatsTaken: 1, state: 'booked' }) },

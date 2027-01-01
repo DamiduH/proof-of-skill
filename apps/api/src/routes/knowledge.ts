@@ -1,5 +1,6 @@
 // The spoken knowledge test. The server picks the questions, keeps the clock and the marking points,
-// and writes the result. An official decides: nothing here says pass or fail.
+// and writes the result. An assessor then checks the AI's marks (routes/tests.ts) and an officer decides:
+// nothing here says pass or fail.
 //   POST /v1/knowledge/attempts                             pick questions, issue the spoken code
 //   POST /v1/knowledge/attempts/:id/questions/:n/open       show question n and start its clock
 //   GET  /v1/knowledge/attempts/:id/questions/:n/audio      the question read aloud (Gemini TTS)
@@ -37,6 +38,7 @@ import type { AppEnv } from '../app.ts'
 import { withoutReviewer } from './application.ts'
 import { requireConsent } from '../lib/consent.ts'
 import { ApiFailure, readBody } from '../lib/errors.ts'
+import { marksOf } from '../lib/test-marks.ts'
 import type { KnowledgeAttempt, TestAnswer } from '../ports-rpl.ts'
 import type { Deps } from '../ports.ts'
 
@@ -348,7 +350,8 @@ const answerResult = (answer: TestAnswer, language: Lang): AnswerResult => ({
 })
 
 function testResult(a: KnowledgeAttempt): TestResult {
-  const answers = a.answers.map((x) => answerResult(x, a.language))
+  // The assessor's marks count once they have checked the answers.
+  const answers = a.answers.map((x, n) => ({ ...answerResult(x, a.language), marks: marksOf(a, n) }))
   return {
     attemptId: a.id,
     review: a.review ? withoutReviewer(a.review) : null,

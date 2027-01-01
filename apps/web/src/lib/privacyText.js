@@ -8,7 +8,7 @@ import { AUTO_DELETE_ON, RETENTION_DAYS } from '@pos/shared/retention'
 import { forEachLanguage, listOf } from './languages'
 
 /** Shown at the top: when these words last changed. */
-export const POLICY_DATE = '2026-12-28'
+export const POLICY_DATE = '2027-01-01'
 
 const autoDelete = AUTO_DELETE_ON
   ? [
@@ -81,7 +81,7 @@ const LINES = {
       id: 'people',
       title: ['Who sees it', 'එය දකින්නේ කවුද', 'யார் பார்ப்பார்கள்'],
       items: listOf([
-        ['Assessors: your name, trade, years of work, clips and results. For the final, also the face photo from your NIC.', 'තක්සේරුකරුවන්: ඔබේ නම, වෘත්තිය, වැඩ කළ වසර, වීඩියෝ සහ ප්‍රතිඵල. අවසාන තක්සේරුවේදී හැඳුනුම්පතෙන් ගත් මුහුණේ ඡායාරූපයත්.', 'மதிப்பீட்டாளர்கள்: உங்கள் பெயர், தொழில், வேலை செய்த ஆண்டுகள், வீடியோக்கள், முடிவுகள். இறுதி மதிப்பீட்டில், அடையாள அட்டையிலிருந்து எடுத்த முகப் படமும்.'],
+        ['Assessors: your name, trade, years of work, clips, test answers (spoken and written) with their marks, and results. For the final, also the face photo from your NIC.', 'තක්සේරුකරුවන්: ඔබේ නම, වෘත්තිය, වැඩ කළ වසර, වීඩියෝ, පරීක්ෂණයේදී කියූ සහ ලිඛිත පිළිතුරු සහ ඒවායේ ලකුණු, සහ ප්‍රතිඵල. අවසාන තක්සේරුවේදී හැඳුනුම්පතෙන් ගත් මුහුණේ ඡායාරූපයත්.', 'மதிப்பீட்டாளர்கள்: உங்கள் பெயர், தொழில், வேலை செய்த ஆண்டுகள், வீடியோக்கள், பரீட்சையில் பேசிய மற்றும் எழுத்து வடிவப் பதில்கள், அவற்றின் புள்ளிகள், முடிவுகள். இறுதி மதிப்பீட்டில், அடையாள அட்டையிலிருந்து எடுத்த முகப் படமும்.'],
         ['Officers: your details, documents, and test with its recordings. In this test version, the bluetick team chooses the assessors and officers. They are not from TVEC.', 'නිලධාරීන්: ඔබේ විස්තර, ලියවිලි, සහ පරීක්ෂණය එහි පටිගත කිරීම් සමඟ. මෙම අත්හදා බැලීමේ සංස්කරණයේදී තක්සේරුකරුවන් සහ නිලධාරීන් තෝරන්නේ bluetick කණ්ඩායමයි. ඔවුන් TVEC ආයතනයෙන් නොවේ.', 'அதிகாரிகள்: உங்கள் விபரங்கள், ஆவணங்கள், பதிவுகளுடன் பரீட்சை. இந்தச் சோதனைப் பதிப்பில் மதிப்பீட்டாளர்களையும் அதிகாரிகளையும் bluetick குழு தெரிவு செய்கிறது. அவர்கள் TVEC-ஐச் சேர்ந்தவர்கள் அல்ல.'],
         ['The few team members who run the system can open what is stored.', 'පද්ධතිය පවත්වාගෙන යන කණ්ඩායමේ කිහිප දෙනෙකුට ගබඩා කර ඇති දේ විවෘත කළ හැකිය.', 'கணினி அமைப்பை நடத்தும் குழு உறுப்பினர்கள் சிலர் சேமிக்கப்பட்டவற்றைத் திறக்கலாம்.'],
         ['Anyone with the link or QR code of your sample certificate: your name, trade, the date and the units you passed.', 'ඔබේ ආදර්ශ සහතිකයේ සබැඳිය හෝ QR කේතය ඇති ඕනෑම කෙනෙකුට: ඔබේ නම, වෘත්තිය, දිනය සහ සමත් වූ ඒකක.', 'உங்கள் மாதிரிச் சான்றிதழின் இணைப்பு அல்லது QR குறியீடு உள்ள எவரும்: உங்கள் பெயர், தொழில், திகதி, நீங்கள் சித்தியடைந்த அலகுகள்.'],

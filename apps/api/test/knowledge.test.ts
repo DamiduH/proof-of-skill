@@ -159,7 +159,7 @@ describe('knowledge test', () => {
     assert.deepEqual(result.flags.map((f: { type: string }) => f.type), ['quit'])
     assert.equal(result.answers.length, 2, 'the questions they never saw stay unseen')
     const officer = '/v1/officer/applications/worker-1'
-    assert.equal((await s.call('GET', '/v1/officer/applications', { as: 'officer' })).json.applications[0].test, 'waiting')
+    assert.equal((await s.call('GET', '/v1/officer/applications', { as: 'officer' })).json.applications[0].test, 'assessor')
     assert.equal((await s.call('GET', officer, { as: 'officer' })).json.test.attemptId, a.id)
     await s.call('POST', `${officer}/test/${a.id}/decision`, { as: 'officer', body: { decision: 'again', reason: 'interrupted' } })
     assert.equal((await start()).status, 201)
@@ -187,7 +187,7 @@ describe('knowledge test', () => {
     s.advance(44 * 60)
     assert.equal(await list(), 'none')
     s.advance(2 * 60)
-    assert.equal(await list(), 'waiting')
+    assert.equal(await list(), 'assessor')
   })
 
   test('a daily limit protects the Gemini quota', async () => {

@@ -20,6 +20,8 @@ const OfficerApplication = lazy(() => import('./pages/OfficerApplication'))
 const Final = lazy(() => import('./pages/Final'))
 const Finals = lazy(() => import('./pages/Finals'))
 const FinalMarking = lazy(() => import('./pages/FinalMarking'))
+const Tests = lazy(() => import('./pages/Tests'))
+const TestCheck = lazy(() => import('./pages/TestCheck'))
 const Privacy = lazy(() => import('./pages/Privacy'))
 const DeleteData = lazy(() => import('./pages/DeleteData'))
 const Certificate = lazy(() => import('./pages/Certificate'))
@@ -74,7 +76,7 @@ function Routed() {
   // When their account could not be read, they are not asked to start over.
   const withConsent = (page) => {
     if (loaded.failed) return <LoadFailed lang={early} onRetry={() => window.location.reload()} onLeave={signOut} leaveLabel={workText(early).home.signOut} leaveIcon="logout" />
-    return loaded.agreed ? page : <Consent language={profile?.language || early} onAgreed={agree} />
+    return loaded.agreed ? page : <Consent language={profile?.language || early} hasData={Boolean(profile)} onAgreed={agree} />
   }
   const forWorker = (page) => (profile || loaded.failed ? withConsent(page) : <Navigate to="/setup" replace />)
   setActiveTrade(profile?.trade)
@@ -90,6 +92,8 @@ function Routed() {
         <Route path="/final" element={forWorker(<Final profile={profile} />)} />
         <Route path="/finals" element={<Finals />} />
         <Route path="/finals/:id" element={<FinalMarking />} />
+        <Route path="/tests" element={<Tests />} />
+        <Route path="/tests/:uid" element={<TestCheck />} />
         <Route path="/officer" element={<Officer />} />
         <Route path="/officer/:uid" element={<OfficerApplication />} />
         <Route path="/export/:uid" element={<Export />} />

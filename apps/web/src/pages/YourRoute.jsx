@@ -142,9 +142,13 @@ export default function YourRoute({ profile, preview = null }) {
 
         <div className="sticky-cta">
           {route.needsKnowledgeTest ? (
-            <Link className="btn dark block cta" to={preview ? '/preview/test' : '/test'}>
-              {x.route.goTest}<Icon name="chevron-right" size={22} />
-            </Link>
+            <>
+              <Link className="btn dark block cta" to={preview ? '/preview/test' : '/test'}>
+                {x.route.goTest}<Icon name="chevron-right" size={22} />
+              </Link>
+              {/* The test stays the next step on Home. */}
+              <Link className="btn ghost block" to="/">{x.skipTest}</Link>
+            </>
           ) : (
             <Link className="btn dark block cta" to="/">{x.route.goTasks}<Icon name="chevron-right" size={22} /></Link>
           )}

@@ -126,7 +126,8 @@ Every screen now uses the system; `legacy.css` is gone. What each one is built f
 - **My profile** (`Profile.jsx`, `/profile`, from the menu at the top of Home). What the worker told us and sent: `.facts` (label over value) for
   work and personal details, `.group-list` for documents, clips, test and final. It only reads; Setup and Your route make the changes.
 - **Knowledge test** (`KnowledgeTest.jsx`, `/test`). `.kt-page` keeps one `<video>` mounted: `.kt-cam.large` for the face
-  check and code, small during questions. Leaving says what happens to the test: free before the first question, sent to the officer as it is after it. One question per screen, one main button, `.kt-clock` for the time left.
+  check and code, small during questions. Leaving says what happens to the test: free before the first question, sent to the officer as it is after it. One question per screen, one main button, `.kt-clock` for the time left. The test can wait: `skipTest` on Your route
+  and on the test's first screen goes to Home, where the test stays the next step.
 - **TVEC officer** (`Officer.jsx`, `OfficerApplication.jsx`, `/officer`). The assessor desk's `.as-*` layout, plus `.of-*` for the
 - **Final assessment** (`Final.jsx` for the worker; `Finals.jsx`, `FinalMarking.jsx` for assessors). Reuses the route page and the `.as-*` desk; `.fa-*` holds the few extras and `.fc-*` the officer's face crop. **Certificate** (`Certificate.jsx`, `/check/:code`, no sign-in) reuses `.letter`, so it prints alone, plus `.cert-*`.
   document viewer, the typed details beside it and the marking points. Decisions reach the worker on Your route, Home and `/test`.

@@ -493,6 +493,7 @@ export default function KnowledgeTest({ profile, client = testClient, preview = 
               {last ? x.test.finish : x.test.next}{!busy && <Icon name="chevron-right" size={22} />}
             </button>
           ) : null}
+          {phase === 'intro' && <Link className="btn ghost block" to="/">{x.skipTest}</Link>}
         </div>
       </div>
     </main>

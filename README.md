@@ -134,8 +134,8 @@ render.yaml               Render Blueprint for apps/api
 
 ### API
 
-Every `/v1` route needs `Authorization: Bearer <Firebase ID token>`. App Check support is in the
-code (`X-Firebase-AppCheck`, `APP_CHECK_ENFORCE`); the live API doesn't refuse requests without a token yet.
+Every `/v1` route needs `Authorization: Bearer <Firebase ID token>`, and on the live API an App Check token
+(`X-Firebase-AppCheck`, `APP_CHECK_ENFORCE`).
 Errors look like `{ "error": { "code", "message" } }`. Types: `packages/shared/src/api-contract.ts`.
 
 | Route | Who | What |

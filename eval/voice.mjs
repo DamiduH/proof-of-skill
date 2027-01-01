@@ -9,7 +9,7 @@ import { basename, extname, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { GoogleGenAI } from '@google/genai'
 import { CHECKLISTS, DEFAULT_GEMINI_MODEL, t } from '@pos/shared'
-import { findQuestion, markPrompt, markSchema, questionsFor, scoreAnswer, transcribePrompt, transcriptSchema } from '@pos/shared/knowledge'
+import { findQuestion, markPrompt, markSchema, questionsFor, scoreAnswer, TEST_THINKING, transcribePrompt, transcriptSchema } from '@pos/shared/knowledge'
 
 const MIME = { '.m4a': 'audio/m4a', '.mp4': 'audio/m4a', '.webm': 'audio/webm', '.ogg': 'audio/ogg', '.opus': 'audio/ogg', '.mp3': 'audio/mp3', '.wav': 'audio/wav', '.aac': 'audio/aac' }
 const { values: opt, positionals: files } = parseArgs({
@@ -33,7 +33,7 @@ if (!process.env.GEMINI_API_KEY) die('Set GEMINI_API_KEY in apps/api/.env.')
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY })
 const model = opt.model || process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL
 const ask = async (contents, responseJsonSchema) => {
-  const res = await ai.models.generateContent({ model, contents, config: { responseMimeType: 'application/json', responseJsonSchema, temperature: 0 } })
+  const res = await ai.models.generateContent({ model, contents, config: { responseMimeType: 'application/json', responseJsonSchema, temperature: 0, thinkingConfig: TEST_THINKING } })
   return JSON.parse(res.text || '{}')
 }
 

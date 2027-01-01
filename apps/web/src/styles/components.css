@@ -247,7 +247,16 @@
 .intro .signin-note .g-mark { display: inline-block; width: 14px; height: 14px; margin-right: 6px; vertical-align: -2px; }
 .intro .fine { margin-top: var(--space-2); font-size: var(--text-xs); color: var(--text-muted); }
 .intro .start-btn .lbl-desk { display: none; }
-@media (max-width: 1023px) { .intro .fine { display: none; } } /* phones: one short line under the button */
+@media (max-width: 1023px) {
+  .intro .fine { display: none; } /* phones: one short line under the button */
+  /* The Google line and the policy link share one row, close to the bottom edge, so the phone picture gets the space. */
+  .intro { padding-bottom: calc(var(--space-2) + env(safe-area-inset-bottom, 0px)); }
+  .intro > .bottom { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 var(--space-4); }
+  .intro > .bottom > :is(.btn, .banner) { flex: 0 0 100%; }
+  .intro > .bottom > .banner { margin-bottom: var(--space-3); }
+  .intro > .bottom > .signin-note { margin-top: 0; }
+  .intro .intro-policy { margin: 0; }
+}
 /* Laptops keep the plain "Continue with Google" button: no arrow, no sweep, no note. */
 @media (min-width: 1024px) {
   .intro .start-btn { padding-inline: var(--space-6); }
@@ -951,6 +960,14 @@ a.row-item:active, button.row-item:active { transform: scale(0.985); background:
 .consent > .cta { margin-top: var(--space-5); }
 .consent > .link { justify-content: center; width: 100%; min-height: 48px; margin: var(--space-2) 0 0; }
 .consent > .link:last-child { margin-bottom: var(--space-6); }
+/* Shortcut to "I agree" while it is below the screen. The bar lets taps through; only the button takes them. */
+.consent-jump {
+  position: fixed; inset: auto 0 0; z-index: 2; pointer-events: none;
+  display: flex; justify-content: center;
+  padding: var(--space-8) var(--gutter) calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(to top, var(--bg) 50%, transparent);
+}
+.consent-jump .btn { pointer-events: auto; min-height: 48px; padding-block: var(--space-2); line-height: 1.25; white-space: normal; box-shadow: var(--shadow-md); }
 
 .rec-notice .page { min-height: 100dvh; display: flex; flex-direction: column; }
 .notice-body { margin-top: var(--space-10); display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--space-2); }
@@ -977,8 +994,9 @@ a.row-item:active, button.row-item:active { transform: scale(0.985); background:
 .rec-analysis { margin-top: var(--space-6); padding: var(--space-5); border-radius: var(--radius-lg); background: var(--surface-raised); box-shadow: var(--shadow-sm); }
 .rec-analysis > .stack-sm { gap: var(--space-4); }
 .rec-analysis .lines > li { padding-block: var(--space-4); }
-.rec-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
-.rec-actions > .btn { padding-inline: var(--space-3); overflow-wrap: anywhere; }
+/* Stacked like the consent screen: one main button, the other choice as a link under it. */
+.rec-actions { padding-bottom: calc(var(--space-2) + env(safe-area-inset-bottom, 0px)); }
+.rec-actions > .link { justify-content: center; width: 100%; min-height: 48px; margin-top: var(--space-1); }
 
 /* ── Portfolio (worker and assessor): app chrome around the A4 sheets in Export.css ── */
 .export .no-print { max-width: var(--page-max); margin-inline: auto; }
@@ -1491,6 +1509,8 @@ button.stamp:active:not(:disabled), button.timestamp:active:not(:disabled) { tra
   .consent > header { grid-row: 1 / span 8; margin-top: 0; }
   .consent > header .page-lead { color: var(--hero-muted); }
   .consent > .segmented { margin-top: 0; }
+  /* Under the text column, clear of the blue panel. */
+  .consent-jump { left: 50%; right: max(0px, calc((100% - var(--worker-desk-max)) / 2)); padding-inline: calc(var(--space-12) / 2) var(--worker-desk-gutter); }
 
   .rec-result { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
   .rec-result > :not(.topnav):not(.rec-clip) { grid-column: 2; }
@@ -1663,6 +1683,11 @@ button.stamp:active:not(:disabled), button.timestamp:active:not(:disabled) { tra
 .of-answers p { margin: 0; }
 .of-said { font-weight: var(--weight-medium); overflow-wrap: anywhere; }
 .of-listen { align-self: flex-start; }
+.tc-main { width: 100%; max-width: 860px; margin-inline: auto; }
+.tc-points { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; font-size: var(--text-sm); }
+.tc-points label { display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-2) 0; cursor: pointer; }
+.tc-points input { flex: none; width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--brand); }
+.tc-points input:disabled, .tc-points label:has(:disabled) { cursor: default; }
 .of-audio { width: 100%; height: 40px; }
 .of-reason { margin: var(--space-2) 0 0; }
 .of-reasons { margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: var(--space-2); }

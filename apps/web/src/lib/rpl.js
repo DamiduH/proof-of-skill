@@ -91,6 +91,14 @@ export const officerClient = {
   decideTest: (uid, id, body) => post(forWorker(uid, `/test/${id}/decision`), body),
 }
 
+/** Assessors check the knowledge test's answers before the officer decides. */
+export const testsClient = {
+  list: async () => (await api('/tests')).tests,
+  get: (uid) => api(`/tests/${encodeURIComponent(uid)}`),
+  answerLink: (uid, id, n) => api(`/tests/${encodeURIComponent(uid)}/${id}/answers/${n}`),
+  check: (uid, id, body) => post(`/tests/${encodeURIComponent(uid)}/${id}/check`, body),
+}
+
 /** The final assessment: the worker's side, the assessors' side, and the portfolio approval that opens it. */
 export const finalClient = { get: () => api('/final'), book: (slot) => post('/final/book', { slot }) }
 export const finalsClient = {

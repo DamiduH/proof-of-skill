@@ -44,6 +44,9 @@ Write down exactly what the worker says.
 - Leave out "um" and repeated false starts.
 - If nobody answers, or the speech can't be understood, return an empty transcript.`
 
+/** The worker waits for both replies, and neither needs long reasoning: Gemini 3.8 Flash thinks at "medium" unless told. */
+export const TEST_THINKING = { thinkingLevel: 'LOW' } as const
+
 export const transcriptSchema = {
   type: 'object',
   properties: { transcript: { type: 'string' } },

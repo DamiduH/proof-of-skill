@@ -7,6 +7,7 @@ import { candidateRef, firstChar, fmtDay } from '../lib/assessor'
 import { LANGUAGE_NAMES } from '../lib/gemini'
 import { officerClient } from '../lib/rpl'
 import { usePlaybackLink } from '../lib/usePlaybackLink'
+import AnswerAudio from '../components/AnswerAudio'
 import FaceCrop from '../components/FaceCrop'
 import Icon from '../components/Icon'
 import { OfficerOnly } from './Officer'
@@ -83,7 +84,7 @@ export default function OfficerApplication({ client = officerClient, preview = n
       return true
     } catch (e) {
       setError(e.message || String(e))
-      setStale(['photo_replaced', 'details_changed', 'newer_test'].includes(e.code))
+      setStale(['photo_replaced', 'details_changed', 'newer_test', 'marks_changed', 'assessor_first'].includes(e.code))
       return false
     } finally {
       setBusy(false)
@@ -172,6 +173,7 @@ const STATUS = {
   accepted: { id: 'done', text: 'Accepted', pill: 'approved' },
   approved: { id: 'done', text: 'Approved', pill: 'approved' },
   again: { id: 'again', text: 'Sent back', pill: 'warning' },
+  assessor: { id: 'assessor', text: 'With an assessor', pill: 'missing' },
   waiting: { id: 'waiting', text: 'To check', pill: 'info' },
 }
 function documentStatus(type, doc) {
@@ -180,7 +182,7 @@ function documentStatus(type, doc) {
 }
 function testStatus(test) {
   if (!test) return { id: 'missing', text: 'Not taken', pill: 'missing', meta: 'Waiting for the worker' }
-  return { ...STATUS[test.review?.decision || 'waiting'], meta: `${test.marks} of ${test.outOf} marks · ${fmtDay(test.finishedAt)}` }
+  return { ...STATUS[test.review?.decision || (test.checkedAt ? 'waiting' : 'assessor')], meta: `${test.marks} of ${test.outOf} marks · ${fmtDay(test.finishedAt)}` }
 }
 
 /** The camera recording of the test. Its link is renewed while the officer watches. */
@@ -279,7 +281,7 @@ function TestPanel({ test, lang, busy, answerLink, onDecide }) {
     <section className="as-panel" aria-label="Knowledge test">
       <header className="as-panel-head">
         <p className="slot-kicker">Knowledge test · {fmtDay(test.finishedAt)}, {clock(test.startedAt)}–{clock(test.finishedAt)}</p>
-        <p className="progress-big"><b>{test.marks}</b><span>of {test.outOf} marks from the AI check</span></p>
+        <p className="progress-big"><b>{test.marks}</b><span>of {test.outOf} marks {test.checkedAt ? 'from an assessor' : 'from the AI check'}</span></p>
       </header>
       <div className="as-panel-body">
         <section className="as-block">
@@ -294,49 +296,39 @@ function TestPanel({ test, lang, busy, answerLink, onDecide }) {
 
         <section className="as-block">
           <div className="as-block-head">
-            <h3 className="section-label"><Icon name="sparkle" size={14} /> Answers and AI check</h3>
-            <span className="xsmall muted">Advice only. You decide.</span>
+            <h3 className="section-label">{!test.checkedAt && <Icon name="sparkle" size={14} />} {test.checkedAt ? 'Answers and the assessor’s marks' : 'Answers and AI check'}</h3>
+            <span className="xsmall muted">{test.checkedAt ? `Checked ${fmtDay(test.checkedAt)}. You decide.` : 'Advice only. You decide.'}</span>
           </div>
           <ol className="of-answers">
             {test.answers.map((x, n) => (
               <li key={n} className="as-crit">
                 <div className="spread"><strong lang={lang}>{x.question}</strong><span className="num">{x.marks}/{x.outOf}</span></div>
                 {lang !== 'en' && <p className="small muted">{x.questionEn}</p>}
-                <p className="of-said" lang={lang}>{x.transcript ? `“${x.transcript}”` : 'No answer'}</p>
-                {x.hasAudio && <AnswerAudio n={n} id={`${test.attemptId}-${n}`} load={() => answerLink(n)} />}
+                <p className="of-said" lang={x.transcript ? lang : undefined}>{x.transcript ? `“${x.transcript}”` : x.hasAudio ? 'The AI heard nothing.' : 'No answer'}</p>
+                {x.hasAudio && <AnswerAudio id={`${test.attemptId}-${n}`} load={() => answerLink(n)} text={{ listen: 'Listen to the answer', opening: 'Opening…', failed: 'Could not play. Try again', label: `Answer ${n + 1}` }} />}
                 <ul className="of-points">
                   {x.points.map((p) => (
-                    <li key={p.point} className={p.quote ? 'is-covered' : ''}>
-                      <Icon name={p.quote ? 'check' : 'minus'} size={16} />
-                      <span>{p.point}<span className="sr-only">{p.quote ? ' (covered)' : ' (not covered)'}</span></span>
+                    <li key={p.point} className={p.covered ? 'is-covered' : ''}>
+                      <Icon name={p.covered ? 'check' : 'minus'} size={16} />
+                      <span>{p.point}<span className="sr-only">{p.covered ? ' (covered)' : ' (not covered)'}</span>{p.covered !== Boolean(p.quote) && <span className="xsmall muted"> · {p.covered ? 'added' : 'removed'} by the assessor</span>}</span>
                     </li>
                   ))}
                 </ul>
+                {x.marks !== x.aiMarks && <p className="xsmall muted">The AI gave {x.aiMarks} of {x.outOf}.</p>}
                 {x.points.length > x.outOf && <p className="xsmall muted">Any {x.outOf} of these points earn full marks.</p>}
               </li>
             ))}
           </ol>
         </section>
-        <Decision review={test.review} yes="approved" yesText="Approve the test" noText="Ask for a new test" reasons={Object.keys(TEST_REASONS)} texts={TEST_REASONS} lang={lang} busy={busy} onDecide={onDecide} />
+        {!test.checkedAt && !test.review && <p className="small muted">An assessor checks these answers first. Then you can approve the test. You can ask for a new test now.</p>}
+        <Decision review={test.review} canAccept={Boolean(test.checkedAt)} yes="approved" yesText="Approve the test" noText="Ask for a new test" reasons={Object.keys(TEST_REASONS)} texts={TEST_REASONS} lang={lang} busy={busy} onDecide={(body) => onDecide(body.decision === 'approved' ? { ...body, checkedAt: test.checkedAt } : body)} />
       </div>
     </section>
   )
 }
 
-function AnswerAudio({ n, id, load }) {
-  const [open, setOpen] = useState(false)
-  const { url, reload, videoProps } = usePlaybackLink(open && { docId: id }, load)
-  if (url) return <audio className="of-audio" {...videoProps} controls autoPlay aria-label={`Answer ${n + 1}`} />
-  const loading = open && url === undefined
-  return (
-    <button type="button" className="btn secondary sm of-listen" disabled={loading} onClick={() => (open ? reload() : setOpen(true))}>
-      <Icon name="volume" size={16} />{loading ? 'Opening…' : open ? 'Could not play. Try again' : 'Listen to the answer'}
-    </button>
-  )
-}
-
 /** Accept, or send back with one fixed reason, shown in the language the worker will read it in. */
-function Decision({ review, yes, yesText, noText, reasons, texts, lang, busy, onDecide }) {
+function Decision({ review, canAccept = true, yes, yesText, noText, reasons, texts, lang, busy, onDecide }) {
   const [mode, setMode] = useState('') // '' | 'again' | 'change'
   const [reason, setReason] = useState('')
   const formRef = useRef(null)
@@ -382,7 +374,7 @@ function Decision({ review, yes, yesText, noText, reasons, texts, lang, busy, on
     <div className="as-actions of-actions">
       {mode === 'change' && <button type="button" className="link small" onClick={() => setMode('')}>Cancel</button>}
       <button type="button" className="btn secondary sm" disabled={busy} onClick={() => setMode('again')}><Icon name="retake" size={16} />{noText}</button>
-      <button type="button" className="btn success sm" disabled={busy} onClick={() => send({ decision: yes })}><Icon name="check" size={16} />{busy ? 'Saving…' : yesText}</button>
+      <button type="button" className="btn success sm" disabled={busy || !canAccept} onClick={() => send({ decision: yes })}><Icon name="check" size={16} />{busy ? 'Saving…' : yesText}</button>
     </div>
   )
 }

@@ -58,7 +58,7 @@ describe('officer', () => {
     const { json } = await s.call('GET', '/v1/officer/applications', officer)
     assert.deepEqual(json.applications, [{
       uid: 'worker-1', fullName: 'Sunil Perera', trade: 'electrician', district: 'Kurunegala', level: 4,
-      documentsWaiting: 1, documentsMissing: 1, test: 'waiting', updatedAt: '2026-12-09T10:00:00.000Z',
+      documentsWaiting: 1, documentsMissing: 1, test: 'assessor', updatedAt: '2026-12-09T10:00:00.000Z',
     }])
   })
 
@@ -132,8 +132,9 @@ describe('officer', () => {
     s.advance(60)
     const second = await takeTest(s)
     assert.equal((await result()).review, null)
-    assert.equal((await decide(first, { decision: 'approved' })).json.error.code, 'newer_test')
-    assert.equal((await decide(second, { decision: 'approved' })).json.test.review.decision, 'approved')
+    const { checkedAt } = (await s.call('POST', `/v1/tests/worker-1/${second}/check`, { as: 'assessor', body: { checkedAt: null, answers: [[0], [], [], [], []] } })).json
+    assert.equal((await decide(first, { decision: 'approved', checkedAt })).json.error.code, 'newer_test')
+    assert.equal((await decide(second, { decision: 'approved', checkedAt })).json.test.review.decision, 'approved')
     assert.equal((await s.call('POST', '/v1/knowledge/attempts', { as: 'worker' })).json.error.code, 'already_approved')
   })
 

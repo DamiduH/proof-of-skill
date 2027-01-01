@@ -30,7 +30,8 @@ async function approvedTest(s: S) {
   const base = `/v1/knowledge/attempts/${json.attemptId}`
   for (let n = 0; n < 5; n++) for (const step of ['open', 'confirm']) await s.call('POST', `${base}/questions/${n}/${step}`, { as: 'worker' })
   await s.call('POST', `${base}/finish`, { as: 'worker' })
-  await s.call('POST', `${OFFICER}/test/${json.attemptId}/decision`, { as: 'officer', body: { decision: 'approved' } })
+  const { checkedAt } = (await s.call('POST', `/v1/tests/worker-1/${json.attemptId}/check`, { as: 'assessor', body: { checkedAt: null, answers: [[], [], [], [], []] } })).json
+  await s.call('POST', `${OFFICER}/test/${json.attemptId}/decision`, { as: 'officer', body: { decision: 'approved', checkedAt } })
 }
 const worker = async (s: S) => (await s.call('GET', '/v1/final', { as: 'worker' })).json
 const book = (s: S, slot?: string) => s.call('POST', '/v1/final/book', { as: 'worker', body: { slot: slot ?? finalSlots(s.deps.now())[0] } })

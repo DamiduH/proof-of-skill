@@ -7,6 +7,8 @@ const LINES = {
     yourData: ['Your data', 'ඔබේ දත්ත', 'உங்கள் தரவு'],
     policy: ['Privacy policy', 'පෞද්ගලිකත්ව ප්‍රතිපත්තිය', 'தனியுரிமைக் கொள்கை'],
     readPolicy: ['Read the full privacy policy', 'සම්පූර්ණ පෞද්ගලිකත්ව ප්‍රතිපත්තිය කියවන්න', 'முழுத் தனியுரிமைக் கொள்கையைப் படியுங்கள்'],
+    // Consent screen: scrolls down to the main button.
+    toAgree: ['Go to “I agree”', '“මම එකඟයි” වෙත යන්න', 'சம்மதிக்க கீழே செல்லுங்கள்'],
     deleteData: ['Delete my data', 'මගේ දත්ත මකන්න', 'என் தரவை நீக்கு'],
   },
 

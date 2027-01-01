@@ -149,6 +149,7 @@ Errors look like `{ "error": { "code", "message" } }`. Types: `packages/shared/s
 | `POST /v1/account/delete` | worker | `{confirm: true}` deletes the account and everything kept about it. Can't be undone. Assessor and officer accounts are refused |
 | `POST /v1/admin/assessors` | `ADMIN_EMAILS` | `{email, assessor}` sets or clears `app_role=assessor` |
 | `POST /v1/admin/officers` | `ADMIN_EMAILS` | `{email, officer}` sets or clears `tvec_officer`. Officers can open ID documents and test recordings, so give it to few people. |
+| `/v1/tests/*` | assessor | the knowledge test's answers, and the assessor's correction of the AI's marks (`routes/tests.ts`) |
 | `/v1/officer/*` | officer | applications, documents, the knowledge test and the decisions on them (`routes/officer.ts`) |
 | `/v1/final` | signed in | the worker's final assessment: what is still missing, times, booking, result (`routes/final.ts`) |
 | `/v1/finals/*`, `/v1/portfolios/:uid` | assessor | approve a portfolio (every sent clip decided, at least `MIN_APPROVED_TASKS` approved), join a final, mark it. Each final needs two different assessor accounts; neither sees the other's marks until both are sent |

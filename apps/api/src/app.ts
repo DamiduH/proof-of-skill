@@ -17,6 +17,7 @@ import { finalRoutes, finalsRoutes, portfolioRoutes, publicRoutes } from './rout
 import { knowledgeRoutes } from './routes/knowledge.ts'
 import { officerRoutes } from './routes/officer.ts'
 import { takeRoutes } from './routes/takes.ts'
+import { testRoutes } from './routes/tests.ts'
 
 export type AppEnv = { Variables: { user: AuthUser; deps: Deps } }
 
@@ -71,6 +72,7 @@ export function createApp(deps: Deps, { log = false } = {}) {
   app.route('/v1/officer', officerRoutes)
   app.route('/v1/final', finalRoutes)
   app.route('/v1/finals', finalsRoutes)
+  app.route('/v1/tests', testRoutes)
   app.route('/v1/portfolios', portfolioRoutes)
   app.route('/v1/account', accountRoutes)
   app.route('/v1/admin', adminRoutes)

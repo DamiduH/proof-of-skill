@@ -52,7 +52,7 @@ export default function Final({ profile, client = finalClient, preview = null })
 
   return (
     <main className="wash" lang={lang}>
-      <div className="page cascade route-page fa-page">
+      <div className="page cascade side-page route-page fa-page">
         <div className="topnav">
           <Link className="icon-btn back" to="/" aria-label={x.backHome}><Icon name="chevron-left" /></Link>
         </div>

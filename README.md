@@ -79,7 +79,7 @@ trust to a place the worker doesn't control:
 Clips saved through the API carry `serverVerified` and `serverChecks`. Firestore rules stop a browser
 from writing those fields, so the assessor can tell the two kinds apart.
 
-**Fallback.** If Gemini 3.8 Flash is busy, the API retries with Gemini 3.5 Flash-Lite. The web app also
+**Fallback.** If Gemini 3.8 Flash is busy, the API retries with Gemini 3.5 Flash-Lite, then through Roar AI if a key is set. The web app also
 has an optional browser-only path (Firebase AI Logic) for building screens without a server; it is not
 turned on in the live app.
 
@@ -181,7 +181,7 @@ Needs Node 22.18+ (24 recommended, see `.nvmrc`), a Firebase project (Spark plan
 
 Create a key at aistudio.google.com/apikey. It goes in `apps/api/.env` as `GEMINI_API_KEY`, never in a `VITE_*` variable.
 
-Optional backup: with `ROAR_API_KEY` and `ROAR_BASE_URL` set, the API asks the same questions through Roar AI (paid) when Google's models are all busy or out of free requests. It is off by default. Workers' clips and answers would then pass through Roar AI, so the consent text and privacy policy must say so first. Read-aloud has no backup.
+Optional backup: with `ROAR_API_KEY` and `ROAR_BASE_URL` set, the API asks the same questions through Roar AI (paid) when Google's models are all busy or out of free requests. It is off without a key. The consent text and privacy policy name Roar AI: change them if this changes. Read-aloud has no backup.
 
 ### 4. Run locally
 

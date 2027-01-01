@@ -24,6 +24,7 @@ test('missing settings fail with a readable message', () => {
   assert.throws(() => loadEnv({}), /FIREBASE_SERVICE_ACCOUNT/)
   assert.throws(() => loadEnv({ ...base, GEMINI_API_KEY: '' }), /GEMINI_API_KEY/)
   assert.doesNotThrow(() => loadEnv({ ...base, GEMINI_API_KEY: '', USE_SAMPLE_ANALYSIS: 'true' }))
+  assert.throws(() => loadEnv({ ...base, ROAR_API_KEY: 'k' }), /ROAR_BASE_URL/)
 })
 
 test('service account can be raw JSON or base64', () => {

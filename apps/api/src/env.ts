@@ -33,6 +33,11 @@ const EnvSchema = z.object({
   GEMINI_MODEL: z.string().optional().default(DEFAULT_GEMINI_MODEL),
   // Tried once more when GEMINI_MODEL stays busy (503/429) after its retries. Empty = no fallback.
   GEMINI_FALLBACK_MODEL: z.string().optional().default(''),
+  /** Roar AI key. Asked last, when Google's models are busy or out of free requests. Empty = off. */
+  ROAR_API_KEY: z.string().optional().default(''),
+  /** From Roar AI, ends in /v1. */
+  ROAR_BASE_URL: z.string().optional().default(''),
+  ROAR_MODEL: z.string().optional().default(DEFAULT_GEMINI_MODEL),
   /** Reads task instructions aloud (GET /v1/speak). */
   GEMINI_TTS_MODEL: z.string().optional().default('gemini-3.8-flash-lite-tts'),
   /** Skip Gemini and return the sample analysis (for building screens without a key). */
@@ -67,6 +72,7 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
   if (!env.USE_SAMPLE_ANALYSIS && !env.GEMINI_API_KEY) {
     throw new Error('Set GEMINI_API_KEY, or USE_SAMPLE_ANALYSIS=true to run without Gemini.')
   }
+  if (env.ROAR_API_KEY && !env.ROAR_BASE_URL) throw new Error('ROAR_API_KEY is set, so set ROAR_BASE_URL too.')
   return env
 }
 

@@ -181,6 +181,8 @@ Needs Node 22.18+ (24 recommended, see `.nvmrc`), a Firebase project (Spark plan
 
 Create a key at aistudio.google.com/apikey. It goes in `apps/api/.env` as `GEMINI_API_KEY`, never in a `VITE_*` variable.
 
+Optional backup: with `ROAR_API_KEY` and `ROAR_BASE_URL` set, the API asks the same questions through Roar AI (paid) when Google's models are all busy or out of free requests. It is off by default. Workers' clips and answers would then pass through Roar AI, so the consent text and privacy policy must say so first. Read-aloud has no backup.
+
 ### 4. Run locally
 
 ```bash

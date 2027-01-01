@@ -33,6 +33,13 @@ services:
         value: gemini-3.8-flash
       - key: GEMINI_FALLBACK_MODEL
         value: gemini-3.5-flash-lite
+      # Roar AI backup: off until ROAR_API_KEY is added in the dashboard (see apps/api/.env.example)
+      - key: ROAR_API_KEY
+        sync: false
+      - key: ROAR_BASE_URL
+        value: https://api.roar-ai.com/v1
+      - key: ROAR_MODEL
+        value: gemini-3.8-flash
       - key: USE_SAMPLE_ANALYSIS
         value: "false"
       - key: SUPABASE_URL

@@ -58,7 +58,7 @@ export default function DeleteData({ preview = null }) {
   const busy = step === 'deleting'
   return (
     <main className="wash" lang={lang}>
-      <div className="page policy">
+      <div className="page side-page policy">
         <div className="topnav">
           <button type="button" className="icon-btn back" disabled={busy} onClick={() => (window.history.state?.idx > 0 ? navigate(-1) : navigate('/'))} aria-label={x.back}><Icon name="chevron-left" /></button>
         </div>
@@ -66,8 +66,8 @@ export default function DeleteData({ preview = null }) {
           <h1 className="rec-title">{x.title}</h1>
           <p className="page-lead">{x.lead}</p>
           {user.email && <p className="form-hint">{x.account(user.email)}</p>}
+          <LanguageSwitch lang={lang} onChange={chooseLanguage} />
         </header>
-        <LanguageSwitch lang={lang} onChange={chooseLanguage} />
         <section aria-labelledby="goes-title">
           <h2 id="goes-title">{x.goes}</h2>
           <ul>{x.items.map((line) => <li key={line}>{line}</li>)}</ul>

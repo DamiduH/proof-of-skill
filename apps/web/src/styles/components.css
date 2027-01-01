@@ -247,7 +247,16 @@
 .intro .signin-note .g-mark { display: inline-block; width: 14px; height: 14px; margin-right: 6px; vertical-align: -2px; }
 .intro .fine { margin-top: var(--space-2); font-size: var(--text-xs); color: var(--text-muted); }
 .intro .start-btn .lbl-desk { display: none; }
-@media (max-width: 1023px) { .intro .fine { display: none; } } /* phones: one short line under the button */
+@media (max-width: 1023px) {
+  .intro .fine { display: none; } /* phones: one short line under the button */
+  /* The Google line and the policy link share one row, close to the bottom edge, so the phone picture gets the space. */
+  .intro { padding-bottom: calc(var(--space-2) + env(safe-area-inset-bottom, 0px)); }
+  .intro > .bottom { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 var(--space-4); }
+  .intro > .bottom > :is(.btn, .banner) { flex: 0 0 100%; }
+  .intro > .bottom > .banner { margin-bottom: var(--space-3); }
+  .intro > .bottom > .signin-note { margin-top: 0; }
+  .intro .intro-policy { margin: 0; }
+}
 /* Laptops keep the plain "Continue with Google" button: no arrow, no sweep, no note. */
 @media (min-width: 1024px) {
   .intro .start-btn { padding-inline: var(--space-6); }

@@ -10,11 +10,11 @@ const roar = { apiKey: 'roar-key', baseUrl: 'https://roar.test/v1/', model: 'bac
 const clip = { bytes: new Uint8Array([1, 2]), mimeType: 'video/mp4', spokenCode: '4821', criterion: criteria[0]!, language: 'en' as const, durationSec: 4 }
 
 /** Google answers with `google`, Roar AI with `backup`. Records what Roar AI was sent. */
-function withRoar(t: TestContext, google: () => Response, backup: () => Response, options: typeof roar | null = roar) {
+function withRoar(t: TestContext, google: (url?: string) => Response, backup: () => Response, options: typeof roar | null = roar) {
   const sent: { url: string; auth: string; body: any }[] = []
   for (const level of ['info', 'warn', 'error'] as const) t.mock.method(console, level, () => {})
   t.mock.method(globalThis, 'fetch', async (url: unknown, init: RequestInit) => {
-    if (!String(url).startsWith('https://roar.test')) return google()
+    if (!String(url).startsWith('https://roar.test')) return google(String(url))
     sent.push({ url: String(url), auth: new Headers(init.headers).get('authorization')!, body: JSON.parse(String(init.body)) })
     return backup()
   })
@@ -57,7 +57,26 @@ test('Roar AI is not asked when it is off, when Google answers, or when Google r
   }
 })
 
-test("when Roar AI fails too, Google's error is kept so the worker can try again", async (t) => {
+test('Flash-Lite is asked only after Roar AI', async (t) => {
+  const lite = (url?: string) => (url?.includes('/lite:') ? says({ points: [] }) : GOOGLE_OUT())
+  const mark = { question: 'Q', points: ['p'], transcript: 'a' }
+  const asked: string[] = []
+  const google = (url?: string) => (asked.push(url!.includes('/lite:') ? 'lite' : 'main'), lite(url))
+  const up = withRoar(t, google, () => (asked.push('roar'), chat({ points: [] })))
+  await up.service.markAnswer(mark)
+  await up.service.analyzeClip(clip).catch(() => {})
+  assert.deepEqual([...new Set(asked)], ['main', 'roar'])
+  t.mock.restoreAll()
+  asked.length = 0
+  const down = withRoar(t, google, () => (asked.push('roar'), Response.json({ error: 'too large' }, { status: 413 })))
+  assert.deepEqual(await down.service.markAnswer(mark), { points: [] })
+  assert.deepEqual(asked, ['main', 'roar', 'lite'])
+  asked.length = 0
+  assert.equal((await down.service.analyzeClip(clip))._model, 'lite')
+  assert.deepEqual(asked, ['main', 'main', 'main', 'roar', 'lite'])
+})
+
+test("when Roar AI and Flash-Lite fail too, Google's error is kept so the worker can try again", async (t) => {
   for (const backup of [() => Response.json({ error: 'no credit' }, { status: 402 }), () => Response.json({ choices: [] })]) {
     const { service } = withRoar(t, GOOGLE_OUT, backup)
     await assert.rejects(service.analyzeClip(clip), /RESOURCE_EXHAUSTED/)

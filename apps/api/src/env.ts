@@ -33,7 +33,7 @@ const EnvSchema = z.object({
   GEMINI_MODEL: z.string().optional().default(DEFAULT_GEMINI_MODEL),
   // Tried once more when GEMINI_MODEL stays busy (503/429) after its retries. Empty = no fallback.
   GEMINI_FALLBACK_MODEL: z.string().optional().default(''),
-  /** Roar AI key. Asked last, when Google's models are busy or out of free requests. Empty = off. */
+  /** Roar AI key. Asked second, when GEMINI_MODEL is busy or out of free requests; GEMINI_FALLBACK_MODEL comes after it. Empty = off. */
   ROAR_API_KEY: z.string().optional().default(''),
   /** From Roar AI, ends in /v1. */
   ROAR_BASE_URL: z.string().optional().default(''),

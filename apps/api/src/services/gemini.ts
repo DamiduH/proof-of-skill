@@ -57,7 +57,7 @@ export function geminiService({
   ttsModel?: string
   /** Knowledge test: how long one Gemini call may take. Google refuses deadlines under 10 seconds. */
   testTimeoutMs?: number
-  /** Asked last, when Google's models are all busy, timed out or out of free requests. Null = off. */
+  /** Asked second, when the main model is busy, timed out or out of free requests. `fallbackModel` comes after it. Null = off. */
   roar?: RoarOptions | null
   useSample: boolean
 }): GeminiService & TestMarker {
@@ -67,40 +67,37 @@ export function geminiService({
 
   type Answer = { res: { text?: string }; used: string }
 
-  /** Runs the Google call; if Google can't answer, asks Roar AI once. If that fails too, Google's own error is thrown. */
-  async function orRoar(ask: () => Promise<Answer>, request: GoogleRequest, timeoutMs: number): Promise<Answer> {
-    try {
-      return await ask()
-    } catch (err) {
-      if (!roar || !(isRetryable(err) || isTimeout(err))) throw err
-      console.warn(`gemini ${isTimeout(err) ? 'timed out' : 'busy or out of requests'}, asking Roar AI`)
+  /** When the main model can't answer: Roar AI once (if it is on), then `last`, Google's fallback model. */
+  async function backups(request: GoogleRequest, timeoutMs: number, last: () => Promise<Answer>): Promise<Answer> {
+    if (roar) {
       try {
         return { res: await askRoar(roar, request, timeoutMs), used: `roar:${roar.model}` }
-      } catch (roarErr) {
-        console.error('Roar AI failed too', roarErr)
-        throw err
+      } catch (err) {
+        console.error('Roar AI failed too', err)
       }
     }
+    return last()
   }
 
   // Free-tier Flash often answers 503 "high demand" for a minute or two, or times out. After the main
-  // model's retries (none for a timeout), try the fallback model so the worker isn't sent back to re-record.
-  // Roar AI stops a request at about two minutes, so give up a little before that.
-  const generate = <R extends { model: string } & GoogleRequest>(request: R) => orRoar(() => generateWithGoogle(request), request, 110_000)
-
-  async function generateWithGoogle(request: { model: string }): Promise<Answer> {
+  // model's retries (none for a timeout), ask the backups so the worker isn't sent back to re-record.
+  async function generate<R extends { model: string } & GoogleRequest>(request: R): Promise<Answer> {
     try {
       return { res: await withRetry(() => client!.models.generateContent(request as never)), used: request.model }
     } catch (err) {
-      if (!fallbackModel || fallbackModel === request.model || !(isRetryable(err) || isTimeout(err))) throw err
-      console.warn(`gemini ${request.model} ${isTimeout(err) ? 'timed out' : 'busy'}, falling back to ${fallbackModel}`)
-      const res = await withRetry(() => client!.models.generateContent({ ...request, model: fallbackModel } as never), 2)
-      return { res, used: fallbackModel }
+      if (!(isRetryable(err) || isTimeout(err))) throw err
+      console.warn(`gemini ${request.model} ${isTimeout(err) ? 'timed out' : 'busy'}, asking ${roar ? 'Roar AI' : fallbackModel || 'nobody else'}`)
+      // Roar AI stops a request at about two minutes, so give up a little before that.
+      return backups(request, 110_000, async () => {
+        if (!fallbackModel || fallbackModel === request.model) throw err
+        const res = await withRetry(() => client!.models.generateContent({ ...request, model: fallbackModel } as never), 2)
+        return { res, used: fallbackModel }
+      })
     }
   }
 
   // Knowledge test: the worker waits on the screen between questions, so one short try on the main model,
-  // then the fallback, then Roar AI. The fallback keeps its own thinking default, the fastest one.
+  // then Roar AI, then the fallback. The fallback keeps its own thinking default, the fastest one.
   async function generateQuickly(step: string, contents: unknown, schema: object) {
     const started = Date.now()
     const call = (used: string, extra: object) =>
@@ -117,13 +114,12 @@ export function geminiService({
     } catch (err) {
       if (!(isRetryable(err) || isTimeout(err))) throw err
       const next = fallbackModel || model
-      console.warn(`knowledge test ${step}: ${model} ${isTimeout(err) ? 'timed out' : 'busy'} after ${Date.now() - started} ms, trying ${next}`)
+      console.warn(`knowledge test ${step}: ${model} ${isTimeout(err) ? 'timed out' : 'busy'} after ${Date.now() - started} ms, trying ${roar ? 'Roar AI' : next}`)
       const request = { contents, config: { responseJsonSchema: schema, temperature: 0, thinkingConfig: TEST_THINKING } }
-      const { res, used } = await orRoar(
-        async () => ({ res: await withRetry(() => call(next, next === model ? { thinkingConfig: TEST_THINKING } : {}), 2), used: next }),
-        request,
-        30_000,
-      )
+      const { res, used } = await backups(request, 20_000, async () => ({
+        res: await withRetry(() => call(next, next === model ? { thinkingConfig: TEST_THINKING } : {}), 2),
+        used: next,
+      }))
       done(used)
       return res
     }

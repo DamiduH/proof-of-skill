@@ -66,7 +66,7 @@ export default function YourRoute({ profile, preview = null }) {
 
   return (
     <main className="wash" lang={lang}>
-      <div className="page cascade route-page">
+      <div className="page cascade side-page route-page">
         <div className="topnav">
           <Link className="icon-btn back" to="/" aria-label={x.backHome}><Icon name="chevron-left" /></Link>
           <Link className="rec-code link" to="/setup">{x.route.change}</Link>

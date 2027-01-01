@@ -938,7 +938,8 @@ a.row-item:active, button.row-item:active { transform: scale(0.985); background:
 .rec-brief .sticky-cta, .rec-result .sticky-cta { margin-top: var(--space-8); }
 
 /* Privacy policy and "Delete my data": plain reading pages. */
-.policy > .segmented { margin-top: var(--space-6); }
+.policy .segmented { margin-top: var(--space-6); }
+.policy-nav { display: none; } /* desktop only, below */
 .policy section { margin-top: var(--space-8); }
 .policy section h2 { font-size: var(--text-lg); font-weight: var(--weight-bold); line-height: 1.35; }
 .policy section ul { margin: var(--space-3) 0 0; padding-left: var(--space-5); display: flex; flex-direction: column; gap: var(--space-3); }
@@ -1203,6 +1204,9 @@ button.stamp:active:not(:disabled), button.timestamp:active:not(:disabled) { tra
 .as-title { font-size: var(--text-3xl, 2rem); letter-spacing: var(--tracking-tight); line-height: 1.1; margin: var(--space-1) 0 0; }
 
 .as-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--space-4); }
+/* Four numbers: one row or two by two, never three and one left over. */
+@media (min-width: 560px) { .as-metrics:has(> :nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 740px) { .as-metrics:has(> :nth-child(4)) { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .as-metric {
   position: relative; overflow: hidden;
   display: flex; flex-direction: column; gap: 2px;
@@ -1344,7 +1348,7 @@ button.stamp:active:not(:disabled), button.timestamp:active:not(:disabled) { tra
 .kbd.on-dark { border-color: rgba(255, 255, 255, 0.35); background: rgba(255, 255, 255, 0.18); color: inherit; }
 
 @media (max-width: 1023px) {
-  .as-review-page { height: auto; }
+  .as-review-page { height: auto; min-height: 100dvh; }
   .as-review { grid-template-columns: minmax(0, 1fr); padding-inline: var(--space-4); }
   .as-left, .as-panel-body { overflow: visible; }
   .fa-units .segmented > button { min-height: 44px; white-space: normal; }
@@ -1659,8 +1663,40 @@ button.stamp:active:not(:disabled), button.timestamp:active:not(:disabled) { tra
   .home-page:has(> .journey) .gauge-card { grid-row: 3 / span 2; }
   .home-page:has(> .journey) .redo-card { grid-row: 3; }
   .home-page:has(> .journey) .tile-row { grid-row: 4; }
-  .kt-page, .route-page, .letter-page .page { max-width: calc(var(--page-max) + 2 * var(--worker-desk-gutter)); padding-inline: var(--worker-desk-gutter); }
+  .kt-page, .letter-page .page { max-width: calc(var(--page-max) + 2 * var(--worker-desk-gutter)); padding-inline: var(--worker-desk-gutter); }
 }
+
+/* Reading pages on desktop (privacy policy, delete my data, your route, the final, the knowledge test's first and
+   last screens, the letter and certificate): the title stays in view on the left, the rest scrolls on the right.
+   Phones and tablets keep one column. */
+@media screen and (min-width: 1024px) {
+  .side-page, .letter-page .page:has(> .letter) {
+    max-width: var(--worker-desk-max); min-height: 0; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: var(--space-16); align-items: start; align-content: start;
+    padding: var(--space-6) var(--worker-desk-gutter) var(--space-12);
+  }
+  .side-page > .topnav { grid-column: 1 / -1; }
+  .side-page > .side-body { display: contents; }
+  .side-page > :not(.topnav, header), .side-page > .side-body > :not(header), .letter-page .page > :not(.no-print:first-child) { grid-column: 2; }
+  .side-page > header, .side-page > .side-body > header, .letter-page .page:has(> .letter) > .no-print:first-child {
+    grid-column: 1; grid-row: 2 / span 20; margin-top: var(--space-6); position: sticky; top: var(--space-6);
+  }
+  .letter-page .page:has(> .letter) > .no-print:first-child { grid-row: 1 / span 3; margin-top: 0; }
+  .side-page > header + *, .side-page > .side-body > header + * { margin-top: var(--space-6); }
+  .side-page .rec-title, .letter-page .page:has(> .letter) .rec-title { font-size: clamp(2rem, 2.8vw, 2.75rem); }
+  .side-page .sticky-cta { margin-top: 0; padding-top: var(--space-8); }
+
+  .policy > header { max-height: calc(100dvh - 2 * var(--space-6)); overflow-y: auto; scrollbar-width: none; }
+  .policy-nav { margin-top: var(--space-6); display: flex; flex-direction: column; align-items: flex-start; }
+  .policy-nav button { min-height: 36px; padding: var(--space-1) 0; border: 0; background: none; font: inherit; font-size: var(--text-sm); font-weight: var(--weight-medium); text-align: left; color: var(--text-muted); cursor: pointer; }
+  .policy section h2 { scroll-margin-top: var(--space-8); outline: none; }
+
+  /* Short messages (not found, deleted, try again): in the middle, with the button under the text. */
+  .rec-notice .notice-body { margin-top: auto; }
+  .rec-notice .page > :last-child { margin-bottom: auto; }
+  .rec-notice .sticky-cta { width: 100%; max-width: 360px; margin: var(--space-2) auto auto; padding-inline: 0; background: none; }
+}
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) { .policy-nav button:hover { color: var(--brand-strong); } }
 
 /* TVEC officer (/officer, /officer/:uid): the assessor desk's layout with a document viewer. */
 .of-scroll { overflow-x: auto; }

@@ -4,7 +4,7 @@
 import { AUTO_DELETE_ON, RETENTION_DAYS } from './retention.ts'
 import type { Lang } from './types.ts'
 
-export const CONSENT_VERSION = AUTO_DELETE_ON ? '2027-01-01-test-check-autodelete' : '2027-01-01-test-check'
+export const CONSENT_VERSION = AUTO_DELETE_ON ? '2027-01-01-roar-ai-autodelete' : '2027-01-01-roar-ai'
 
 /** users/{uid}/consents/{version}: written once by the worker, never changed (firestore.rules). */
 export interface ConsentRecord {
@@ -47,7 +47,7 @@ export const CONSENT_TEXT: Record<Lang, ConsentText> = {
       {
         id: 'ai',
         label: 'What goes to Google’s AI',
-        text: 'Your work clips and your spoken test answers go to Google Gemini, outside Sri Lanka. This is a free test version, so Google may use them to improve its products, and its reviewers may see and hear them. We don’t send your name, details, location or the test video with them.',
+        text: 'Your work clips and your spoken test answers go to Google Gemini, outside Sri Lanka. This is a free test version, so Google may use them to improve its products, and its reviewers may see and hear them. If Google is busy, they may reach Gemini through another company, Roar AI. It can keep the written notes and answers for up to 30 days, but not your videos or voice recordings. We don’t send your name, details, location or the test video with them.',
       },
       {
         id: 'person',
@@ -64,10 +64,10 @@ export const CONSENT_TEXT: Record<Lang, ConsentText> = {
       {
         id: 'choice',
         label: 'You can change your mind',
-        text: 'You don’t have to agree, but you can’t use bluetick without agreeing. You can stop at any time: “Delete my data” on the home page removes everything we keep about you. It can’t remove what Google already received.',
+        text: 'You don’t have to agree, but you can’t use bluetick without agreeing. You can stop at any time: “Delete my data” on the home page removes everything we keep about you. It can’t remove what Google or Roar AI already received.',
       },
     ],
-    statement: 'By tapping “I agree”, you let bluetick keep your details and documents, record your face and voice, and send your clips and spoken answers to Google outside Sri Lanka.',
+    statement: 'By tapping “I agree”, you let bluetick keep your details and documents, record your face and voice, and send your clips and spoken answers to Google, sometimes through Roar AI, outside Sri Lanka.',
     agree: 'I agree',
     decline: 'I don’t agree, sign me out',
     saving: 'Saving…',
@@ -90,7 +90,7 @@ export const CONSENT_TEXT: Record<Lang, ConsentText> = {
       {
         id: 'ai',
         label: 'Google හි AI වෙත යන දේ',
-        text: 'ඔබේ වැඩ වීඩියෝ සහ පරීක්ෂණයේදී කියන පිළිතුරු ශ්‍රී ලංකාවෙන් පිටත ඇති Google Gemini වෙත යවනු ලැබේ. මෙය නොමිලේ දෙන අත්හදා බැලීමේ සංස්කරණයක් නිසා, Google සිය නිෂ්පාදන දියුණු කිරීමට ඒවා භාවිත කළ හැකි අතර, එහි පරීක්ෂකයන්ට ඒවා නැරඹීමට සහ ඇසීමට හැකිය. ඒවා සමඟ ඔබේ නම, විස්තර, ස්ථානය හෝ පරීක්ෂණයේ වීඩියෝව අප යවන්නේ නැත.',
+        text: 'ඔබේ වැඩ වීඩියෝ සහ පරීක්ෂණයේදී කියන පිළිතුරු ශ්‍රී ලංකාවෙන් පිටත ඇති Google Gemini වෙත යවනු ලැබේ. මෙය නොමිලේ දෙන අත්හදා බැලීමේ සංස්කරණයක් නිසා, Google සිය නිෂ්පාදන දියුණු කිරීමට ඒවා භාවිත කළ හැකි අතර, එහි පරීක්ෂකයන්ට ඒවා නැරඹීමට සහ ඇසීමට හැකිය. Google කාර්යබහුල නම්, ඒවා Roar AI නම් වෙනත් සමාගමක් හරහා Gemini වෙත යා හැකිය. එයට ලිඛිත සටහන් සහ පිළිතුරු දින 30ක් දක්වා තබා ගත හැකි නමුත්, ඔබේ වීඩියෝ හෝ හඬ පටිගත කිරීම් තබා ගන්නේ නැත. ඒවා සමඟ ඔබේ නම, විස්තර, ස්ථානය හෝ පරීක්ෂණයේ වීඩියෝව අප යවන්නේ නැත.',
       },
       {
         id: 'person',
@@ -107,10 +107,10 @@ export const CONSENT_TEXT: Record<Lang, ConsentText> = {
       {
         id: 'choice',
         label: 'ඔබට අදහස වෙනස් කළ හැකිය',
-        text: 'එකඟ වීම අනිවාර්ය නැත, නමුත් එකඟ නොවී bluetick භාවිත කළ නොහැක. ඔබට ඕනෑම වේලාවක නතර කළ හැකිය: මුල් පිටුවේ “මගේ දත්ත මකන්න” මගින් අප ඔබ ගැන තබා ගන්නා සියල්ල මකා දැමේ. Google වෙත දැනටමත් ගිය දේ එයින් මැකෙන්නේ නැත.',
+        text: 'එකඟ වීම අනිවාර්ය නැත, නමුත් එකඟ නොවී bluetick භාවිත කළ නොහැක. ඔබට ඕනෑම වේලාවක නතර කළ හැකිය: මුල් පිටුවේ “මගේ දත්ත මකන්න” මගින් අප ඔබ ගැන තබා ගන්නා සියල්ල මකා දැමේ. Google හෝ Roar AI වෙත දැනටමත් ගිය දේ එයින් මැකෙන්නේ නැත.',
       },
     ],
-    statement: '“මම එකඟයි” එබීමෙන්, ඔබේ විස්තර සහ ලියවිලි තබා ගැනීමටත්, ඔබේ මුහුණ සහ හඬ පටිගත කිරීමටත්, ඔබේ වීඩියෝ සහ කියන පිළිතුරු ශ්‍රී ලංකාවෙන් පිටත Google වෙත යැවීමටත් ඔබ bluetick වෙත අවසර දෙයි.',
+    statement: '“මම එකඟයි” එබීමෙන්, ඔබේ විස්තර සහ ලියවිලි තබා ගැනීමටත්, ඔබේ මුහුණ සහ හඬ පටිගත කිරීමටත්, ඔබේ වීඩියෝ සහ කියන පිළිතුරු ශ්‍රී ලංකාවෙන් පිටත Google වෙත (සමහර විට Roar AI හරහා) යැවීමටත් ඔබ bluetick වෙත අවසර දෙයි.',
     agree: 'මම එකඟයි',
     decline: 'මම එකඟ නැහැ, ගිණුමෙන් ඉවත් වන්න',
     saving: 'සුරකිමින්…',
@@ -133,7 +133,7 @@ export const CONSENT_TEXT: Record<Lang, ConsentText> = {
       {
         id: 'ai',
         label: 'Google-இன் AI-க்குச் செல்வது',
-        text: 'உங்கள் வேலை வீடியோக்களும் பரீட்சையில் பேசும் பதில்களும் இலங்கைக்கு வெளியே உள்ள Google Gemini-க்கு அனுப்பப்படும். இது இலவச சோதனைப் பதிப்பு என்பதால், Google தன் தயாரிப்புகளை மேம்படுத்த அவற்றைப் பயன்படுத்தலாம்; அதன் மதிப்பாய்வாளர்கள் அவற்றைப் பார்க்கலாம், கேட்கலாம். அவற்றுடன் உங்கள் பெயர், விபரங்கள், இருப்பிடம் அல்லது பரீட்சை வீடியோவை அனுப்ப மாட்டோம்.',
+        text: 'உங்கள் வேலை வீடியோக்களும் பரீட்சையில் பேசும் பதில்களும் இலங்கைக்கு வெளியே உள்ள Google Gemini-க்கு அனுப்பப்படும். இது இலவச சோதனைப் பதிப்பு என்பதால், Google தன் தயாரிப்புகளை மேம்படுத்த அவற்றைப் பயன்படுத்தலாம்; அதன் மதிப்பாய்வாளர்கள் அவற்றைப் பார்க்கலாம், கேட்கலாம். Google பரபரப்பாக இருந்தால், அவை Roar AI என்ற வேறு நிறுவனம் வழியாக Gemini-க்குச் செல்லலாம். அது எழுத்து வடிவக் குறிப்புகளையும் பதில்களையும் 30 நாட்கள் வரை வைத்திருக்கலாம்; ஆனால் உங்கள் வீடியோக்களையோ குரல் பதிவுகளையோ வைத்திருக்காது. அவற்றுடன் உங்கள் பெயர், விபரங்கள், இருப்பிடம் அல்லது பரீட்சை வீடியோவை அனுப்ப மாட்டோம்.',
       },
       {
         id: 'person',
@@ -150,10 +150,10 @@ export const CONSENT_TEXT: Record<Lang, ConsentText> = {
       {
         id: 'choice',
         label: 'உங்கள் முடிவை மாற்றலாம்',
-        text: 'நீங்கள் சம்மதிக்க வேண்டிய கட்டாயம் இல்லை, ஆனால் சம்மதிக்காமல் bluetick-ஐப் பயன்படுத்த முடியாது. எப்போது வேண்டுமானாலும் நிறுத்தலாம்: முகப்பில் உள்ள “என் தரவை நீக்கு” நாங்கள் உங்களைப் பற்றி வைத்திருக்கும் எல்லாவற்றையும் நீக்கும். Google-க்கு ஏற்கனவே சென்றதை அது நீக்காது.',
+        text: 'நீங்கள் சம்மதிக்க வேண்டிய கட்டாயம் இல்லை, ஆனால் சம்மதிக்காமல் bluetick-ஐப் பயன்படுத்த முடியாது. எப்போது வேண்டுமானாலும் நிறுத்தலாம்: முகப்பில் உள்ள “என் தரவை நீக்கு” நாங்கள் உங்களைப் பற்றி வைத்திருக்கும் எல்லாவற்றையும் நீக்கும். Google-க்கோ Roar AI-க்கோ ஏற்கனவே சென்றதை அது நீக்காது.',
       },
     ],
-    statement: '“சம்மதிக்கிறேன்” என்பதைத் தட்டினால், உங்கள் விபரங்களையும் ஆவணங்களையும் வைத்திருக்கவும், முகத்தையும் குரலையும் பதிவு செய்யவும், வீடியோக்களையும் பேசும் பதில்களையும் இலங்கைக்கு வெளியே Google-க்கு அனுப்பவும் bluetick-க்கு அனுமதி தருகிறீர்கள்.',
+    statement: '“சம்மதிக்கிறேன்” என்பதைத் தட்டினால், உங்கள் விபரங்களையும் ஆவணங்களையும் வைத்திருக்கவும், முகத்தையும் குரலையும் பதிவு செய்யவும், வீடியோக்களையும் பேசும் பதில்களையும் இலங்கைக்கு வெளியே Google-க்கு (சில நேரங்களில் Roar AI வழியாக) அனுப்பவும் bluetick-க்கு அனுமதி தருகிறீர்கள்.',
     agree: 'சம்மதிக்கிறேன்',
     decline: 'சம்மதிக்கவில்லை, வெளியேறு',
     saving: 'சேமிக்கிறது…',

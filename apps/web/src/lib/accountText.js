@@ -23,9 +23,9 @@ const LINES = {
       ['Your results and sample certificate. Its QR code stops working', 'ඔබේ ප්‍රතිඵල සහ ආදර්ශ සහතිකය. එහි QR කේතය ක්‍රියා විරහිත වේ', 'உங்கள் முடிவுகளும் மாதிரிச் சான்றிதழும். அதன் QR குறியீடு வேலை செய்யாது'],
     ]),
     stays: [
-      'We can’t delete what Google already received to check your clips and answers, or a portfolio PDF someone has downloaded. If you want to keep your portfolio, download the PDF first.',
-      'ඔබේ වීඩියෝ සහ පිළිතුරු පරීක්ෂා කිරීමට Google වෙත දැනටමත් ගිය දේ හෝ යමෙකු බාගත් සාක්ෂි ගොනුවේ PDF එකක් අපට මැකිය නොහැක. ඔබේ සාක්ෂි ගොනුව අවශ්‍ය නම්, මුලින් PDF එක බාගන්න.',
-      'உங்கள் வீடியோக்களையும் பதில்களையும் சரிபார்க்க Google-க்கு ஏற்கனவே சென்றதையோ, யாராவது பதிவிறக்கிய சான்றுக் கோப்புறை PDF-ஐயோ எங்களால் நீக்க முடியாது. உங்கள் சான்றுக் கோப்புறை வேண்டும் என்றால், முதலில் PDF-ஐப் பதிவிறக்குங்கள்.',
+      'We can’t delete what Google or Roar AI already received to check your clips and answers, or a portfolio PDF someone has downloaded. If you want to keep your portfolio, download the PDF first.',
+      'ඔබේ වීඩියෝ සහ පිළිතුරු පරීක්ෂා කිරීමට Google හෝ Roar AI වෙත දැනටමත් ගිය දේ හෝ යමෙකු බාගත් සාක්ෂි ගොනුවේ PDF එකක් අපට මැකිය නොහැක. ඔබේ සාක්ෂි ගොනුව අවශ්‍ය නම්, මුලින් PDF එක බාගන්න.',
+      'உங்கள் வீடியோக்களையும் பதில்களையும் சரிபார்க்க Google-க்கோ Roar AI-க்கோ ஏற்கனவே சென்றதையோ, யாராவது பதிவிறக்கிய சான்றுக் கோப்புறை PDF-ஐயோ எங்களால் நீக்க முடியாது. உங்கள் சான்றுக் கோப்புறை வேண்டும் என்றால், முதலில் PDF-ஐப் பதிவிறக்குங்கள்.',
     ],
     account: [(email) => `Signed in as ${email}`, (email) => `පිවිසී ඇති ගිණුම: ${email}`, (email) => `உள்நுழைந்துள்ள கணக்கு: ${email}`],
     next: ['Delete my data', 'මගේ දත්ත මකන්න', 'என் தரவை நீக்கு'],

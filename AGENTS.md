@@ -10,6 +10,7 @@ npm workspaces monorepo. Read README.md → Architecture first.
 ## Rules
 
 - Gemini is called by the API (`apps/api/src/services/gemini.ts`, `@google/genai`, server key). The request comes from `clipAnalysisRequest` in `packages/shared/src/gemini-request.ts`, which `eval/run.mjs` also uses: change it there only. The browser-only fallback (`apps/web/src/lib/gemini.js`, Firebase AI Logic) runs when `VITE_API_URL` is empty; keep it working.
+- When Google's models are busy or out of requests, the API asks Roar AI last (`services/roar.ts`, off without `ROAR_API_KEY`). It takes video and voice only as `image_url`; other types are ignored without an error.
 - Video never goes through the API. The phone uploads to Supabase with a signed URL from `POST /v1/takes/:id/upload-url`. Keep the API body limit small.
 - Secrets (Gemini key, Firebase service account, Supabase secret key) live in `apps/api/.env` / Render only. Never in a `VITE_*` variable.
 - The Gemini output format is v1.1: v1.0 (frozen 9 Dec noon) plus `manipulation_flags`, sent only with prompt v4 and later (`analysisSchemaFor`). It lives in `packages/shared/src/analysis-schema.ts`, `analysis.ts`, `types.ts` and `data/sample-analysis.json`. Change them together, additions only, and bump `ANALYSIS_SCHEMA_VERSION`.

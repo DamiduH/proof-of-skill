@@ -77,6 +77,7 @@ const LINES = {
     nav: ['Main', 'ප්‍රධාන මෙනුව', 'முதன்மைப் பட்டி'],
     tabPortfolio: ['Portfolio', 'සාක්ෂි', 'சான்றுகள்'], // short: it sits under an icon
     tabHome: ['Home', 'මුල් පිටුව', 'முகப்பு'],
+    tabProfile: ['Profile', 'පැතිකඩ', 'சுயவிபரம்'],
     tabFilm: ['Film', 'රූගත කරන්න', 'வீடியோ எடு'],
   },
 

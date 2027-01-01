@@ -960,6 +960,14 @@ a.row-item:active, button.row-item:active { transform: scale(0.985); background:
 .consent > .cta { margin-top: var(--space-5); }
 .consent > .link { justify-content: center; width: 100%; min-height: 48px; margin: var(--space-2) 0 0; }
 .consent > .link:last-child { margin-bottom: var(--space-6); }
+/* Shortcut to "I agree" while it is below the screen. The bar lets taps through; only the button takes them. */
+.consent-jump {
+  position: fixed; inset: auto 0 0; z-index: 2; pointer-events: none;
+  display: flex; justify-content: center;
+  padding: var(--space-8) var(--gutter) calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(to top, var(--bg) 50%, transparent);
+}
+.consent-jump .btn { pointer-events: auto; min-height: 48px; padding-block: var(--space-2); line-height: 1.25; white-space: normal; box-shadow: var(--shadow-md); }
 
 .rec-notice .page { min-height: 100dvh; display: flex; flex-direction: column; }
 .notice-body { margin-top: var(--space-10); display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--space-2); }
@@ -1500,6 +1508,8 @@ button.stamp:active:not(:disabled), button.timestamp:active:not(:disabled) { tra
   .consent > header { grid-row: 1 / span 8; margin-top: 0; }
   .consent > header .page-lead { color: var(--hero-muted); }
   .consent > .segmented { margin-top: 0; }
+  /* Under the text column, clear of the blue panel. */
+  .consent-jump { left: 50%; right: max(0px, calc((100% - var(--worker-desk-max)) / 2)); padding-inline: calc(var(--space-12) / 2) var(--worker-desk-gutter); }
 
   .rec-result { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
   .rec-result > :not(.topnav):not(.rec-clip) { grid-column: 2; }

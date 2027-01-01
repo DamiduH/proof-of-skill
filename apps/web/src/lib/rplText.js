@@ -10,13 +10,11 @@ const en = {
   back: 'Back',
   backHome: 'Back to home',
   close: 'Close',
-  simulation: 'Simulation',
   openCamera: 'Open camera',
   checking: 'Checking…',
   checkFace: 'Check my face',
   lookAtCamera: 'Look at the camera',
-  faceLive: 'In a live version, this compares your face with your NIC photo.',
-  noFaceMatch: 'No face matching happens here.',
+  faceHint: 'Keep your face inside the oval.',
   useChrome: 'Open this page in Chrome (or Safari on iPhone) to use your camera.',
   allowCamera: 'This needs your camera and microphone. Allow access in your browser settings and try again.',
   keptPrivate: 'Kept private.',
@@ -61,9 +59,11 @@ const en = {
     saveTasks: 'Save and see my tasks',
     next: 'Next',
     showRoute: 'Show my route',
-    loadFailed: 'We could not load your saved details. You can fill them in again.',
+    loadFailed: 'We couldn’t load your details',
+    checkConnection: 'Check your connection and try again. Nothing you saved is lost.',
     bad: {
       years: 'Enter how many years you have worked in this trade.',
+      yearsRange: 'Enter a number of years from 0 to 60.',
       work: 'Choose how you work now.',
       fullName: 'Enter your full name, as on your NIC.',
       nic: 'Check your NIC number. It has 12 digits, or 9 digits and a V or X.',
@@ -136,7 +136,6 @@ const en = {
       ['Finish in one go', 'Once you hear the first question, the test counts, even if you leave.'],
       ['What AI gets', 'Google’s Gemini gets your spoken answers, without your name or video. Please don’t say your name in an answer.'],
     ],
-    notOfficial: 'This is not yet an official TVEC test.',
     newTestAsked: 'A TVEC officer asked for a new test',
     noServer: 'The knowledge test needs the bluetick server, which is not connected here.',
     leaveLabel: 'Leave the test',
@@ -149,7 +148,7 @@ const en = {
     leftTitle: 'You left the app',
     leftText: 'This is saved with your test. Please stay on this screen.',
     recording: 'Recording',
-    faceDone: 'Face check done',
+    faceDone: 'You can start now',
     readNumber: 'Read this number aloud',
     readWhy: 'It shows that this recording was made now.',
     audioLoading: 'Getting the audio…',
@@ -227,9 +226,8 @@ const en = {
     passed: 'Units you passed',
     leaveCall: 'Leave the call',
     onTheCall: 'You are on the call',
-    introLead: 'We check your face first. Then you show your work, one unit at a time.',
-    callLead: 'In a live version, both assessors see and hear you here and ask you to show each unit.',
-    noOne: 'No one is on the line, and nothing is recorded or sent.',
+    introLead: 'Look at the camera first. Then you show your work, one unit at a time.',
+    callLead: 'Show your work, one unit at a time.',
     willShow: 'What you will show',
   },
 }
@@ -239,13 +237,11 @@ const si = {
   back: 'ආපසු',
   backHome: 'මුල් පිටුවට',
   close: 'වසන්න',
-  simulation: 'ආදර්ශනයක්',
   openCamera: 'කැමරාව විවෘත කරන්න',
   checking: 'පරීක්ෂා කරමින්…',
   checkFace: 'මගේ මුහුණ පරීක්ෂා කරන්න',
   lookAtCamera: 'කැමරාව දෙස බලන්න',
-  faceLive: 'සැබෑ සේවාවේදී, මෙහිදී ඔබේ මුහුණ හැඳුනුම්පතේ ඡායාරූපය සමඟ සසඳයි.',
-  noFaceMatch: 'මෙහි මුහුණු සැසඳීමක් සිදු නොවේ.',
+  faceHint: 'ඔබේ මුහුණ රවුම ඇතුළේ තබා ගන්න.',
   useChrome: 'කැමරාව භාවිත කිරීමට මෙම පිටුව Chrome හි (iPhone නම් Safari හි) විවෘත කරන්න.',
   allowCamera: 'මේ සඳහා ඔබේ කැමරාව සහ මයික්‍රොෆෝනය අවශ්‍යයි. බ්‍රවුසර සැකසුම්වලින් අවසර දී නැවත උත්සාහ කරන්න.',
   keptPrivate: 'පෞද්ගලිකව තබා ගනී.',
@@ -290,9 +286,11 @@ const si = {
     saveTasks: 'සුරකින්න, මගේ කාර්යයන් බලන්න',
     next: 'ඊළඟ',
     showRoute: 'මගේ මාර්ගය පෙන්වන්න',
-    loadFailed: 'ඔබ සුරැකි විස්තර ලබා ගැනීමට නොහැකි වුණා. ඒවා නැවත පුරවන්න පුළුවන්.',
+    loadFailed: 'ඔබේ විස්තර ලබා ගැනීමට නොහැකි වුණා',
+    checkConnection: 'ඔබේ සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න. ඔබ සුරැකි කිසිවක් නැති වී නැහැ.',
     bad: {
       years: 'ඔබ මෙම වෘත්තියේ වසර කීයක් වැඩ කර ඇත්දැයි ඇතුළත් කරන්න.',
+      yearsRange: 'වසර ගණන 0 සිට 60 දක්වා අගයක් විය යුතුයි.',
       work: 'ඔබ දැන් වැඩ කරන ආකාරය තෝරන්න.',
       fullName: 'හැඳුනුම්පතේ ඇති පරිදි ඔබේ සම්පූර්ණ නම ඇතුළත් කරන්න.',
       nic: 'හැඳුනුම්පත් අංකය පරීක්ෂා කරන්න. එහි ඉලක්කම් 12ක්, නැත්නම් ඉලක්කම් 9ක් සහ V හෝ X අකුරක් තිබිය යුතුයි.',
@@ -365,7 +363,6 @@ const si = {
       ['එක දිගට අවසන් කරන්න', 'පළමු ප්‍රශ්නය ඇසුණාට පසු, ඔබ පිටව ගියත් මෙම පරීක්ෂණය ගණන් ගනී.'],
       ['AI වෙත යන දේ', 'Google හි Gemini වෙත යන්නේ ඔබ කතා කළ පිළිතුරු පමණයි. ඔබේ නම හෝ වීඩියෝව යන්නේ නැහැ. පිළිතුරක ඔබේ නම කියන්න එපා.'],
     ],
-    notOfficial: 'මෙය තවම TVEC හි නිල පරීක්ෂණයක් නොවේ.',
     newTestAsked: 'TVEC නිලධාරියෙක් නව පරීක්ෂණයක් ඉල්ලුවා',
     noServer: 'දැනුම පරීක්ෂණයට bluetick සේවාදායකය අවශ්‍යයි. එය මෙහි සම්බන්ධ වී නැහැ.',
     leaveLabel: 'පරීක්ෂණයෙන් ඉවත් වන්න',
@@ -378,7 +375,7 @@ const si = {
     leftTitle: 'ඔබ යෙදුමෙන් පිටතට ගියා',
     leftText: 'මෙය ඔබේ පරීක්ෂණය සමඟ සටහන් වේ. කරුණාකර මෙම තිරයේම රැඳී සිටින්න.',
     recording: 'පටිගතයි',
-    faceDone: 'මුහුණ පරීක්ෂාව අවසන්',
+    faceDone: 'දැන් ඔබට ආරම්භ කළ හැකියි',
     readNumber: 'මෙම අංකය හඬ නගා කියවන්න',
     readWhy: 'මෙම පටිගත කිරීම දැන් කළ එකක් බව එයින් පෙන්වයි.',
     audioLoading: 'හඬ ලබා ගනිමින්…',
@@ -456,9 +453,8 @@ const si = {
     passed: 'ඔබ සමත් වූ ඒකක',
     leaveCall: 'ඇමතුමෙන් ඉවත් වන්න',
     onTheCall: 'ඔබ ඇමතුමේ සිටී',
-    introLead: 'මුලින්ම ඔබේ මුහුණ පරීක්ෂා කරයි. ඉන්පසු එක් ඒකකය බැගින් ඔබේ වැඩ පෙන්වන්න.',
-    callLead: 'සැබෑ සේවාවේදී, තක්සේරුකරුවන් දෙදෙනාට මෙහිදී ඔබව පෙනී ඇසෙන අතර, එක් එක් ඒකකය පෙන්වන ලෙස ඔවුන් ඉල්ලයි.',
-    noOne: 'ඇමතුමේ වෙන කිසිවෙක් නැහැ. කිසිවක් පටිගත කරන්නේ හෝ යවන්නේ නැහැ.',
+    introLead: 'මුලින්ම කැමරාව දෙස බලන්න. ඉන්පසු එක් ඒකකය බැගින් ඔබේ වැඩ පෙන්වන්න.',
+    callLead: 'එක් ඒකකය බැගින් ඔබේ වැඩ පෙන්වන්න.',
     willShow: 'ඔබ පෙන්වන දේ',
   },
 }
@@ -468,13 +464,11 @@ const ta = {
   back: 'பின்செல்',
   backHome: 'முகப்புக்குச் செல்',
   close: 'மூடு',
-  simulation: 'மாதிரிச் செயல்முறை',
   openCamera: 'கேமராவைத் திற',
   checking: 'சரிபார்க்கிறது…',
   checkFace: 'என் முகத்தைச் சரிபார்',
   lookAtCamera: 'கேமராவைப் பாருங்கள்',
-  faceLive: 'உண்மையான சேவையில், இங்கே உங்கள் முகம் அடையாள அட்டைப் படத்துடன் ஒப்பிடப்படும்.',
-  noFaceMatch: 'இங்கே முக ஒப்பீடு எதுவும் நடக்கவில்லை.',
+  faceHint: 'உங்கள் முகத்தை வட்டத்துக்குள் வைத்திருங்கள்.',
   useChrome: 'கேமராவைப் பயன்படுத்த இந்தப் பக்கத்தை Chrome-இல் (iPhone என்றால் Safari-இல்) திறக்கவும்.',
   allowCamera: 'இதற்கு உங்கள் கேமராவும் மைக்ரோஃபோனும் தேவை. உலாவி அமைப்புகளில் அனுமதி கொடுத்து மீண்டும் முயலவும்.',
   keptPrivate: 'தனிப்பட்டதாக வைக்கப்படும்.',
@@ -519,9 +513,11 @@ const ta = {
     saveTasks: 'சேமித்து என் பணிகளைக் காட்டு',
     next: 'அடுத்து',
     showRoute: 'என் வழியைக் காட்டு',
-    loadFailed: 'சேமித்த விபரங்களைப் பெற முடியவில்லை. மீண்டும் நிரப்பலாம்.',
+    loadFailed: 'உங்கள் விபரங்களைப் பெற முடியவில்லை',
+    checkConnection: 'உங்கள் இணைப்பைச் சரிபார்த்து மீண்டும் முயலவும். நீங்கள் சேமித்தது எதுவும் அழியவில்லை.',
     bad: {
       years: 'இத்தொழிலில் எத்தனை ஆண்டுகள் வேலை செய்தீர்கள் என்று உள்ளிடுங்கள்.',
+      yearsRange: 'ஆண்டுகள் 0 முதல் 60 வரை இருக்க வேண்டும்.',
       work: 'இப்போது எப்படி வேலை செய்கிறீர்கள் என்று தெரிவு செய்யுங்கள்.',
       fullName: 'அடையாள அட்டையில் உள்ளபடி உங்கள் முழுப் பெயரை உள்ளிடுங்கள்.',
       nic: 'அடையாள அட்டை இலக்கத்தைச் சரிபாருங்கள். அதில் 12 இலக்கங்கள், அல்லது 9 இலக்கங்களும் V அல்லது X எழுத்தும் இருக்கும்.',
@@ -594,7 +590,6 @@ const ta = {
       ['ஒரே தடவையில் முடியுங்கள்', 'முதல் கேள்வியைக் கேட்ட பிறகு, நீங்கள் வெளியேறினாலும் இந்தப் பரீட்சை கணக்கில் எடுக்கப்படும்.'],
       ['AI-க்குச் செல்வது', 'Google-இன் Gemini-க்கு உங்கள் பேச்சுப் பதில்கள் மட்டுமே செல்லும்; பெயரோ வீடியோவோ செல்லாது. பதிலில் உங்கள் பெயரைச் சொல்ல வேண்டாம்.'],
     ],
-    notOfficial: 'இது இன்னும் TVEC-இன் உத்தியோகபூர்வப் பரீட்சை அல்ல.',
     newTestAsked: 'TVEC அதிகாரி புதிய பரீட்சை கேட்டுள்ளார்',
     noServer: 'அறிவுப் பரீட்சைக்கு bluetick சேவையகம் தேவை. அது இங்கே இணைக்கப்படவில்லை.',
     leaveLabel: 'பரீட்சையிலிருந்து வெளியேறு',
@@ -607,7 +602,7 @@ const ta = {
     leftTitle: 'நீங்கள் செயலியை விட்டு வெளியேறினீர்கள்',
     leftText: 'இது உங்கள் பரீட்சையுடன் சேமிக்கப்படும். தயவுசெய்து இந்தத் திரையிலேயே இருங்கள்.',
     recording: 'பதிவு',
-    faceDone: 'முகச் சரிபார்ப்பு முடிந்தது',
+    faceDone: 'இப்போது நீங்கள் தொடங்கலாம்',
     readNumber: 'இந்த இலக்கத்தைச் சத்தமாக வாசியுங்கள்',
     readWhy: 'இந்தப் பதிவு இப்போதுதான் எடுக்கப்பட்டது என்பதை இது காட்டும்.',
     audioLoading: 'ஒலியைப் பெறுகிறது…',
@@ -685,9 +680,8 @@ const ta = {
     passed: 'நீங்கள் சித்தியடைந்த அலகுகள்',
     leaveCall: 'அழைப்பிலிருந்து வெளியேறு',
     onTheCall: 'நீங்கள் அழைப்பில் இருக்கிறீர்கள்',
-    introLead: 'முதலில் உங்கள் முகத்தைச் சரிபார்ப்போம். பின்னர் ஒவ்வோர் அலகாக உங்கள் வேலையைக் காட்டுங்கள்.',
-    callLead: 'உண்மையான சேவையில், இரு மதிப்பீட்டாளர்களும் இங்கே உங்களைப் பார்த்து, கேட்டு, ஒவ்வோர் அலகையும் காட்டச் சொல்வார்கள்.',
-    noOne: 'அழைப்பில் வேறு யாரும் இல்லை. எதுவும் பதிவு செய்யப்படவோ அனுப்பப்படவோ இல்லை.',
+    introLead: 'முதலில் கேமராவைப் பாருங்கள். பின்னர் ஒவ்வோர் அலகாக உங்கள் வேலையைக் காட்டுங்கள்.',
+    callLead: 'ஒவ்வோர் அலகாக உங்கள் வேலையைக் காட்டுங்கள்.',
     willShow: 'நீங்கள் காட்டப்போவது',
   },
 }
@@ -695,7 +689,7 @@ const ta = {
 export const TEXT = { en, si, ta }
 export const rplText = (lang) => TEXT[lang] || en
 
-const GENERIC = { si: 'යම් වැරැද්දක් සිදු වුණා. නැවත උත්සාහ කරන්න.', ta: 'ஏதோ தவறு நடந்தது. மீண்டும் முயலவும்.' }
+const GENERIC = { en: 'Something went wrong. Please try again.', si: 'යම් වැරැද්දක් සිදු වුණා. නැවත උත්සාහ කරන්න.', ta: 'ஏதோ தவறு நடந்தது. மீண்டும் முயலவும்.' }
 export const ERRORS = {
   offline: { si: 'සේවාදායකයට සම්බන්ධ විය නොහැකි වුණා. ඔබේ සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.', ta: 'சேவையகத்தை அடைய முடியவில்லை. உங்கள் இணைப்பைச் சரிபார்த்து மீண்டும் முயலவும்.' },
   upload_failed: { si: 'යැවීම අසාර්ථකයි. ඔබේ සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.', ta: 'அனுப்ப முடியவில்லை. உங்கள் இணைப்பைச் சரிபார்த்து மீண்டும் முயலவும்.' },
@@ -740,6 +734,8 @@ export const ERRORS = {
 /** An error in the worker's language. English keeps the message it came with, which can say more. */
 export function errorText(e, lang) {
   if (e?.name === 'NotAllowedError') return rplText(lang).allowCamera
-  if (!GENERIC[lang]) return e?.message || String(e)
+  // A refused form field comes back as a line for developers, so don't show that one.
+  if (e?.code === 'bad_request') return GENERIC[lang] || GENERIC.en
+  if (!GENERIC[lang] || lang === 'en') return e?.message || String(e)
   return ERRORS[e?.code]?.[lang] || GENERIC[lang]
 }

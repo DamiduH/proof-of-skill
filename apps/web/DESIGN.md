@@ -47,7 +47,8 @@ text on white uses `--brand-strong` (5.8:1). Components use semantic tokens only
 `--hero-track`, `--tabbar-bg`.
 
 **Surfaces.** Worker screens: white canvas (`--bg`), grey filled tiles (`.tile`, `.row-item`, fields).
-Assessor desk: grey canvas, white `.card`s. The blue `--gradient-hero` appears once, at the top of Home.
+Assessor desk: grey canvas, white `.card`s. Blue panels with text along the bottom use
+`--gradient-panel-text` (no pale glow behind white text); `--gradient-panel` is for panels without it. The blue `--gradient-hero` appears once, at the top of Home.
 The camera is the one dark screen (`--cam-bg`).
 
 **Type.** Manrope with Noto Sans Sinhala / Tamil for those scripts. Headings 700–800 with −0.02em tracking.

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { LANGUAGES } from './languages'
 
 // The language of pages outside the worker's profile: consent, the privacy policy and the delete page.
@@ -18,6 +18,15 @@ export function savedLanguage(otherwise = 'en') {
 
 export function saveLanguage(lang) {
   try { localStorage.setItem(KEY, lang) } catch { /* still used until the page closes */ }
+}
+
+/** Tells the browser and screen readers which language a page is in, while the worker can still change it there. */
+export function usePageLanguage(lang) {
+  useEffect(() => {
+    const before = document.documentElement.lang
+    document.documentElement.lang = lang
+    return () => { document.documentElement.lang = before }
+  }, [lang])
 }
 
 /** [language, choose] */

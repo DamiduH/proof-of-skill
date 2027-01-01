@@ -44,7 +44,6 @@ export default function Finals({ client = finalsClient, preview = null }) {
         <Link className="icon-btn" to={preview?.back || '/assessor'} aria-label={x.review.back}><Icon name="chevron-left" size={18} /></Link>
         <span className="as-crumb">{x.desk.title}</span>
         <DeskLanguageSwitch lang={lang} onChange={chooseLang} />
-        <span className="pill pill-neutral no-dot">{x.simulation}</span>
       </header>
       <main className="as-main">
         <div className="as-head"><div><p className="slot-kicker">{x.finals.two}</p><h1 className="as-title">{x.desk.finals}</h1></div></div>

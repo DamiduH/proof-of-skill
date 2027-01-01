@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
-import { AuthProvider, useAuth } from './lib/auth'
+import { AuthProvider, signOut, useAuth } from './lib/auth'
 import { getProfile } from './lib/clips'
 import { hasConsent } from './lib/consent'
 import { setActiveTrade } from './lib/checklist'
@@ -10,6 +10,8 @@ import Setup from './pages/Setup'
 import Consent from './pages/Consent'
 import Home from './pages/Home'
 import Record from './pages/Record'
+import { workText } from './lib/workText'
+import LoadFailed from './components/LoadFailed'
 import LoadingScreen from './components/LoadingScreen'
 const Assessor = lazy(() => import('./pages/Assessor'))
 const AssessorCandidate = lazy(() => import('./pages/AssessorCandidate'))
@@ -39,18 +41,20 @@ function ScrollToTop() {
 
 function Routed() {
   const { user, loading } = useAuth()
-  const [loaded, setLoaded] = useState({ uid: null, profile: undefined, agreed: false })
+  const [loaded, setLoaded] = useState({ uid: null, profile: undefined, agreed: false, failed: false })
 
   useEffect(() => {
     if (!user) return
     let active = true
-    Promise.all([getProfile(user.uid).catch(() => null), hasConsent(user.uid).catch(() => false)])
-      .then(([profile, agreed]) => { if (active) setLoaded({ uid: user.uid, profile, agreed }) })
+    Promise.all([getProfile(user.uid), hasConsent(user.uid)])
+      .then(([profile, agreed]) => { if (active) setLoaded({ uid: user.uid, profile, agreed, failed: false }) })
+      .catch(() => { if (active) setLoaded({ uid: user.uid, profile: null, agreed: false, failed: true }) })
     return () => { active = false }
   }, [user])
 
   const profile = user && loaded.uid === user.uid ? loaded.profile : undefined
-  const activeLang = profile?.language || 'en'
+  const early = loaded.language || savedLanguage('si') // before there is a profile
+  const activeLang = user ? profile?.language || early : 'en' // Sign in is in English
 
   useEffect(() => {
     document.documentElement.lang = activeLang
@@ -62,30 +66,37 @@ function Routed() {
   if (!user) return <SignIn />
 
   const setProfile = (p) => setLoaded((was) => ({ ...was, uid: user.uid, profile: p }))
-  const needsSetup = !profile
+  const agree = (language) => {
+    setLoaded((was) => ({ ...was, agreed: true, language }))
+    window.scrollTo(0, 0) // the next screen can have the same address, and the button was at the bottom
+  }
   // Every page that takes a worker's details, voice or video needs their agreement to the current text first.
-  const withConsent = (page) =>
-    loaded.agreed ? page : <Consent language={profile?.language || savedLanguage('si')} onAgreed={(language) => setLoaded((was) => ({ ...was, agreed: true, language }))} />
+  // When their account could not be read, they are not asked to start over.
+  const withConsent = (page) => {
+    if (loaded.failed) return <LoadFailed lang={early} onRetry={() => window.location.reload()} onLeave={signOut} leaveLabel={workText(early).home.signOut} leaveIcon="logout" />
+    return loaded.agreed ? page : <Consent language={profile?.language || early} onAgreed={agree} />
+  }
+  const forWorker = (page) => (profile || loaded.failed ? withConsent(page) : <Navigate to="/setup" replace />)
   setActiveTrade(profile?.trade)
   return (
     <Suspense fallback={<LoadingScreen />}>
       <Routes>
-        <Route path="/setup" element={withConsent(<Setup profile={profile} language={loaded.language} onSaved={setProfile} />)} />
-        <Route path="/route" element={needsSetup ? <Navigate to="/setup" /> : withConsent(<YourRoute profile={profile} />)} />
-        <Route path="/letter" element={needsSetup ? <Navigate to="/setup" /> : withConsent(<Letter profile={profile} />)} />
-        <Route path="/test" element={needsSetup ? <Navigate to="/setup" /> : withConsent(<KnowledgeTest profile={profile} />)} />
+        <Route path="/setup" element={withConsent(<Setup profile={profile} language={early} onSaved={setProfile} />)} />
+        <Route path="/route" element={forWorker(<YourRoute profile={profile} />)} />
+        <Route path="/letter" element={forWorker(<Letter profile={profile} />)} />
+        <Route path="/test" element={forWorker(<KnowledgeTest profile={profile} />)} />
         <Route path="/assessor" element={<Assessor />} />
         <Route path="/assessor/:uid" element={<AssessorCandidate />} />
-        <Route path="/final" element={needsSetup ? <Navigate to="/setup" /> : withConsent(<Final profile={profile} />)} />
+        <Route path="/final" element={forWorker(<Final profile={profile} />)} />
         <Route path="/finals" element={<Finals />} />
         <Route path="/finals/:id" element={<FinalMarking />} />
         <Route path="/officer" element={<Officer />} />
         <Route path="/officer/:uid" element={<OfficerApplication />} />
         <Route path="/export/:uid" element={<Export />} />
-        <Route path="/demo" element={needsSetup ? <Navigate to="/setup" /> : withConsent(<Demo profile={profile} />)} />
-        <Route path="/record" element={needsSetup ? <Navigate to="/setup" /> : withConsent(<Record profile={profile} />)} />
-        <Route path="/" element={needsSetup ? <Navigate to="/setup" /> : withConsent(<Home profile={profile} />)} />
-        <Route path="*" element={<Navigate to="/" />} />
+        <Route path="/demo" element={forWorker(<Demo profile={profile} />)} />
+        <Route path="/record" element={forWorker(<Record profile={profile} />)} />
+        <Route path="/" element={forWorker(<Home profile={profile} />)} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Suspense>
   )

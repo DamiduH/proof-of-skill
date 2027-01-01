@@ -55,7 +55,6 @@ export default function Final({ profile, client = finalClient, preview = null })
       <div className="page cascade route-page fa-page">
         <div className="topnav">
           <Link className="icon-btn back" to="/" aria-label={x.backHome}><Icon name="chevron-left" /></Link>
-          <span className="pill pill-neutral no-dot" style={{ marginLeft: 'auto' }}>{x.simulation}</span>
         </div>
 
         {!data ? null : choosing ? (
@@ -246,9 +245,8 @@ function Call({ trade, lang, onLeave }) {
         <header className="kt-center">
           <h1 className="rec-title">{phase === 'intro' ? x.final.join : phase === 'call' ? x.final.onTheCall : x.lookAtCamera}</h1>
           <p className="page-lead">
-            {phase === 'intro' ? x.final.introLead : phase === 'call' ? x.final.callLead : x.faceLive}
+            {phase === 'intro' ? x.final.introLead : phase === 'call' ? x.final.callLead : x.faceHint}
           </p>
-          <p className="kt-sim"><span className="pill pill-neutral no-dot">{x.simulation}</span>{phase === 'intro' || phase === 'call' ? x.final.noOne : x.noFaceMatch}</p>
         </header>
         {phase === 'call' && (
           <section className="home-section">

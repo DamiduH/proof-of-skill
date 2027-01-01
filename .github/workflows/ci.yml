@@ -20,18 +20,8 @@ jobs:
       - run: npm test
       - run: npm run build
         env:
-          VITE_API_URL: ${{ vars.VITE_API_URL }}
+          # The other VITE_* values are public and committed in apps/web/.env.production.
           VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY }}
-          VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN }}
-          VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
-          VITE_FIREBASE_STORAGE_BUCKET: ${{ vars.VITE_FIREBASE_STORAGE_BUCKET }}
-          VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ vars.VITE_FIREBASE_MESSAGING_SENDER_ID }}
-          VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
-          VITE_GEMINI_MODEL: ${{ vars.VITE_GEMINI_MODEL }}
-          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
-          VITE_SUPABASE_BUCKET: ${{ vars.VITE_SUPABASE_BUCKET }}
-          VITE_USE_SAMPLE_ANALYSIS: ${{ vars.VITE_USE_SAMPLE_ANALYSIS }}
       - uses: actions/upload-artifact@v4
         with:
           name: web-dist
@@ -39,20 +29,21 @@ jobs:
 
   # The API deploys itself: Render watches main (render.yaml). This job deploys the web app
   # to Firebase Hosting on every merge to main.
-  # Needs repo secret FIREBASE_SERVICE_ACCOUNT (run `firebase init hosting:github` once to create it).
+  # Needs the repo secret FIREBASE_SERVICE_ACCOUNT (run `firebase init hosting:github` once to create it) and the
+  # repo variable VITE_FIREBASE_API_KEY. It doesn't publish firestore.rules: run `npm run deploy:web` when they change.
   deploy-web:
     needs: check
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     env:
       HAS_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
-      # Without these the build has no server or sign-in, and deploying it would break the live site.
-      HAS_CONFIG: ${{ vars.VITE_API_URL != '' && vars.VITE_FIREBASE_API_KEY != '' && vars.VITE_FIREBASE_PROJECT_ID != '' }}
+      # Without it the build has no sign-in, and deploying it would break the live site.
+      HAS_KEY: ${{ vars.VITE_FIREBASE_API_KEY != '' }}
     steps:
       # Fail loudly: a skipped deploy used to look like a successful one.
-      - if: env.HAS_SA != 'true' || env.HAS_CONFIG != 'true'
+      - if: env.HAS_SA != 'true' || env.HAS_KEY != 'true'
         run: |
-          echo "::error::The website was NOT deployed. Add the VITE_* repository variables and the FIREBASE_SERVICE_ACCOUNT secret, or run npm run deploy:web."
+          echo "::error::The website was NOT deployed. Add the VITE_FIREBASE_API_KEY repository variable and the FIREBASE_SERVICE_ACCOUNT secret, or run npm run deploy:web."
           exit 1
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -64,4 +55,4 @@ jobs:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           channelId: live
-          projectId: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
+          projectId: devision-zero

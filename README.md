@@ -6,13 +6,12 @@ bluetick turns a worker's own work videos into an NVQ evidence portfolio for Rec
 
 It is a **pre-assessment tool, not a certification**. The assessor decides, and the portfolio feeds into the normal RPL process, which still includes the practical test and the interview.
 
-Built by team Division Zero for AI Kasthiram (GDG DevFest Sri Lanka 2026), Track 4: Future of Work. Two trades so far, both NVQ Level 4: Cook and Electrician.
+Built by team Division Zero for AI Kasthiram (GDG DevFest Sri Lanka 2026), Track 1: Government Digitalisation. Two trades so far, both NVQ Level 4: Cook and Electrician.
 
 | | |
 |---|---|
 | **Live app** | https://devision-zero.web.app (sign in with Google) |
-| **Demo video** | >> add link |
-| **Track** | Track 4: Future of Work |
+| **Track** | Track 1: Government Digitalisation |
 | **Google AI at the core** | Gemini API: Gemini 3.8 Flash (clip checks), Gemini 3.5 Flash-Lite (fallback), Gemini TTS (read-aloud), via a Google AI Studio key |
 
 ## What works today
@@ -20,9 +19,11 @@ Built by team Division Zero for AI Kasthiram (GDG DevFest Sri Lanka 2026), Track
 - Google sign-in; Cook and Electrician (NVQ Level 4) in Sinhala, Tamil or English.
 - In-app recording with a server-issued spoken code, SHA-256 hash and a server re-hash after upload.
 - Candidates can only film in the app. Saved videos are refused, except from assessors and admins on the demo page (`/demo?dev=1`).
-- The Gemini clip check in a frozen JSON format (v1.0), with a Flash-Lite fallback when Flash is busy.
+- The Gemini clip check in a fixed JSON format, with a Flash-Lite fallback when Flash is busy.
 - **Listen**: each task read aloud by Gemini TTS in the worker's language.
 - Coverage meter, assessor review per criterion with clickable timestamps, re-take requests in Sinhala or Tamil, and an RPL evidence portfolio PDF.
+- The steps around the clips: NVQ route and document photos, a spoken knowledge test, an officer's check, and a final marked by two assessors. The certificate is a sample.
+- Consent before anything is collected, a privacy policy, and a page where a worker deletes their own data.
 
 **Not built yet:** the DS division lookup. The final assessment is a simulation: the worker's call only opens their own camera, and the assessors mark the clips the worker already filmed. The certificate is always a sample, not an NVQ from TVEC. The knowledge test is a simulation, not an official TVEC test, and its face check is not real. Sinhala and Tamil text needs a native-speaker check. Portfolios go to our own assessor queue, not to VTA or NAITA.
 
@@ -134,7 +135,7 @@ render.yaml               Render Blueprint for apps/api
 ### API
 
 Every `/v1` route needs `Authorization: Bearer <Firebase ID token>`. App Check support is in the
-code (`X-Firebase-AppCheck`, `APP_CHECK_ENFORCE`) but is not set up on the live app.
+code (`X-Firebase-AppCheck`, `APP_CHECK_ENFORCE`); the live API doesn't refuse requests without a token yet.
 Errors look like `{ "error": { "code", "message" } }`. Types: `packages/shared/src/api-contract.ts`.
 
 | Route | Who | What |
@@ -202,7 +203,8 @@ service in Singapore and asks for the secrets (`FIREBASE_SERVICE_ACCOUNT`, `GEMI
 `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `ALLOWED_ORIGINS`, `ADMIN_EMAILS`). It redeploys on every merge
 to `main` that touches the API or the shared package.
 
-**Web app on Firebase Hosting.** Phones need HTTPS for the camera. Set `VITE_API_URL` to the Render URL first.
+**Web app on Firebase Hosting.** Phones need HTTPS for the camera. Production builds take the server and
+project from `apps/web/.env.production`: for your own project, change those values first. `VITE_FIREBASE_API_KEY` comes from `.env.local`.
 
 ```bash
 npm install -g firebase-tools
@@ -265,7 +267,7 @@ npm run test:rules   # Firestore rules against a local emulator (needs Java 25+)
 ```
 
 CI (`.github/workflows/ci.yml`) runs the same checks on every PR and deploys `main` to Hosting once the
-`FIREBASE_SERVICE_ACCOUNT` secret and the `VITE_*` repository variables are set. `keep-api-warm.yml`
+`FIREBASE_SERVICE_ACCOUNT` secret and the `VITE_FIREBASE_API_KEY` repository variable are set. It doesn't publish `firestore.rules`. `keep-api-warm.yml`
 pings the API every 10 minutes while the `API_URL` repository variable is set.
 
 ## Gemini output format
@@ -306,7 +308,8 @@ public videos score every version: `npm run eval`. A new version is adopted only
 |---|---|
 | Cooking, 11 public videos | 43 of 47 checks passed (v2: 32 of 48) |
 | Electrician, 15 videos + 3 decoys | 12 of 13 tasks recognised, 3 of 3 decoys rejected, 0 false passes |
- Setup, label format and the recording
+
+Setup, label format and the recording
 guide: [eval/README.md](eval/README.md).
 
 ## Safeguards
@@ -340,7 +343,7 @@ A pilot with one VTA or NAITA centre, GPS work diary, real submission to VTA or 
 - **Gemini**: used to score our prompt versions against the labelled test sets.
 - The full list of AI tools we used, and how, is in our submission form.
 
-The team reviewed every checklist line against the official standard and tested every feature on real phones.
+The team reviewed every checklist line against the official standard.
 
 ## License
 

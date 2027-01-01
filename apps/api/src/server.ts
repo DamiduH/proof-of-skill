@@ -20,7 +20,7 @@ const deps: Deps = {
   auth: firebaseAuthService(firebase),
   store: firestoreStore(firebase),
   storage: supabaseStorage({ url: env.SUPABASE_URL, secretKey: env.SUPABASE_SECRET_KEY, bucket: env.SUPABASE_BUCKET }),
-  gemini: geminiService({ apiKey: env.GEMINI_API_KEY, model: env.GEMINI_MODEL, fallbackModel: env.GEMINI_FALLBACK_MODEL, ttsModel: env.GEMINI_TTS_MODEL, useSample: env.USE_SAMPLE_ANALYSIS }),
+  gemini: geminiService({ apiKey: env.GEMINI_API_KEY, model: env.GEMINI_MODEL, fallbackModel: env.GEMINI_FALLBACK_MODEL, ttsModel: env.GEMINI_TTS_MODEL, roar: env.ROAR_API_KEY ? { apiKey: env.ROAR_API_KEY, baseUrl: env.ROAR_BASE_URL, model: env.ROAR_MODEL } : null, useSample: env.USE_SAMPLE_ANALYSIS }),
   rpl: firestoreRplStore(firebase),
   privateFiles: privateFiles({ url: env.SUPABASE_URL, secretKey: env.SUPABASE_SECRET_KEY, bucket: env.SUPABASE_PRIVATE_BUCKET }),
   accessLog: firestoreAccessLog(firebase),

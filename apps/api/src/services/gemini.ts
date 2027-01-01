@@ -20,6 +20,7 @@ import {
 import { markPrompt, markSchema, TEST_THINKING, transcribePrompt, transcriptSchema } from '@pos/shared/knowledge'
 import type { TestMarker } from '../ports-rpl.ts'
 import type { GeminiService } from '../ports.ts'
+import { askRoar, type GoogleRequest, type RoarOptions } from './roar.ts'
 
 const RETRYABLE = /429|RESOURCE_EXHAUSTED|500|INTERNAL|503|UNAVAILABLE|overloaded/i
 // A busy model can also just run out the clock (504 DEADLINE_EXCEEDED after ~2.5 min, seen live 18 Dec).
@@ -47,6 +48,7 @@ export function geminiService({
   fallbackModel = '',
   ttsModel = 'gemini-3.8-flash-lite-tts',
   testTimeoutMs = 15_000,
+  roar = null,
   useSample,
 }: {
   apiKey: string
@@ -55,15 +57,38 @@ export function geminiService({
   ttsModel?: string
   /** Knowledge test: how long one Gemini call may take. Google refuses deadlines under 10 seconds. */
   testTimeoutMs?: number
+  /** Asked last, when Google's models are all busy, timed out or out of free requests. Null = off. */
+  roar?: RoarOptions | null
   useSample: boolean
 }): GeminiService & TestMarker {
   const client = useSample ? null : new GoogleGenAI({ apiKey, httpOptions: { timeout: 150_000 } })
   // TTS models and speechConfig exist only on v1beta; this SDK version calls v1 by default.
   const ttsClient = useSample ? null : new GoogleGenAI({ apiKey, httpOptions: { timeout: 60_000, apiVersion: 'v1beta' } })
 
+  type Answer = { res: { text?: string }; used: string }
+
+  /** Runs the Google call; if Google can't answer, asks Roar AI once. If that fails too, Google's own error is thrown. */
+  async function orRoar(ask: () => Promise<Answer>, request: GoogleRequest, timeoutMs: number): Promise<Answer> {
+    try {
+      return await ask()
+    } catch (err) {
+      if (!roar || !(isRetryable(err) || isTimeout(err))) throw err
+      console.warn(`gemini ${isTimeout(err) ? 'timed out' : 'busy or out of requests'}, asking Roar AI`)
+      try {
+        return { res: await askRoar(roar, request, timeoutMs), used: `roar:${roar.model}` }
+      } catch (roarErr) {
+        console.error('Roar AI failed too', roarErr)
+        throw err
+      }
+    }
+  }
+
   // Free-tier Flash often answers 503 "high demand" for a minute or two, or times out. After the main
   // model's retries (none for a timeout), try the fallback model so the worker isn't sent back to re-record.
-  async function generate<R extends { model: string }>(request: R) {
+  // Roar AI stops a request at about two minutes, so give up a little before that.
+  const generate = <R extends { model: string } & GoogleRequest>(request: R) => orRoar(() => generateWithGoogle(request), request, 110_000)
+
+  async function generateWithGoogle(request: { model: string }): Promise<Answer> {
     try {
       return { res: await withRetry(() => client!.models.generateContent(request as never)), used: request.model }
     } catch (err) {
@@ -75,7 +100,7 @@ export function geminiService({
   }
 
   // Knowledge test: the worker waits on the screen between questions, so one short try on the main model,
-  // then the fallback. The fallback keeps its own thinking default, the fastest one.
+  // then the fallback, then Roar AI. The fallback keeps its own thinking default, the fastest one.
   async function generateQuickly(step: string, contents: unknown, schema: object) {
     const started = Date.now()
     const call = (used: string, extra: object) =>
@@ -93,8 +118,13 @@ export function geminiService({
       if (!(isRetryable(err) || isTimeout(err))) throw err
       const next = fallbackModel || model
       console.warn(`knowledge test ${step}: ${model} ${isTimeout(err) ? 'timed out' : 'busy'} after ${Date.now() - started} ms, trying ${next}`)
-      const res = await withRetry(() => call(next, next === model ? { thinkingConfig: TEST_THINKING } : {}), 2)
-      done(next)
+      const request = { contents, config: { responseJsonSchema: schema, temperature: 0, thinkingConfig: TEST_THINKING } }
+      const { res, used } = await orRoar(
+        async () => ({ res: await withRetry(() => call(next, next === model ? { thinkingConfig: TEST_THINKING } : {}), 2), used: next }),
+        request,
+        30_000,
+      )
+      done(used)
       return res
     }
   }

@@ -243,6 +243,7 @@ saves the answer in `users/{uid}/consents/{version}`. Deploy the web app with `n
 publishes the Firestore rules this needs: without them nobody can agree. Once the live site shows the screen, set
 `CONSENT_ENFORCE` to `"true"` in `render.yaml`, so the API refuses details, documents, a knowledge test, a final
 booking or a take without an agreement. If the text changes, change `CONSENT_VERSION` too: everyone is asked again.
+Then deploy the website right after merging: until it is out, the API refuses everyone.
 
 ### 8. Privacy policy and deleting data
 

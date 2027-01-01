@@ -57,7 +57,6 @@ export default function Officer({ client = officerClient, preview = null }) {
       <header className="as-topbar">
         <img className="brand-logo" src="/logo.png" alt="bluetick" width={109} height={24} />
         <span className="as-crumb">TVEC officer</span>
-        <span className="pill pill-neutral no-dot">Simulation</span>
         <Link className="btn secondary sm" to="/" style={{ marginLeft: 'auto' }}><Icon name="home" size={16} />Worker home</Link>
       </header>
 

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { CONSENT_TEXT } from '@pos/shared/consent'
 import { signOut, useAuth } from '../lib/auth'
 import { saveConsent } from '../lib/consent'
-import { saveLanguage } from '../lib/language'
+import { saveLanguage, usePageLanguage } from '../lib/language'
 import { accountText } from '../lib/accountText'
 import Icon from '../components/Icon'
 import LanguageSwitch from '../components/LanguageSwitch'
@@ -17,6 +17,7 @@ export default function Consent({ language = 'en', onAgreed, preview = false }) 
   const [lang, setLang] = useState(CONSENT_TEXT[language] ? language : 'en')
   const [saving, setSaving] = useState(false)
   const [failed, setFailed] = useState(false)
+  usePageLanguage(lang)
   const text = CONSENT_TEXT[lang]
   const links = accountText(lang).links
   const choose = (next) => { setLang(next); saveLanguage(next) }

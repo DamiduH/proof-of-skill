@@ -104,7 +104,6 @@ export default function OfficerApplication({ client = officerClient, preview = n
             <div className="as-chips"><span className={`as-chip ${left ? 'brand' : 'success'}`}><b>{left}</b> to check</span></div>
           </>
         )}
-        <span className="pill pill-neutral no-dot" style={a ? undefined : { marginLeft: 'auto' }}>Simulation</span>
       </header>
 
       {error && (
@@ -287,7 +286,7 @@ function TestPanel({ test, lang, busy, answerLink, onDecide }) {
           <h3 className="section-label">In the recording</h3>
           <ul className="of-checks">
             <li><Icon name="hash" size={18} /><span>The worker should read out <b className="num">{test.spokenCode}</b> at the start.</span></li>
-            <li><Icon name="user" size={18} /><span>Compare the face with the NIC photo yourself. The app’s face check is only a simulation.</span></li>
+            <li><Icon name="user" size={18} /><span>Compare the face with the NIC photo yourself.</span></li>
             {test.flags.map((f, i) => <li key={i} className="is-flag"><Icon name="alert" size={18} /><span>{FLAGS[f.type](f)}, at {clock(f.at)}</span></li>)}
             {!test.flags.length && <li><Icon name="check" size={18} /><span>The worker stayed in the app.</span></li>}
           </ul>

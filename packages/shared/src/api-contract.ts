@@ -325,6 +325,27 @@ export interface DeleteAccountRequest {
   confirm: true
 }
 
+/** What an assessor or officer opened. `details`: the officer's page with the NIC number and address. */
+export type AccessItem = 'clip' | 'document' | 'face' | 'test-video' | 'answer' | 'details'
+/** One person opening one thing, once per hour however often the page renews its link. */
+export interface AccessLogEntry {
+  /** The worker it is about. */
+  uid: string
+  item: AccessItem
+  /** The clip, document type, test or final. */
+  ref: string
+  by: string
+  byEmail: string | null
+  role: 'assessor' | 'officer'
+  /** ISO times: first opened, and the last time the link was renewed in that hour. */
+  at: string
+  lastAt: string
+}
+/** GET /v1/admin/access-log (admin only): the latest ACCESS_LOG_LIMIT, newest first. */
+export interface AccessLogResponse {
+  entries: AccessLogEntry[]
+}
+
 /** POST /v1/admin/officers (admin only). */
 export interface SetOfficerRequest {
   email: string

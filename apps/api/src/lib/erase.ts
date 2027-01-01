@@ -2,7 +2,7 @@
 // the sign-in account goes last, so if something fails the worker is still signed in and can try again.
 import type { Deps } from '../ports.ts'
 
-export async function eraseAccount({ auth, store, storage, rpl, privateFiles }: Deps, uid: string): Promise<void> {
+export async function eraseAccount({ auth, store, storage, rpl, privateFiles, accessLog }: Deps, uid: string): Promise<void> {
   const clipFiles = async () => (await storage.list(uid)).map((f) => f.path)
   const personalFiles = async () =>
     (await Promise.all(['documents', 'faces', 'knowledge'].map((folder) => privateFiles.list(`${folder}/${uid}`)))).flat().map((f) => f.path)
@@ -18,6 +18,7 @@ export async function eraseAccount({ auth, store, storage, rpl, privateFiles }: 
   await rpl.deleteAttempts((await rpl.attemptsFor(uid)).map((a) => a.id))
   await rpl.deleteFinals((await rpl.finalsFor(uid)).map((f) => f.id))
   await rpl.deleteApplication(uid)
+  await accessLog.removeFor(uid)
   await store.deleteProfile(uid)
   await auth.deleteUser(uid)
 }

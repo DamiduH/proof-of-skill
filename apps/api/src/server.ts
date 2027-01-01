@@ -6,6 +6,7 @@ import { createApp } from './app.ts'
 import { loadEnv, parseServiceAccount } from './env.ts'
 import { cleanUp, planCleanup } from './lib/cleanup.ts'
 import type { Deps } from './ports.ts'
+import { firestoreAccessLog } from './services/access-log.ts'
 import { firebaseAuthService, firestoreStore, initFirebase } from './services/firebase.ts'
 import { geminiService } from './services/gemini.ts'
 import { privateFiles } from './services/private-files.ts'
@@ -22,6 +23,7 @@ const deps: Deps = {
   gemini: geminiService({ apiKey: env.GEMINI_API_KEY, model: env.GEMINI_MODEL, fallbackModel: env.GEMINI_FALLBACK_MODEL, ttsModel: env.GEMINI_TTS_MODEL, useSample: env.USE_SAMPLE_ANALYSIS }),
   rpl: firestoreRplStore(firebase),
   privateFiles: privateFiles({ url: env.SUPABASE_URL, secretKey: env.SUPABASE_SECRET_KEY, bucket: env.SUPABASE_PRIVATE_BUCKET }),
+  accessLog: firestoreAccessLog(firebase),
   now: () => new Date(),
   newId: randomUUID,
   config: {

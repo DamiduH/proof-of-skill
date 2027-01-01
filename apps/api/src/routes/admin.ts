@@ -3,8 +3,12 @@
 import { Hono } from 'hono'
 import { z } from 'zod'
 import type { AppEnv } from '../app.ts'
+import type { AccessLogResponse } from '@pos/shared'
 import { isAdmin } from '../lib/roles.ts'
 import { ApiFailure, readBody } from '../lib/errors.ts'
+
+/** How many records the page shows. */
+const ACCESS_LOG_LIMIT = 500
 
 const SetOfficer = z.object({ email: z.email(), officer: z.boolean().default(true) })
 const SetAssessor = z.object({ email: z.email(), assessor: z.boolean().default(true) })
@@ -46,4 +50,12 @@ adminRoutes.post('/officers', async (c) => {
     }
     throw err
   }
+})
+
+// GET /v1/admin/access-log: which assessor or officer opened which worker's files, and when (lib/access-log.ts).
+adminRoutes.get('/access-log', async (c) => {
+  const { accessLog, config } = c.get('deps')
+  if (!isAdmin(c.get('user'), config.adminEmails)) throw new ApiFailure(403, 'admin_only', 'Only project admins can see the access log.')
+  c.header('Cache-Control', 'private, no-store')
+  return c.json<AccessLogResponse>({ entries: await accessLog.latest(ACCESS_LOG_LIMIT) })
 })

@@ -4,7 +4,7 @@
 import { AUTO_DELETE_ON, RETENTION_DAYS } from './retention.ts'
 import type { Lang } from './types.ts'
 
-export const CONSENT_VERSION = AUTO_DELETE_ON ? '2026-12-28-privacy-autodelete' : '2026-12-28-privacy'
+export const CONSENT_VERSION = AUTO_DELETE_ON ? '2027-01-01-test-check-autodelete' : '2027-01-01-test-check'
 
 /** users/{uid}/consents/{version}: written once by the worker, never changed (firestore.rules). */
 export interface ConsentRecord {
@@ -52,7 +52,7 @@ export const CONSENT_TEXT: Record<Lang, ConsentText> = {
       {
         id: 'person',
         label: 'Who sees it',
-        text: 'Assessors see your name and clips, and for the final also a face photo cut from your NIC. An officer sees your details, documents, test answers and test video. In this test version, the bluetick team chooses the officers. People decide, not the AI. Anyone with the link to your sample certificate can see your name and the units you passed.',
+        text: 'Assessors see your name and clips, hear your spoken test answers and check the marks, and for the final also a face photo cut from your NIC. An officer sees your details, documents, test answers and test video. In this test version, the bluetick team chooses the officers. People decide, not the AI. Anyone with the link to your sample certificate can see your name and the units you passed.',
       },
       {
         id: 'keep',
@@ -95,7 +95,7 @@ export const CONSENT_TEXT: Record<Lang, ConsentText> = {
       {
         id: 'person',
         label: 'ඒවා දකින්නේ කවුද',
-        text: 'තක්සේරුකරුවන්ට ඔබේ නම සහ වැඩ වීඩියෝ පෙනේ. අවසාන තක්සේරුවේදී, ඔබේ හැඳුනුම්පතෙන් කපා ගත් මුහුණේ ඡායාරූපයත් පෙනේ. නිලධාරියෙකුට ඔබේ විස්තර, ලියවිලි, පරීක්ෂණයේ පිළිතුරු සහ වීඩියෝව පෙනේ. මෙම අත්හදා බැලීමේ සංස්කරණයේදී නිලධාරීන් තෝරන්නේ bluetick කණ්ඩායමයි. තීරණය ගන්නේ මිනිසුන් මිස AI නොවේ. ඔබේ ආදර්ශ සහතිකයේ සබැඳිය ඇති ඕනෑම කෙනෙකුට ඔබේ නම සහ සමත් වූ ඒකක බැලිය හැකිය.',
+        text: 'තක්සේරුකරුවන්ට ඔබේ නම සහ වැඩ වීඩියෝ පෙනේ. ඔවුන් පරීක්ෂණයේදී ඔබ කියන පිළිතුරු අසා ලකුණු පරීක්ෂා කරයි. අවසාන තක්සේරුවේදී, ඔබේ හැඳුනුම්පතෙන් කපා ගත් මුහුණේ ඡායාරූපයත් පෙනේ. නිලධාරියෙකුට ඔබේ විස්තර, ලියවිලි, පරීක්ෂණයේ පිළිතුරු සහ වීඩියෝව පෙනේ. මෙම අත්හදා බැලීමේ සංස්කරණයේදී නිලධාරීන් තෝරන්නේ bluetick කණ්ඩායමයි. තීරණය ගන්නේ මිනිසුන් මිස AI නොවේ. ඔබේ ආදර්ශ සහතිකයේ සබැඳිය ඇති ඕනෑම කෙනෙකුට ඔබේ නම සහ සමත් වූ ඒකක බැලිය හැකිය.',
       },
       {
         id: 'keep',
@@ -138,7 +138,7 @@ export const CONSENT_TEXT: Record<Lang, ConsentText> = {
       {
         id: 'person',
         label: 'யார் பார்ப்பார்கள்',
-        text: 'மதிப்பீட்டாளர்கள் உங்கள் பெயரையும் வேலை வீடியோக்களையும் பார்ப்பார்கள். இறுதி மதிப்பீட்டில், அடையாள அட்டையிலிருந்து வெட்டிய உங்கள் முகப் படத்தையும் பார்ப்பார்கள். ஓர் அதிகாரி உங்கள் விபரங்கள், ஆவணங்கள், பரீட்சைப் பதில்கள், பரீட்சை வீடியோவைப் பார்ப்பார். இந்தச் சோதனைப் பதிப்பில் அதிகாரிகளை bluetick குழு தெரிவு செய்கிறது. முடிவு செய்வது மனிதர்கள், AI அல்ல. உங்கள் மாதிரிச் சான்றிதழின் இணைப்பு உள்ள எவரும் உங்கள் பெயரையும் நீங்கள் சித்தியடைந்த அலகுகளையும் பார்க்கலாம்.',
+        text: 'மதிப்பீட்டாளர்கள் உங்கள் பெயரையும் வேலை வீடியோக்களையும் பார்ப்பார்கள். பரீட்சையில் நீங்கள் பேசும் பதில்களைக் கேட்டு, புள்ளிகளைச் சரிபார்ப்பார்கள். இறுதி மதிப்பீட்டில், அடையாள அட்டையிலிருந்து வெட்டிய உங்கள் முகப் படத்தையும் பார்ப்பார்கள். ஓர் அதிகாரி உங்கள் விபரங்கள், ஆவணங்கள், பரீட்சைப் பதில்கள், பரீட்சை வீடியோவைப் பார்ப்பார். இந்தச் சோதனைப் பதிப்பில் அதிகாரிகளை bluetick குழு தெரிவு செய்கிறது. முடிவு செய்வது மனிதர்கள், AI அல்ல. உங்கள் மாதிரிச் சான்றிதழின் இணைப்பு உள்ள எவரும் உங்கள் பெயரையும் நீங்கள் சித்தியடைந்த அலகுகளையும் பார்க்கலாம்.',
       },
       {
         id: 'keep',

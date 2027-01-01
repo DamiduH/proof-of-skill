@@ -205,6 +205,9 @@ export default function Record({ profile, preview = null }) {
       : match
         ? { title: x.some, text: x.someText }
         : { title: x.none, text: x.noneText }
+  // The main button is what the worker should do next: film again when this clip shows nothing usable.
+  const filmFirst = !usable || (!match && !isManipulated(result?.analysis))
+  const filmAgain = () => { setResult(null); openPreview() }
 
   return (
     <>
@@ -359,14 +362,17 @@ export default function Record({ profile, preview = null }) {
             </section>
 
             <div className="sticky-cta rec-actions">
-              <button type="button" className="btn secondary cta" onClick={() => { setResult(null); openPreview() }}>
-                <Icon name="retake" size={20} />
-                {x.filmAgain}
-              </button>
-              <button type="button" className="btn dark cta" onClick={() => nav('/')}>
-                <Icon name="check" size={20} />
-                {x.backToTasks}
-              </button>
+              {filmFirst ? (
+                <>
+                  <button type="button" className="btn dark block cta" onClick={filmAgain}><Icon name="retake" size={20} />{x.filmAgain}</button>
+                  <button type="button" className="link" onClick={() => nav('/')}>{x.backToTasks}</button>
+                </>
+              ) : (
+                <>
+                  <button type="button" className="btn dark block cta" onClick={() => nav('/')}><Icon name="check" size={20} />{x.backToTasks}</button>
+                  <button type="button" className="link" onClick={filmAgain}>{x.filmAgain}</button>
+                </>
+              )}
             </div>
           </div>
         </main>

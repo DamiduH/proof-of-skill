@@ -94,7 +94,7 @@ export default function SignIn() {
               </>
             )}
           </button>
-          <p className="signin-note"><GoogleMark />Signs in with Google · Free</p>
+          <p className="signin-note"><GoogleMark />Signs in with Google</p>
           <p className="fine">Pre-assessment only. The NVQ assessor makes the decision.</p>
           <Link className="link intro-policy" to="/privacy">Privacy policy</Link>
         </div>

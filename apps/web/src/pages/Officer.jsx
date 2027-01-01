@@ -7,8 +7,8 @@ import { candidateRef, firstChar, fmtDay } from '../lib/assessor'
 import { officerClient } from '../lib/rpl'
 import Icon from '../components/Icon'
 
-const TEST_TEXT = { none: 'Not taken', waiting: 'To check', approved: 'Approved', again: 'Sent back' }
-const TEST_PILL = { none: 'missing', waiting: 'info', approved: 'approved', again: 'warning' }
+const TEST_TEXT = { none: 'Not taken', assessor: 'With an assessor', waiting: 'To check', approved: 'Approved', again: 'Sent back' }
+const TEST_PILL = { none: 'missing', assessor: 'missing', waiting: 'info', approved: 'approved', again: 'warning' }
 const waiting = (r) => r.documentsWaiting + (r.test === 'waiting' ? 1 : 0)
 
 /** Shown when the signed-in account is not an officer. */

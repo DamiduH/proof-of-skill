@@ -17,7 +17,7 @@ import {
   translatedNotesSchema,
   translateNotesPrompt,
 } from '@pos/shared'
-import { markPrompt, markSchema, transcribePrompt, transcriptSchema } from '@pos/shared/knowledge'
+import { markPrompt, markSchema, TEST_THINKING, transcribePrompt, transcriptSchema } from '@pos/shared/knowledge'
 import type { TestMarker } from '../ports-rpl.ts'
 import type { GeminiService } from '../ports.ts'
 
@@ -46,12 +46,15 @@ export function geminiService({
   model,
   fallbackModel = '',
   ttsModel = 'gemini-3.8-flash-lite-tts',
+  testTimeoutMs = 15_000,
   useSample,
 }: {
   apiKey: string
   model: string
   fallbackModel?: string
   ttsModel?: string
+  /** Knowledge test: how long one Gemini call may take. Google refuses deadlines under 10 seconds. */
+  testTimeoutMs?: number
   useSample: boolean
 }): GeminiService & TestMarker {
   const client = useSample ? null : new GoogleGenAI({ apiKey, httpOptions: { timeout: 150_000 } })
@@ -68,6 +71,31 @@ export function geminiService({
       console.warn(`gemini ${request.model} ${isTimeout(err) ? 'timed out' : 'busy'}, falling back to ${fallbackModel}`)
       const res = await withRetry(() => client!.models.generateContent({ ...request, model: fallbackModel } as never), 2)
       return { res, used: fallbackModel }
+    }
+  }
+
+  // Knowledge test: the worker waits on the screen between questions, so one short try on the main model,
+  // then the fallback. The fallback keeps its own thinking default, the fastest one.
+  async function generateQuickly(step: string, contents: unknown, schema: object) {
+    const started = Date.now()
+    const call = (used: string, extra: object) =>
+      client!.models.generateContent({
+        model: used,
+        contents,
+        config: { responseMimeType: 'application/json', responseJsonSchema: schema, temperature: 0, httpOptions: { timeout: testTimeoutMs }, ...extra },
+      } as never)
+    const done = (used: string) => console.info(`knowledge test ${step}: ${used} answered after ${Date.now() - started} ms`)
+    try {
+      const res = await call(model, { thinkingConfig: TEST_THINKING })
+      done(model)
+      return res
+    } catch (err) {
+      if (!(isRetryable(err) || isTimeout(err))) throw err
+      const next = fallbackModel || model
+      console.warn(`knowledge test ${step}: ${model} ${isTimeout(err) ? 'timed out' : 'busy'} after ${Date.now() - started} ms, trying ${next}`)
+      const res = await withRetry(() => call(next, next === model ? { thinkingConfig: TEST_THINKING } : {}), 2)
+      done(next)
+      return res
     }
   }
 
@@ -118,31 +146,24 @@ export function geminiService({
     // no name, NIC, document or camera video.
     async transcribe({ bytes, mimeType, question, language }) {
       if (!client) return 'Sample answer: Gemini is off on this server.'
-      const { res } = await generate({
-        model,
-        contents: [
-          {
-            role: 'user',
-            parts: [
-              // iPhones record audio/mp4; Gemini's name for the same file is audio/m4a.
-              { inlineData: { mimeType: mimeType === 'audio/mp4' ? 'audio/m4a' : mimeType, data: Buffer.from(bytes).toString('base64') } },
-              { text: transcribePrompt({ question, language }) },
-            ],
-          },
-        ],
-        config: { responseMimeType: 'application/json', responseJsonSchema: transcriptSchema, temperature: 0 },
-      })
+      const contents = [
+        {
+          role: 'user',
+          parts: [
+            // iPhones record audio/mp4; Gemini's name for the same file is audio/m4a.
+            { inlineData: { mimeType: mimeType === 'audio/mp4' ? 'audio/m4a' : mimeType, data: Buffer.from(bytes).toString('base64') } },
+            { text: transcribePrompt({ question, language }) },
+          ],
+        },
+      ]
+      const res = await generateQuickly('transcribe', contents, transcriptSchema)
       const { transcript } = JSON.parse(res.text || '{}') as { transcript?: unknown }
       return typeof transcript === 'string' ? transcript.trim() : ''
     },
 
     async markAnswer({ question, points, transcript }) {
       if (!client) return { points: [{ number: 1, covered: true, quote: transcript }] }
-      const { res } = await generate({
-        model,
-        contents: markPrompt({ question, points, transcript }),
-        config: { responseMimeType: 'application/json', responseJsonSchema: markSchema, temperature: 0 },
-      })
+      const res = await generateQuickly('mark', markPrompt({ question, points, transcript }), markSchema)
       return JSON.parse(res.text || '{}')
     },
 

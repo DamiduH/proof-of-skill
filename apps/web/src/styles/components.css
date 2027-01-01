@@ -994,8 +994,9 @@ a.row-item:active, button.row-item:active { transform: scale(0.985); background:
 .rec-analysis { margin-top: var(--space-6); padding: var(--space-5); border-radius: var(--radius-lg); background: var(--surface-raised); box-shadow: var(--shadow-sm); }
 .rec-analysis > .stack-sm { gap: var(--space-4); }
 .rec-analysis .lines > li { padding-block: var(--space-4); }
-.rec-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
-.rec-actions > .btn { padding-inline: var(--space-3); overflow-wrap: anywhere; }
+/* Stacked like the consent screen: one main button, the other choice as a link under it. */
+.rec-actions { padding-bottom: calc(var(--space-2) + env(safe-area-inset-bottom, 0px)); }
+.rec-actions > .link { justify-content: center; width: 100%; min-height: 48px; margin-top: var(--space-1); }
 
 /* ── Portfolio (worker and assessor): app chrome around the A4 sheets in Export.css ── */
 .export .no-print { max-width: var(--page-max); margin-inline: auto; }

@@ -358,6 +358,7 @@ const SCREENS = {
   'record-nocam': { label: 'Record: open in Chrome (WhatsApp, Facebook)', render: rec('nocam') },
   'record-notfound': { label: 'Record: task not found', render: (lang = 'en') => <Record profile={{ language: lang }} preview={{ criterionId: 'NONE', phase: 'idle' }} /> },
   'record-result': { label: 'Record: result', render: rec('result', SAMPLE_RESULT) },
+  'record-again': { label: 'Record: result, please film again', render: rec('result', { ...SAMPLE_RESULT, analysis: { ...SAMPLE_RESULT.analysis, quality: { ...SAMPLE_RESULT.analysis.quality, usable: false }, matches: [] } }) },
   portfolio: { label: 'Portfolio (5 approved clips, 3 units)', render: pf(PF_CLIPS) },
   'portfolio-empty': { label: 'Portfolio, nothing approved yet', render: pf([]) },
   assessor: { label: 'Assessor desk (3 workers, PC)', render: desk(AS_CLIPS) },

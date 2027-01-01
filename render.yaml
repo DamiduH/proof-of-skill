@@ -24,7 +24,7 @@ services:
       - key: FIREBASE_SERVICE_ACCOUNT
         sync: false
       - key: APP_CHECK_ENFORCE
-        value: "false"
+        value: "true"
       - key: CONSENT_ENFORCE
         value: "true" # after changing CONSENT_VERSION, deploy the website right after merging
       - key: GEMINI_API_KEY
